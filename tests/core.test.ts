@@ -323,28 +323,26 @@ test('client directory uses server pagination and the existing verified-admin ga
   assert.match(page, /Read-only directory/);
 });
 
-test('external free apps are allowlisted and shown in an isolated dialog', async () => {
+test('standalone free apps are removed while first-party accounting tools remain available', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
-  const { readFileSync } = await import('node:fs');
-  const { FREE_APPS } = await import('../src/config/freeApps.ts');
-  const { FreeAppDialog } = await import('../src/components/FreeAppDialog.tsx');
+  const { readFileSync, existsSync } = await import('node:fs');
   const { SupportingTools } = await import('../src/components/SupportingTools.tsx');
-  assert.deepEqual(FREE_APPS.map(app => app.url), ['https://jhanooks.vercel.app', 'https://jhamanagement.vercel.app', 'https://jhatasks.vercel.app']);
   const tools = renderToStaticMarkup(React.createElement(SupportingTools, { onOpenBookingModal: () => {} }));
-  for (const app of FREE_APPS) {
-    assert.ok(tools.includes(app.name));
-    const dialog = renderToStaticMarkup(React.createElement(FreeAppDialog, { app, onClose: () => {} }));
-    assert.match(dialog, /role="dialog"/);
-    assert.match(dialog, /referrerPolicy="no-referrer"/);
-    assert.match(dialog, /sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"/);
-    assert.doesNotMatch(dialog, /Open in new tab|target="_blank"|<a\s/);
-    assert.match(dialog, /Google sign-in may open a secure sign-in window/);
+  assert.match(tools, /GST calculator/);
+  assert.match(tools, /Compliance dates/);
+  for (const removedTool of ['Jha Nooks', 'Jha Management', 'Cadence — Focus OS', 'jhanooks.vercel.app', 'jhamanagement.vercel.app', 'jhatasks.vercel.app']) {
+    assert.ok(!tools.includes(removedTool), `unexpected removed tool in markup: ${removedTool}`);
   }
+  assert.equal(existsSync('src/config/freeApps.ts'), false);
+  assert.equal(existsSync('src/components/FreeAppDialog.tsx'), false);
   const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
   const csp = vercel.headers.flatMap((h: any) => h.headers).find((h: any) => h.key === 'Content-Security-Policy').value;
   const server = readFileSync('server.ts', 'utf8');
-  for (const app of FREE_APPS) { assert.ok(csp.includes(app.url)); assert.ok(server.includes(app.url)); }
+  for (const removedOrigin of ['jhanooks.vercel.app', 'jhamanagement.vercel.app', 'jhatasks.vercel.app']) {
+    assert.ok(!csp.includes(removedOrigin));
+    assert.ok(!server.includes(removedOrigin));
+  }
 });
 
 test('both official contact addresses appear in contact surfaces and structured data', async () => {
