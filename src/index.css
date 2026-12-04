@@ -399,3 +399,33 @@
 .jas-bulk-button:hover{background:var(--jas-navy-700)}.jas-bulk-button:focus-visible,.jas-bulk-nav:focus-visible,.jas-bulk-mobile:focus-visible{outline:2px solid var(--jas-teal);outline-offset:3px}
 @media(max-width:800px){.jas-bulk-request{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.jas-bulk-button{transition:none}}
+
+/* Outbound social links use a brief, cancellable brand handoff animation. */
+.jas-social-links{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:18px 0 22px}
+.jas-footer-grid .jas-social-links button{display:inline-flex;align-items:center;gap:7px;margin:0;padding:8px 10px;border:1px solid #48665d;border-radius:999px;background:rgba(255,255,255,.04);color:#e8f0e9;font-size:11px;transition:background .2s,border-color .2s,transform .2s}
+.jas-footer-grid .jas-social-links button:hover{background:#294a43;border-color:#8aa99a;text-decoration:none;transform:translateY(-1px)}
+.jas-social-links svg{width:16px;height:16px;flex:0 0 auto}
+.jas-social-links button:first-child svg{fill:currentColor;stroke:none}
+.jas-social-transition{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,rgba(71,126,112,.38),transparent 44%),rgba(12,31,30,.94);animation:jas-social-fade-in .25s ease-out both}
+.jas-social-transition-card{width:min(100%,390px);padding:27px 26px 24px;text-align:center;color:#173b37;background:#f7f8f2;border:1px solid rgba(255,255,255,.45);border-radius:20px;box-shadow:0 28px 90px rgba(0,0,0,.32);animation:jas-social-card-in .35s cubic-bezier(.2,.8,.2,1) both}
+.jas-social-flight{position:relative;width:180px;height:150px;margin:0 auto 5px}
+.jas-social-flight-ring{position:absolute;left:50%;top:49%;width:100px;height:100px;border:1px solid rgba(82,126,106,.4);border-radius:32px;transform:translate(-50%,-50%) scale(.55);animation:jas-social-ring 1s ease-out both}
+.jas-social-flight-logo{position:absolute;left:50%;top:49%;display:grid;place-items:center;width:82px;height:82px;color:white;background:linear-gradient(140deg,#7638ad 4%,#d74677 53%,#f2a13a 100%);border-radius:25px;box-shadow:0 12px 30px rgba(131,55,121,.28);transform:translate(-50%,-50%) scale(.5);animation:jas-social-logo-grow .65s cubic-bezier(.17,.84,.32,1.25) .08s both}
+.jas-social-flight-logo svg{width:46px;height:46px}
+.jas-social-transition-x .jas-social-flight-logo{background:#101112;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.jas-social-transition-x .jas-social-flight-logo svg{width:40px;height:40px;fill:currentColor;stroke:none}
+.jas-social-plane{position:absolute;z-index:2;left:50%;top:48%;width:43px;height:43px;display:grid;place-items:center;color:#416e5c;opacity:0;transform:translate(-50%,-50%) rotate(-38deg) scale(.6);animation:jas-social-plane-flight .9s cubic-bezier(.3,.1,.7,1) .38s both}
+.jas-social-plane::before{position:absolute;content:"";width:48px;border-top:2px dashed rgba(82,126,106,.55);right:20px;top:29px;transform:rotate(-14deg);transform-origin:right center}
+.jas-social-kicker{margin:0;color:#5a8573;font-size:9px;font-weight:800;letter-spacing:.18em}
+.jas-social-transition-card h2{margin:8px 0 5px;font-size:26px;line-height:1.2;letter-spacing:-.04em;color:#193b37}
+.jas-social-message{margin:0;color:#6c7f76;font-size:13px}
+.jas-social-cancel{margin-top:22px;padding:10px 16px;border:1px solid #d5e0d6;border-radius:999px;color:#35594d;background:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.jas-social-cancel:hover{background:#edf4ed}
+.jas-social-cancel:focus-visible{outline:3px solid #67a087;outline-offset:3px}
+@keyframes jas-social-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes jas-social-card-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes jas-social-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}35%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+@keyframes jas-social-logo-grow{0%{transform:translate(-50%,-50%) scale(.45)}70%{transform:translate(-50%,-50%) scale(1.16)}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes jas-social-plane-flight{0%{opacity:0;transform:translate(-50%,-50%) rotate(-38deg) scale(.6)}15%{opacity:1}100%{opacity:1;transform:translate(85px,-76px) rotate(-13deg) scale(.82)}}
+@media(max-width:480px){.jas-social-transition{padding:18px}.jas-social-transition-card{padding:22px 18px}.jas-social-flight{height:132px}}
+@media(prefers-reduced-motion:reduce){.jas-social-transition,.jas-social-transition-card,.jas-social-flight-ring,.jas-social-flight-logo,.jas-social-plane{animation:none!important}.jas-social-flight-logo{transform:translate(-50%,-50%) scale(1)}.jas-social-plane{opacity:1;transform:translate(45px,-35px) rotate(-13deg) scale(.8)}}

@@ -345,6 +345,27 @@ test('standalone free apps are removed while first-party accounting tools remain
   }
 });
 
+test('X and Instagram links use the requested profiles and animated, cancellable redirect', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { readFileSync } = await import('node:fs');
+  const { SocialLinks, SOCIAL_PROFILES } = await import('../src/components/SocialLinks.tsx');
+  assert.deepEqual(SOCIAL_PROFILES, {
+    x: { label: 'X', url: 'https://x.com/Jhasolution' },
+    instagram: { label: 'Instagram', url: 'https://www.instagram.com/jha.solution/' }
+  });
+  const markup = renderToStaticMarkup(React.createElement(SocialLinks));
+  assert.match(markup, /Visit Jha Accounting Solutions on X/);
+  assert.match(markup, /Visit Jha Accounting Solutions on Instagram/);
+  const component = readFileSync('src/components/SocialLinks.tsx', 'utf8');
+  const css = readFileSync('src/index.css', 'utf8');
+  assert.match(component, /window\.location\.assign\(SOCIAL_PROFILES\[opening\]\.url\)/);
+  assert.match(component, /event\.key === 'Escape'/);
+  assert.match(component, /Stay on this website/);
+  assert.match(css, /jas-social-plane-flight/);
+  assert.match(css, /prefers-reduced-motion:reduce\).*jas-social-transition/);
+});
+
 test('both official contact addresses appear in contact surfaces and structured data', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
