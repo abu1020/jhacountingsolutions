@@ -429,3 +429,10 @@
 @keyframes jas-social-plane-flight{0%{opacity:0;transform:translate(-50%,-50%) rotate(-38deg) scale(.6)}15%{opacity:1}100%{opacity:1;transform:translate(85px,-76px) rotate(-13deg) scale(.82)}}
 @media(max-width:480px){.jas-social-transition{padding:18px}.jas-social-transition-card{padding:22px 18px}.jas-social-flight{height:132px}}
 @media(prefers-reduced-motion:reduce){.jas-social-transition,.jas-social-transition-card,.jas-social-flight-ring,.jas-social-flight-logo,.jas-social-plane{animation:none!important}.jas-social-flight-logo{transform:translate(-50%,-50%) scale(1)}.jas-social-plane{opacity:1;transform:translate(45px,-35px) rotate(-13deg) scale(.8)}}
+
+/* Hosted company logo: fixed-size image prevents layout shift; lettermark is the resilient fallback. */
+.jas-brand-mark{position:relative;overflow:hidden;isolation:isolate}
+.jas-brand-mark>img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jas-brand-mark .jas-brand-mark-fallback{display:none;position:absolute;inset:0;place-items:center;background:var(--jas-navy-850);color:#fff;font-family:var(--jas-font);font-size:27px;font-weight:400;letter-spacing:-.08em}
+.jas-brand-mark.is-fallback .jas-brand-mark-fallback{display:grid}
+.jas-brand-footer .jas-brand-mark.is-fallback .jas-brand-mark-fallback{background:#e1ede0;color:var(--jas-navy-850)}
