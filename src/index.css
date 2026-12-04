@@ -436,3 +436,12 @@
 .jas-brand-mark .jas-brand-mark-fallback{display:none;position:absolute;inset:0;place-items:center;background:var(--jas-navy-850);color:#fff;font-family:var(--jas-font);font-size:27px;font-weight:400;letter-spacing:-.08em}
 .jas-brand-mark.is-fallback .jas-brand-mark-fallback{display:grid}
 .jas-brand-footer .jas-brand-mark.is-fallback .jas-brand-mark-fallback{background:#e1ede0;color:var(--jas-navy-850)}
+
+/* One-tap WhatsApp contact on desktop (mobile retains the persistent dock link). */
+.jas-whatsapp-float{position:fixed;right:24px;bottom:24px;z-index:40;align-items:center;gap:10px;padding:13px 17px;border:1px solid rgba(255,255,255,.85);border-radius:999px;background:#1fae57;color:#fff;font-size:13px;font-weight:750;line-height:1;box-shadow:0 10px 30px rgba(16,92,48,.28);transition:background-color .2s,transform .2s,box-shadow .2s}
+.jas-whatsapp-float:hover{background:#168c45;transform:translateY(-2px);box-shadow:0 14px 34px rgba(16,92,48,.34)}
+.jas-whatsapp-float:focus-visible{outline:3px solid #8fe2ad;outline-offset:4px}
+.jas-whatsapp-float-icon{flex:0 0 auto}
+.jas-whatsapp-float-arrow{opacity:.82}
+@media(max-width:767px){.jas-whatsapp-float{display:none}}
+@media(prefers-reduced-motion:reduce){.jas-whatsapp-float{transition:none}}

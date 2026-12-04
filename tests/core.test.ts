@@ -41,6 +41,26 @@ test('shared theme and Inter typography are used by both entry pages', async () 
   assert.doesNotMatch(index + css + portal, /Georgia|JetBrains|Plus Jakarta|fonts\.googleapis/);
 });
 
+test('company logo is the site favicon and the floating WhatsApp control opens a direct chat', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { readFileSync } = await import('node:fs');
+  const { COMPANY_CONTENT } = await import('../src/data/content.ts');
+  const { WhatsAppFloatingWidget } = await import('../src/components/WhatsAppFloatingWidget.tsx');
+  const favicon = 'https://lh3.googleusercontent.com/a/ACg8ocJ0Sse1rZnd4315fXYIwX2_EaI-pyqbq6UgoKtYKXKsNIh3VF8=s96-c-no';
+  const index = readFileSync('index.html', 'utf8');
+  const portal = readFileSync('public/portal.html', 'utf8');
+  assert.ok(index.includes(`<link rel="icon" href="${favicon}"`));
+  assert.ok(portal.includes(`<link rel="icon" href="${favicon}"`));
+  const button = renderToStaticMarkup(React.createElement(WhatsAppFloatingWidget));
+  assert.ok(button.includes(`href="${COMPANY_CONTENT.brand.whatsappLink.replaceAll('&', '&amp;')}"`));
+  assert.match(button, /Chat on WhatsApp/);
+  assert.match(button, /target="_blank"/);
+  assert.match(button, /rel="noopener noreferrer"/);
+  assert.match(button, /Chat directly with Jha Accounting Solutions on WhatsApp/);
+  assert.match(readFileSync('src/components/WhatsAppFloatingWidget.tsx', 'utf8'), /trackClickWhatsApp\(\)/);
+});
+
 test('official contact email is consistent across business data, links and structured data', async () => {
   const { COMPANY_CONTENT, OFFICIAL_EMAIL } = await import('../src/data/content.ts');
   const { JHA_ACCOUNTING_DATA } = await import('../src/data/firmData.ts');
