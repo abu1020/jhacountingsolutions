@@ -345,6 +345,23 @@ test('standalone free apps are removed while first-party accounting tools remain
   }
 });
 
+test('provided company logo is used for the main navbar/footer brand and falls back safely', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { BRAND_LOGO_URL } = await import('../src/components/BrandLogoMark.tsx');
+  const { Navbar } = await import('../src/components/Navbar.tsx');
+  const { Footer } = await import('../src/components/Footer.tsx');
+  const nav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {}, onOpenBookingModal: () => {} }));
+  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {}, onOpenBookingModal: () => {} }));
+  assert.equal(BRAND_LOGO_URL, 'https://lh3.googleusercontent.com/a/ACg8ocJ0Sse1rZnd4315fXYIwX2_EaI-pyqbq6UgoKtYKXKsNIh3VF8=s360-c-no');
+  for (const markup of [nav, footer]) {
+    assert.ok(markup.includes(BRAND_LOGO_URL));
+    assert.match(markup, /alt=""/);
+    assert.match(markup, /ACCOUNTING SOLUTIONS/);
+  }
+  assert.match(nav, /jas-brand-mark-fallback/);
+});
+
 test('X and Instagram links use the requested profiles and animated, cancellable redirect', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
