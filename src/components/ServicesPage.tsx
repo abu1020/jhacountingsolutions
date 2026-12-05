@@ -79,7 +79,7 @@ export const ServicesPage: React.FC = () => {
             <ul className="jas-page-hero-facts">
               <li>
                 <Clock size={14} aria-hidden="true" />
-                Mon–Sat, 9:30 am – 6:30 pm IST
+                Mon–Sat, 10:00 am – 6:00 pm IST
               </li>
               <li>
                 <MapPin size={14} aria-hidden="true" />

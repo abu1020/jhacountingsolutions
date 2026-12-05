@@ -59,7 +59,7 @@ export const COMPANY_CONTENT = {
       address: "Serving corporate and business clients across India with secure digital workflows.",
       phone: "+91 88828 60226",
       email: OFFICIAL_EMAIL,
-      timing: "Mon - Sat: 9:30 AM - 6:30 PM (IST)"
+      timing: "Mon - Sat: 10:00 AM - 6:00 PM (IST) · Sunday: Closed"
     }
   ] as OfficeAddress[],
 

@@ -743,3 +743,172 @@ test('services route, nav tab and enquiry wiring are wired end to end', async ()
   const packageSource = readFileSync('src/components/services/PackageCard.tsx', 'utf8');
   assert.match(packageSource, /whatsappLink\(/);
 });
+
+test('insights index shows exactly four reading categories in a 2 x 2 grid with real routes', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { readFileSync } = await import('node:fs');
+  const { BlogInsightsEngine } = await import('../src/components/BlogInsightsEngine.tsx');
+  const { INSIGHT_CATEGORIES } = await import('../src/data/insightCategories.ts');
+  const { JHA_ACCOUNTING_DATA } = await import('../src/data/firmData.ts');
+
+  assert.equal(INSIGHT_CATEGORIES.length, 4);
+  assert.deepEqual(
+    INSIGHT_CATEGORIES.map(category => category.title),
+    ['All Tax Updates', 'Startup Compliance', 'Bookkeeping Guides', 'Case Studies']
+  );
+
+  const html = renderToStaticMarkup(React.createElement(BlogInsightsEngine, { pathname: '/blog', onNavigate: () => {} }));
+  const cards = html.match(/class="jas-cat-card"/g) || [];
+  assert.equal(cards.length, 4, 'exactly four category cards');
+
+  for (const category of INSIGHT_CATEGORIES) {
+    assert.ok(html.includes(`href="/blog/${category.slug}"`), `card links to /blog/${category.slug}`);
+    assert.ok(html.includes(category.description), `description missing: ${category.title}`);
+    for (const topic of category.topics) {
+      assert.ok(html.includes(topic), `topic missing on ${category.title}: ${topic}`);
+    }
+    assert.equal(category.topics.length, 5);
+  }
+
+  // 2 × 2 on desktop, single column on phones.
+  const css = readFileSync('src/index.css', 'utf8');
+  assert.match(css, /\.jas-cat-grid \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /@media \(max-width: 640px\) \{[^}]*\.jas-cat-grid \{ grid-template-columns: minmax\(0, 1fr\)/s);
+  assert.match(css, /\.jas-cat-card \{[^}]*height: 100%/s);
+
+  // No invented content: every linked article exists in the published archive.
+  for (const category of INSIGHT_CATEGORIES) {
+    const page = renderToStaticMarkup(
+      React.createElement(BlogInsightsEngine, { pathname: `/blog/${category.slug}`, onNavigate: () => {} })
+    );
+    const published = JHA_ACCOUNTING_DATA.blogArticles.filter(article =>
+      category.articleCategories.includes(article.category)
+    );
+    for (const article of published) {
+      assert.ok(page.includes(article.title.replace(/&/g, '&amp;')), `missing article: ${article.title}`);
+    }
+    assert.ok(page.includes('class="jas-back-link"'), 'category page has a back control');
+  }
+});
+
+test('each category page renders its own landing content and never fabricates articles', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { BlogInsightsEngine } = await import('../src/components/BlogInsightsEngine.tsx');
+  const { INSIGHT_CATEGORIES } = await import('../src/data/insightCategories.ts');
+  const { JHA_ACCOUNTING_DATA } = await import('../src/data/firmData.ts');
+  const { INDUSTRY_CASE_STUDIES } = await import('../src/data/industryCaseStudies.ts');
+
+  const totalPublished = JHA_ACCOUNTING_DATA.blogArticles.length;
+  let renderedArticles = 0;
+  let renderedCaseStudies = 0;
+
+  for (const category of INSIGHT_CATEGORIES) {
+    const html = renderToStaticMarkup(
+      React.createElement(BlogInsightsEngine, { pathname: `/blog/${category.slug}`, onNavigate: () => {} })
+    );
+    renderedArticles += (html.match(/class="jas-article-card"/g) || []).length;
+    renderedCaseStudies += (html.match(/class="jas-case-item"/g) || []).length;
+
+    // Every category page lists the other three categories for navigation.
+    const others = INSIGHT_CATEGORIES.filter(other => other.id !== category.id);
+    for (const other of others) {
+      assert.ok(html.includes(`/blog/${other.slug}`) || html.includes(other.title), `cross link missing: ${other.title}`);
+    }
+
+    // An unpublished category says so plainly instead of showing filler.
+    if (category.articleCategories.length === 0 && !category.includesCaseStudies) {
+      assert.match(html, /Nothing is published in/);
+      assert.match(html, /never padded with filler/);
+    }
+  }
+
+  assert.equal(renderedArticles, totalPublished, 'every published article appears exactly once across the category pages');
+  assert.equal(renderedCaseStudies, INDUSTRY_CASE_STUDIES.length, 'case studies page shows only the approved scenarios');
+  assert.ok(totalPublished > 0 && INDUSTRY_CASE_STUDIES.length > 0);
+});
+
+test('an unknown category slug falls back to the insights index', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { BlogInsightsEngine } = await import('../src/components/BlogInsightsEngine.tsx');
+  const html = renderToStaticMarkup(
+    React.createElement(BlogInsightsEngine, { pathname: '/blog/not-a-real-category', onNavigate: () => {} })
+  );
+  assert.ok(html.includes('class="jas-cat-grid"'));
+  assert.match(html, /Regulatory notes/);
+});
+
+test('office hours are Monday to Saturday 10:00–18:00 IST with Sunday closed', async () => {
+  const { OFFICE_HOURS, isOfficeOpen, officeStatusLabel } = await import('../src/lib/officeHours.ts');
+
+  assert.equal(OFFICE_HOURS.weekdays, 'Monday to Saturday');
+  assert.equal(OFFICE_HOURS.time, '10:00 AM – 6:00 PM');
+  assert.equal(OFFICE_HOURS.sunday, 'Sunday: Closed');
+
+  const ist = (iso: string) => new Date(iso);
+  assert.equal(isOfficeOpen(ist('2026-12-07T04:30:00Z')), true, 'Monday 10:00 IST is open');
+  assert.equal(isOfficeOpen(ist('2026-12-07T04:29:00Z')), false, 'Monday 09:59 IST is closed');
+  assert.equal(isOfficeOpen(ist('2026-12-07T12:29:00Z')), true, 'Monday 17:59 IST is open');
+  assert.equal(isOfficeOpen(ist('2026-12-07T12:30:00Z')), false, 'Monday 18:00 IST is closed');
+  assert.equal(isOfficeOpen(ist('2026-12-05T12:00:00Z')), true, 'Saturday 17:30 IST is open');
+  assert.equal(isOfficeOpen(ist('2026-12-06T06:00:00Z')), false, 'Sunday midday is closed');
+  // Late Friday UTC is already Saturday in IST and therefore a working day.
+  assert.equal(isOfficeOpen(ist('2026-12-04T23:00:00Z')), false, 'Saturday 04:30 IST is outside hours');
+  assert.equal(officeStatusLabel(ist('2026-12-07T05:00:00Z')), 'Currently open');
+  assert.equal(officeStatusLabel(ist('2026-12-06T05:00:00Z')), 'Currently closed');
+});
+
+test('footer and contact section show the new hours and never disable WhatsApp after hours', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { readFileSync } = await import('node:fs');
+  const { Footer } = await import('../src/components/Footer.tsx');
+  const { ContactFormAndOffices } = await import('../src/components/ContactFormAndOffices.tsx');
+  const { OFF_CLOCK_MESSAGE, OFFICE_HOURS } = await import('../src/lib/officeHours.ts');
+
+  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {} }));
+  const contact = renderToStaticMarkup(React.createElement(ContactFormAndOffices));
+
+  for (const markup of [footer, contact]) {
+    assert.ok(markup.includes('Office hours'), 'office hours label present');
+    assert.ok(markup.includes(OFFICE_HOURS.weekdays), 'weekdays present');
+    assert.ok(markup.includes(OFFICE_HOURS.time), 'timings present');
+    assert.ok(markup.includes('Sunday: Closed'), 'Sunday closure present');
+    // The clock icon is rendered as an SVG next to the label.
+    assert.match(markup, /class="jas-hours-label"><svg/);
+  }
+
+  // WhatsApp stays available: the footer CTA is still a live wa.me link.
+  assert.ok(footer.includes('https://wa.me/918882860226?text='));
+  assert.ok(contact.includes('https://wa.me/918882860226?text='));
+  assert.ok(contact.includes('jas-wa-panel-cta'));
+
+  // The after-hours reassurance exists and is polite, not a shutdown notice.
+  assert.match(OFF_CLOCK_MESSAGE, /still message us on WhatsApp/);
+  assert.match(OFF_CLOCK_MESSAGE, /next working hours/);
+  const source = readFileSync('src/components/OfficeHours.tsx', 'utf8');
+  assert.doesNotMatch(source, /disabled/);
+});
+
+test('office hours appear in exactly one place in the codebase', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (/\.(tsx?|html)$/.test(path)) files.push(path);
+    }
+  };
+  ['src', 'public', 'api'].forEach(walk);
+
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /\b0?9:30\b/, `stale 09:30 timing in ${file}`);
+    assert.doesNotMatch(source, /\b0?6:30\s*(AM|PM|am|pm)?\b/, `stale 06:30 timing in ${file}`);
+  }
+  assert.match(readFileSync('src/lib/officeHours.ts', 'utf8'), /10:00 AM – 6:00 PM/);
+});

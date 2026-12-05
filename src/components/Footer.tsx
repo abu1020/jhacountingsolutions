@@ -6,6 +6,7 @@ import { SocialLinks } from './SocialLinks';
 import { BrandLogoMark } from './BrandLogoMark';
 import { WHATSAPP_CTA, whatsappLink, whatsappLinkForService } from '../lib/whatsapp';
 import { WhatsAppButton } from './WhatsAppCta';
+import { OfficeHours } from './OfficeHours';
 
 interface Props {
   onNavigate: (view: 'home'|'blog'|'services'|'analytics'|'404', sectionId?: string) => void;
@@ -88,7 +89,7 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenClientPortal, onOpen
               {WHATSAPP_CTA.primary} <ArrowUpRight size={13} aria-hidden="true" />
             </a>
             <SocialLinks />
-            <p>Mon – Sat<br />9:30 AM – 6:30 PM IST</p>
+            <OfficeHours variant="inline" className="jas-hours--on-dark" showStatus showOffClockNote />
           </div>
         </div>
 

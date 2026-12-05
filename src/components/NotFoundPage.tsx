@@ -153,7 +153,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
         </div>
 
         <div className="jas-notfound-foot">
-          <span>Practice helpline · {COMPANY_CONTENT.brand.primaryPhone} · Mon–Sat, 9:30 AM – 6:30 PM IST</span>
+          <span>Practice helpline · {COMPANY_CONTENT.brand.primaryPhone} · Mon–Sat, 10:00 AM – 6:00 PM IST · Sunday closed</span>
           <div>
             <a href={whatsappLink('general')} target="_blank" rel="noopener noreferrer">
               <MessageSquare size={13} aria-hidden="true" /> WhatsApp
