@@ -62,6 +62,10 @@ const DEFAULT_PAGE_TITLE = 'Jha Accounting Solutions | GST Compliance, Income Ta
 export function App() {
   const [currentView, setCurrentView] = useState<ViewType>('home');
   const [attemptedPath, setAttemptedPath] = useState<string>('');
+  // Live pathname, so /blog/<category> landing pages re-render on navigation.
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    typeof window === 'undefined' ? '/' : window.location.pathname
+  );
   const [isAdminPortalOpen, setIsAdminPortalOpen] = useState(false);
   const [adminWorkspace, setAdminWorkspace] = useState<'admin' | 'clients'>('admin');
   const [adminPortalError, setAdminPortalError] = useState<string | undefined>(undefined);
@@ -93,6 +97,7 @@ export function App() {
   // Route evaluator supporting both pathname (Vercel SPA) and hash routing
   const evaluateRoute = useCallback(() => {
     const rawPathname = window.location.pathname.toLowerCase().trim();
+    setCurrentPath(window.location.pathname);
     // Strip trailing slashes
     const pathname = rawPathname.replace(/\/+$/, '') || '/';
     const rawHash = window.location.hash.toLowerCase().trim();
@@ -260,10 +265,9 @@ export function App() {
         window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
     } else if (view === 'blog') {
-      if (window.location.pathname !== '/' && window.location.pathname !== '/home') {
-        window.history.pushState(null, '', '/');
-      }
-      window.location.hash = 'blog';
+      // Both the legacy hash route and the /blog path land on the category index.
+      window.history.pushState(null, '', '/blog');
+      setCurrentPath('/blog');
       setCurrentView('blog');
       setAttemptedPath('');
       window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -296,7 +300,7 @@ export function App() {
       <a className="jas-skip-link" href="#main-content">Skip to main content</a>
 
       {/* Dynamic SEO Meta Manager */}
-      <SeoManager currentView={currentView} />
+      <SeoManager currentView={currentView} pathname={currentPath} />
       
       {/* Compliance dates live in dedicated tabs now (Client Dashboard →
           Compliance Dates, Admin CMS → Compliance Dates). No forced splash,
@@ -352,7 +356,19 @@ export function App() {
                 <Skeleton className="h-64 w-full rounded-2xl" />
               </div>
             }>
-              <BlogInsightsEngine />
+              <BlogInsightsEngine
+                pathname={currentPath}
+                onNavigate={(path) => {
+                  window.history.pushState(null, '', path);
+                  setCurrentPath(path);
+                  setCurrentView('blog');
+                  setAttemptedPath('');
+                  window.scrollTo({
+                    top: 0,
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                  });
+                }}
+              />
             </Suspense>
           )}
 

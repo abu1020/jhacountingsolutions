@@ -7,6 +7,7 @@ import { ScrollReveal } from './ScrollReveal';
 import { trackClickPhone } from '../lib/analytics';
 import { whatsappLink, WHATSAPP_CTA } from '../lib/whatsapp';
 import { WhatsAppButton } from './WhatsAppCta';
+import { OfficeHours } from './OfficeHours';
 
 const START_STEPS = [
   'Open WhatsApp and send us a message — a pre-filled line is ready for you.',
@@ -61,7 +62,7 @@ export const ContactFormAndOffices: React.FC = () => {
               <div className="jas-contact-panel-head">
                 <div>
                   <h3>Talk to the practice on WhatsApp</h3>
-                  <small>Direct line · Mon–Sat, 9:30 am – 6:30 pm IST</small>
+                  <small>Direct line · Mon–Sat, 10:00 am – 6:00 pm IST</small>
                 </div>
                 <span className="jas-contact-badge">Statutory desk</span>
               </div>
@@ -178,9 +179,14 @@ export const ContactFormAndOffices: React.FC = () => {
                   <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-navy-500 bg-navy-800 text-amber-400">
                     <Clock className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-[0.12em] text-slate-400">Working hours</dt>
-                    <dd className="mt-0.5 leading-relaxed text-slate-200">Monday – Saturday · 09:30 AM – 06:30 PM IST</dd>
+                  <div className="min-w-0">
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-slate-400">Office hours</dt>
+                    <dd className="mt-0.5 leading-relaxed text-slate-200">
+                      Monday – Saturday · 10:00 AM – 6:00 PM IST
+                      <br />
+                      <span className="text-slate-300">Sunday: Closed · IST</span>
+                    </dd>
+                    <OfficeHours variant="inline" className="jas-hours--on-dark mt-2" showStatus />
                   </div>
                 </div>
               </dl>

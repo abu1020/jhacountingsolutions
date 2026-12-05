@@ -221,7 +221,12 @@ async function startServer() {
     { path: '/#free-tools', changefreq: 'monthly', priority: '0.8' },
     { path: '/#faq', changefreq: 'monthly', priority: '0.7' },
     { path: '/#contact', changefreq: 'monthly', priority: '0.9' },
-    { path: '/blog', changefreq: 'weekly', priority: '0.8' }
+    { path: '/blog', changefreq: 'weekly', priority: '0.8' },
+    // The four reading categories on "Regulatory notes, written plainly."
+    { path: '/blog/tax-updates', changefreq: 'monthly', priority: '0.7' },
+    { path: '/blog/startup-compliance', changefreq: 'monthly', priority: '0.7' },
+    { path: '/blog/bookkeeping-guides', changefreq: 'monthly', priority: '0.7' },
+    { path: '/blog/case-studies', changefreq: 'monthly', priority: '0.7' }
   ];
   const sitemapPayload = buildCachedPayload(
     Buffer.from(

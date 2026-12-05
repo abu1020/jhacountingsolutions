@@ -64,9 +64,11 @@ export const VIEW_SEO_CONFIGS: Record<string, SeoConfig> = {
 
 interface SeoManagerProps {
   currentView: string;
+  /** Live pathname — blog category pages refresh canonical/OG on change. */
+  pathname?: string;
 }
 
-export const SeoManager: React.FC<SeoManagerProps> = ({ currentView }) => {
+export const SeoManager: React.FC<SeoManagerProps> = ({ currentView, pathname }) => {
   useEffect(() => {
     const config = VIEW_SEO_CONFIGS[currentView] || VIEW_SEO_CONFIGS.home;
 
@@ -148,7 +150,7 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ currentView }) => {
         : canonicalUrl;
     linkCanonical.setAttribute('href', canonicalHref);
     updateOgMeta('og:url', canonicalHref);
-  }, [currentView]);
+  }, [currentView, pathname]);
 
   return null;
 };

@@ -18,6 +18,8 @@ export interface FirmLeader {
   specialization: string[];
 }
 
+export type BlogCategoryId = 'tax-updates' | 'startup-compliance' | 'bookkeeping-guides' | 'case-studies';
+
 export interface BlogPost {
   id: string;
   slug: string;
@@ -83,7 +85,7 @@ export const JHA_ACCOUNTING_DATA = {
     whatsappLink: `https://wa.me/918882860226?text=${encodeURIComponent(
       'Hello Jha Accounting Solutions, I would like to consult regarding accounting and tax compliance services.'
     )}`,
-    operatingHours: "Monday – Saturday: 09:30 AM – 06:30 PM IST"
+    operatingHours: "Monday – Saturday: 10:00 AM – 06:00 PM IST · Sunday: Closed"
   },
 
   leaders: [
