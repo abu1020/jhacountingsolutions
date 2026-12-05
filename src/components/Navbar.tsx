@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { warmUpClientPortal } from '../config/portal';
-import { BulkRequestLink } from './BulkRequestLink';
 import { BrandLogoMark } from './BrandLogoMark';
+import { WHATSAPP_CTA } from '../lib/whatsapp';
+import { WhatsAppButton } from './WhatsAppCta';
 
 interface Props {
   currentView: string;
   onNavigate: (view: 'home'|'blog'|'services'|'analytics'|'404', sectionId?: string) => void;
-  onOpenBookingModal: (service?: string) => void;
   onOpenAdminPortal?: () => void;
   onOpenClientPortal?: () => void;
 }
@@ -21,12 +21,11 @@ type NavItem = { label: string; section: string };
  */
 const PRIMARY_NAV: NavItem[] = [
   { label: 'Why us', section: 'about' },
-  { label: 'Our approach', section: 'process' },
   { label: 'Free tools', section: 'free-tools' },
   { label: 'Contact', section: 'contact' }
 ];
 
-export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenBookingModal, onOpenAdminPortal, onOpenClientPortal }) => {
+export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPortal, onOpenClientPortal }) => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
@@ -120,7 +119,6 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenBooking
           >
             Why us
           </button>
-          <BulkRequestLink className="jas-bulk-nav" label="Bulk clients" />
           {PRIMARY_NAV.slice(1).map(item => (
             <button
               key={item.section}
@@ -144,9 +142,7 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenBooking
           <button className="jas-client" onMouseEnter={warmPortal} onFocus={warmPortal} onClick={onOpenClientPortal}>
             Client portal <ArrowUpRight size={14} aria-hidden="true" />
           </button>
-          <button className="jas-nav-cta" onClick={() => onOpenBookingModal()}>
-            Let’s talk <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
+          <WhatsAppButton className="jas-nav-cta" intent="general" label={WHATSAPP_CTA.primary} source="Nav_Desktop" />
         </div>
 
         <button
@@ -179,14 +175,17 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenBooking
             </button>
           ))}
           <button onClick={() => go('blog', 'blog')}>Insights</button>
-          <BulkRequestLink className="jas-bulk-mobile" label="Bulk clients" onClick={() => setOpen(false)} />
           <button onMouseEnter={warmPortal} onFocus={warmPortal} onClick={() => { setOpen(false); onOpenClientPortal?.(); }}>
             Client portal
           </button>
           <button onClick={() => { setOpen(false); onOpenAdminPortal?.(); }}>Admin portal</button>
-          <button className="jas-nav-cta" onClick={() => { setOpen(false); onOpenBookingModal(); }}>
-            Book a consultation <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
+          <WhatsAppButton
+            className="jas-nav-cta"
+            intent="consultation"
+            label={WHATSAPP_CTA.discuss}
+            source="Nav_Mobile"
+            onClick={() => setOpen(false)}
+          />
         </nav>
       )}
     </header>

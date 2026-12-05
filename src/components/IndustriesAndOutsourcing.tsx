@@ -2,10 +2,11 @@ import React from 'react';
 import { ArrowUpRight, ShoppingBag, Rocket, Factory, Briefcase } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
 import { ScrollReveal } from './ScrollReveal';
+import { whatsappLink } from '../lib/whatsapp';
 
 const icons = [ShoppingBag, Rocket, Factory, Briefcase];
 
-export const IndustriesAndOutsourcing: React.FC<{ onOpenBookingModal: (service?: string) => void }> = ({ onOpenBookingModal }) => (
+export const IndustriesAndOutsourcing: React.FC = () => (
   <section id="industries" className="jas-industry jas-section" aria-labelledby="industries-title">
     <div className="jas-wrap">
       <div className="jas-section-heading">
@@ -29,9 +30,13 @@ export const IndustriesAndOutsourcing: React.FC<{ onOpenBookingModal: (service?:
                 <span className="jas-tool-icon"><Icon size={20} aria-hidden="true" /></span>
                 <h3>{industry.title}</h3>
                 <p>{industry.description}</p>
-                <button onClick={() => onOpenBookingModal()}>
+                <a
+                  href={whatsappLink('general', `Hello, I would like to discuss accounting support for ${industry.title.toLowerCase()}. Please share the details.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Discuss your requirements <ArrowUpRight size={14} aria-hidden="true" />
-                </button>
+                </a>
               </article>
             </ScrollReveal>
           );

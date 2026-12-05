@@ -4,6 +4,7 @@ import { createAccessRequest } from '../lib/firebase';
 import { SoftwareItem } from '../config/softwareConfig';
 import { LoadingButton } from './LoadingButton';
 import { trackClickWhatsApp } from '../lib/analytics';
+import { whatsappLink } from '../lib/whatsapp';
 import { useDialog } from '../hooks/useDialog';
 
 interface AccessRequestModalProps {
@@ -56,11 +57,9 @@ export const AccessRequestModal: React.FC<AccessRequestModalProps> = ({
   };
 
   const handleWhatsApp = () => {
-    trackClickWhatsApp();
-    const text = encodeURIComponent(
-      `Hi Jha Accounting Solutions, I would like to request unlock access for ${software.name} (${software.pricePlaceholder}).`
-    );
-    window.open(`https://wa.me/918882860226?text=${text}`, '_blank', 'noopener,noreferrer');
+    trackClickWhatsApp('Access_Request');
+    const text = `Hi Jha Accounting Solutions, I would like to request unlock access for ${software.name} (${software.pricePlaceholder}).`;
+    window.open(whatsappLink('general', text), '_blank', 'noopener,noreferrer');
   };
 
   return (

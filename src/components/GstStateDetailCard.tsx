@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { Building, FileCheck, Scale, ArrowRight, Copy, Check } from 'lucide-react';
 import { StateGstProfile } from '../data/stateGstData';
 import { crossfadePanel, staggerContainer, fadeUp, tapScale } from '../lib/motion';
+import { whatsappLink } from '../lib/whatsapp';
 
 interface GstStateDetailCardProps {
   state: StateGstProfile;
-  onOpenBookingModal: (service?: string) => void;
   titlePrefix?: string;
 }
 
@@ -18,7 +18,6 @@ interface GstStateDetailCardProps {
  */
 export const GstStateDetailCard: React.FC<GstStateDetailCardProps> = ({
   state,
-  onOpenBookingModal,
   titlePrefix = ''
 }) => {
   const [copied, setCopied] = useState(false);
@@ -136,16 +135,20 @@ export const GstStateDetailCard: React.FC<GstStateDetailCardProps> = ({
 
       {/* Action Button */}
       <div className="pt-2">
-        <motion.button
-          type="button"
-          onClick={() => onOpenBookingModal(`${state.name} GST Compliance Desk`)}
+        <motion.a
+          href={whatsappLink(
+            'gst',
+            `Hello, I am interested in your GST services for ${state.name}. Please share the details.`
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
           whileHover={{ y: -1 }}
           whileTap={tapScale}
           className="w-full py-3.5 px-4 text-xs font-bold text-white bg-corporate-emerald hover:bg-corporate-emerald-hover rounded-xl transition-colors shadow-soft flex items-center justify-center gap-2 cursor-pointer group"
         >
-          <span>Retain {state.name} GST Desk</span>
+          <span>Discuss {state.name} GST support</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-        </motion.button>
+        </motion.a>
       </div>
 
     </motion.article>

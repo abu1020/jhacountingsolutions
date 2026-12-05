@@ -46,7 +46,9 @@ export const COMPANY_CONTENT = {
     directMobileRaw: "+918882860226",
     primaryEmail: OFFICIAL_EMAIL,
     contactEmails: CONTACT_EMAILS,
-    whatsappLink: "https://wa.me/918882860226?text=Hi%20Jha%20Accounting%20Solutions%2C%20I%20would%20like%20to%20consult%20on%20accounting%20and%20tax%20compliance%20services.",
+    whatsappLink: `https://wa.me/918882860226?text=${encodeURIComponent(
+      'Hello Jha Accounting Solutions, I would like to consult on accounting and tax compliance services.'
+    )}`,
     addressSummary: "Online & Remote Accounting Practice Across India"
   },
 
@@ -160,7 +162,7 @@ export const COMPANY_CONTENT = {
     },
     {
       question: "How do we get started with your accounting and compliance services?",
-      answer: `You can request a consultation or contact Jha Accounting Solutions at +91 88828 60226, ${OFFICIAL_EMAIL}, or ${SECONDARY_EMAIL}. The scope of deliverables is customized based on mutually agreed professional terms and your applicable requirements.`
+      answer: `Message us on WhatsApp at +91 88828 60226, or contact Jha Accounting Solutions at ${OFFICIAL_EMAIL} or ${SECONDARY_EMAIL}. The scope of deliverables is customized based on mutually agreed professional terms and your applicable requirements.`
     }
   ] as FaqItem[]
 };

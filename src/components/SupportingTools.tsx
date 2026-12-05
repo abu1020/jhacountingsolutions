@@ -7,7 +7,7 @@ const FreeToolsSection = lazy(() => import('./FreeToolsSection').then(m => ({ de
 
 type Tool = 'calculator' | 'dates';
 
-export function SupportingTools({ onOpenBookingModal }: { onOpenBookingModal: (service?: string) => void }) {
+export function SupportingTools() {
   const [active, setActive] = useState<Tool | null>(null);
   const reducedMotion = useReducedMotion();
 
@@ -83,7 +83,7 @@ export function SupportingTools({ onOpenBookingModal }: { onOpenBookingModal: (s
               </button>
             </div>
             <Suspense fallback={<p role="status">Loading tool…</p>}>
-              <FreeToolsSection key={active} initialTab={active} onOpenBookingModal={onOpenBookingModal} />
+              <FreeToolsSection key={active} initialTab={active} />
             </Suspense>
           </div>
         </motion.div>

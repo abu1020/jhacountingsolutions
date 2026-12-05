@@ -2,7 +2,8 @@ import React from 'react';
 import { ArrowUpRight, Calculator, FileText, BookOpen, Layers, Check } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
 import { ScrollReveal } from './ScrollReveal';
-import { BulkRequestLink } from './BulkRequestLink';
+import { WHATSAPP_CTA, whatsappLinkForService } from '../lib/whatsapp';
+import { WhatsAppButton } from './WhatsAppCta';
 
 const summaries: Record<string, { description: string; benefits: string[] }> = {
   'gst-compliance': {
@@ -31,7 +32,7 @@ const images: Record<string, string> = {
   'bookkeeping-accounting': '/images/service-bookkeeping.webp'
 };
 
-export const ServicesSection: React.FC<{ onOpenBookingModal: (service?: string) => void }> = ({ onOpenBookingModal }) => (
+export const ServicesSection: React.FC = () => (
   <section id="services" className="jas-services jas-section" aria-labelledby="services-title">
     <div className="jas-wrap">
       <div className="jas-section-heading">
@@ -80,23 +81,20 @@ export const ServicesSection: React.FC<{ onOpenBookingModal: (service?: string) 
                       </li>
                     ))}
                   </ul>
-                  <button onClick={() => onOpenBookingModal(service.title)} className="jas-card-link">
-                    Request a consultation <ArrowUpRight size={16} aria-hidden="true" />
-                  </button>
+                  <a
+                    href={whatsappLinkForService(service.title)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="jas-card-link"
+                    aria-label={`Discuss ${service.title} on WhatsApp (opens in a new tab)`}
+                  >
+                    {WHATSAPP_CTA.discuss} <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
                 </div>
               </article>
             </ScrollReveal>
           );
         })}
-      </div>
-
-      <div className="jas-bulk-request">
-        <div>
-          <span>BULK CLIENT MANAGEMENT</span>
-          <strong>Managing work for multiple clients?</strong>
-          <p>Discuss your bulk accounting or tax service requirements with us.</p>
-        </div>
-        <BulkRequestLink className="jas-bulk-button" />
       </div>
 
       <div className="jas-service-inquiry">
@@ -105,9 +103,12 @@ export const ServicesSection: React.FC<{ onOpenBookingModal: (service?: string) 
           <strong>Tell us what your business needs.</strong>
           <p>We’ll discuss the right scope for your requirements before work begins.</p>
         </div>
-        <button className="jas-button jas-button-dark" onClick={() => onOpenBookingModal()}>
-          Request a consultation <ArrowUpRight size={17} aria-hidden="true" />
-        </button>
+        <WhatsAppButton
+          variant="dark"
+          intent="consultation"
+          label={WHATSAPP_CTA.discuss}
+          source="Services_Section"
+        />
       </div>
 
       <p className="jas-service-note">

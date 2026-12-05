@@ -13,8 +13,8 @@ import {
   Sparkles
 } from 'lucide-react';
 import { ScrollReveal } from '../ScrollReveal';
+import { WHATSAPP_MESSAGES, whatsappLink } from '../../lib/whatsapp';
 import {
-  STARTUP_ENGAGEMENT,
   START_ELIGIBILITY,
   START_BUSINESS_BENEFITS,
   START_BUSINESS_FINE_PRINT,
@@ -22,23 +22,13 @@ import {
   START_BUSINESS_STEPS
 } from '../../data/services';
 
-interface Props {
-  onOpenBookingModal: (service?: string) => void;
-  onOpenConsultation: () => void;
-  whatsappLink: string;
-}
-
 const BENEFIT_ICONS = [Receipt, FileCheck2, ShieldCheck, BookOpenCheck, Percent, FileCheck2, MessageCircle];
 
 /**
  * Section 1 — the first and most prominent block on the Services page.
  * Everything promotional here is paired with its eligibility conditions.
  */
-export const StartBusinessSection: React.FC<Props> = ({
-  onOpenBookingModal,
-  onOpenConsultation,
-  whatsappLink
-}) => (
+export const StartBusinessSection: React.FC = () => (
   <section
     id="start-your-business"
     className="jas-start jas-section"
@@ -61,16 +51,22 @@ export const StartBusinessSection: React.FC<Props> = ({
           </p>
 
           <div className="jas-start-actions">
-            <button
-              type="button"
+            <a
               className="jas-button jas-button-teal"
-              onClick={() => onOpenBookingModal(STARTUP_ENGAGEMENT)}
+              href={whatsappLink('startup')}
+              target="_blank"
+              rel="noopener noreferrer"
             >
               Start your business <ArrowUpRight size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="jas-button jas-button-outline" onClick={onOpenConsultation}>
-              Get free consultation <MessageCircle size={16} aria-hidden="true" />
-            </button>
+            </a>
+            <a
+              className="jas-button jas-button-outline"
+              href={whatsappLink('consultation')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get assistance on WhatsApp <MessageCircle size={16} aria-hidden="true" />
+            </a>
           </div>
 
           <ul className="jas-start-audience">
@@ -116,7 +112,7 @@ export const StartBusinessSection: React.FC<Props> = ({
           </p>
           <a
             className="jas-start-offer-wa"
-            href={whatsappLink}
+            href={whatsappLink('general', WHATSAPP_MESSAGES.startup)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Ask about the business startup package on WhatsApp (opens in a new tab)"

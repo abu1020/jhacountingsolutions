@@ -10,16 +10,14 @@ import {
   ArrowRight,
   Calculator,
   Sparkles,
-  ExternalLink,
-  CheckCircle2
 } from 'lucide-react';
 import { JHA_ACCOUNTING_DATA } from '../data/firmData';
 import { trackClickPhone, trackClickWhatsApp } from '../lib/analytics';
 import { calculateGst } from '../lib/gst';
 import { motion, useReducedMotion } from 'framer-motion';
+import { WHATSAPP_CTA, whatsappLink } from '../lib/whatsapp';
 
 interface FreeToolsSectionProps {
-  onOpenBookingModal: (service?: string) => void;
   initialTab?: 'dates' | 'calculator';
 }
 
@@ -38,9 +36,7 @@ interface ComplianceDateItem {
   actionPrompt: string;
 }
 
-export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
-  onOpenBookingModal, initialTab = 'dates'
-}) => {
+export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({ initialTab = 'dates' }) => {
   const [activeTab, setActiveTab] = useState<'dates' | 'calculator'>(initialTab);
   const [activeCategory, setActiveCategory] = useState<'all' | 'gst' | 'itr' | 'tds'>('all');
 
@@ -168,18 +164,17 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
   }, [activeCategory]);
 
   // Helper to generate personalized WhatsApp link
-  const getWhatsAppLink = (item: ComplianceDateItem) => {
-    const text = encodeURIComponent(
-      `Hello Jha Accounting Solutions, I would like to consult regarding the upcoming "${item.title}" (Due: ${item.dueDate}). Please guide me on compliance requirements.`
+  const getWhatsAppLink = (item: ComplianceDateItem) =>
+    whatsappLink(
+      'deadlines',
+      `Hello Jha Accounting Solutions, I need guidance on the upcoming "${item.title}" (due ${item.dueDate}). Please share the details.`
     );
-    return `https://wa.me/${JHA_ACCOUNTING_DATA.firm.primaryPhoneRaw.replace('+', '')}?text=${text}`;
-  };
 
-  // Helper to generate mailto link
+  // Helper to generate the mailto link for a specific deadline
   const getMailtoLink = (item: ComplianceDateItem, email: string) => {
-    const subject = encodeURIComponent(`Consultation Inquiry: ${item.title}`);
+    const subject = encodeURIComponent(`Enquiry: ${item.title}`);
     const body = encodeURIComponent(
-      `Dear Jha Accounting Solutions,\n\nI am contacting you regarding the statutory filing due date for ${item.title} (${item.dueDate}).\n\nPlease let me know your availability for a compliance consultation.\n\nThank you.`
+      `Dear Jha Accounting Solutions,\n\nI am contacting you regarding the statutory filing due date for ${item.title} (${item.dueDate}).\n\nPlease let me know how we can proceed.\n\nThank you.`
     );
     return `mailto:${email}?subject=${subject}&body=${body}`;
   };
@@ -339,7 +334,7 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                         href={getWhatsAppLink(item)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => trackClickWhatsApp()}
+                        onClick={() => trackClickWhatsApp('Free_Tools_Deadline')}
                         className="flex items-center justify-center gap-1.5 rounded-lg border border-brand-teal/25 bg-brand-sage-light px-2.5 py-2 text-xs font-semibold text-brand-teal-strong transition-colors hover:bg-brand-teal/10"
                         title="Chat on WhatsApp about this deadline"
                       >
@@ -371,14 +366,17 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
 
                     </div>
 
-                    {/* Primary Consultation Booking CTA */}
-                    <button
-                      onClick={() => onOpenBookingModal(item.serviceBookingName)}
+                    {/* Primary WhatsApp CTA */}
+                    <a
+                      href={getWhatsAppLink(item)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackClickWhatsApp('Free_Tools_Deadline_Cta')}
                       className="w-full py-2.5 px-3.5 rounded-xl bg-navy-850 hover:bg-navy-700 text-white text-xs font-bold shadow-soft flex items-center justify-center gap-2 cursor-pointer transition-colors font-display"
                     >
-                      <span>Book Consultation for {item.title.split(' ')[0]}</span>
+                      <span>Get assistance on WhatsApp</span>
                       <ArrowRight className="w-3.5 h-3.5 text-brand-teal" />
-                    </button>
+                    </a>
 
                   </div>
 
@@ -413,10 +411,10 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                 {/* Direct Action Buttons */}
                 <div className="flex flex-wrap items-center gap-3 shrink-0 w-full lg:w-auto">
                   <a
-                    href={JHA_ACCOUNTING_DATA.firm.whatsappLink}
+                    href={whatsappLink('deadlines')}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={() => trackClickWhatsApp()}
+                    onClick={() => trackClickWhatsApp('Free_Tools_Support_Band')}
                     className="flex-1 lg:flex-initial px-5 py-3 rounded-xl bg-brand-teal hover:bg-brand-teal-hover text-white text-xs sm:text-sm font-bold shadow-soft flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" />
@@ -432,13 +430,16 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                     <span>Call Hotline</span>
                   </a>
 
-                  <button
-                    onClick={() => onOpenBookingModal('Statutory Compliance Due Date Support')}
+                  <a
+                    href={whatsappLink('deadlines')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackClickWhatsApp('Free_Tools_Support_Band_Cta')}
                     className="w-full lg:w-auto px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-navy-850 text-xs sm:text-sm font-bold shadow-soft flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
-                    <span>Schedule Consultation</span>
+                    <span>Discuss your requirements</span>
                     <ArrowRight className="w-4 h-4 text-brand-teal" />
-                  </button>
+                  </a>
                 </div>
 
               </div>
@@ -627,18 +628,24 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
               </div>
 
               <div className="pt-2">
-                <button
-                  onClick={() => onOpenBookingModal('GST Compliance Services')}
+                <a
+                  href={whatsappLink(
+                    'estimate',
+                    `Hello, I used the GST calculator on your website (invoice value ₹${amount}, GST ${gstRate}%${isInclusive ? ', inclusive' : ', exclusive'}). Please share the details of your GST services.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackClickWhatsApp('Free_Tools_GST_Calculator')}
                   className="w-full py-3.5 text-xs font-bold text-white bg-navy-850 hover:bg-navy-700 rounded-xl shadow-soft flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
-                  <span>Consult on GST Compliance Services</span>
+                  <span>Get assistance on WhatsApp</span>
                   <ArrowRight className="w-4 h-4 text-brand-teal" />
-                </button>
+                </a>
               </div>
 
             </div>
 
-            {/* Right Column: Quick Support & Consultation Contact */}
+            {/* Right Column: Quick support contact */}
             <div className="lg:col-span-5 space-y-6">
               <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-soft border border-slate-200/80 space-y-6">
                 
@@ -671,7 +678,7 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                   </p>
                   <div className="space-y-2 pt-2">
                     <a
-                      href={JHA_ACCOUNTING_DATA.firm.whatsappLink}
+                      href={whatsappLink('gst')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex w-full items-center justify-between rounded-xl border border-brand-teal/25 bg-brand-sage-light px-4 py-3 font-bold text-brand-teal-strong transition-colors hover:bg-brand-teal/10"
@@ -709,13 +716,16 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                 </div>
 
                 <div className="pt-2 border-t border-slate-100">
-                  <button
-                    onClick={() => onOpenBookingModal('GST Compliance Services')}
+                  <a
+                    href={whatsappLink('gst')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackClickWhatsApp('Free_Tools_Support_Card')}
                     className="w-full py-3 text-xs font-bold text-white bg-navy-850 hover:bg-navy-700 rounded-xl shadow-soft flex items-center justify-center gap-2 cursor-pointer transition-colors font-display"
                   >
-                    <span>Schedule Consultation</span>
+                    <span>{WHATSAPP_CTA.primary}</span>
                     <ArrowRight className="w-4 h-4 text-brand-teal" />
-                  </button>
+                  </a>
                 </div>
 
               </div>

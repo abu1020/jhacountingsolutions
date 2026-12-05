@@ -459,9 +459,9 @@ const CORE_SERVICE_NAMES = [
 export const STARTUP_ENGAGEMENT = 'Business Startup Package';
 
 /**
- * Every value the consultation modal can accept. Built from the catalogue so a
- * new service cannot be added to the page without also being selectable in the
- * enquiry form.
+ * Every value an enquiry (or a CRM record) may carry. Built from the catalogue
+ * so a new service cannot be added to the page without also being valid in the
+ * approved-services enum and in admin filtering.
  */
 export const SERVICE_INTEREST_VALUES: readonly string[] = [
   ...CORE_SERVICE_NAMES,
@@ -471,43 +471,3 @@ export const SERVICE_INTEREST_VALUES: readonly string[] = [
 ];
 
 export { CORE_SERVICE_NAMES };
-
-/* -------------------------------------------------------------------------- */
-/* Enquiry picker                                                             */
-/* -------------------------------------------------------------------------- */
-
-export interface ServicePickerOption {
-  value: string;
-  label: string;
-  /** Short chip shown on the right of the row (price, category or route). */
-  badge?: string;
-  description?: string;
-}
-
-/**
- * Options for the consultation dropdown, grouped in the order a visitor is
- * likely to need them: startup help, compliance packages, the four core
- * practice areas, then the full catalogue.
- */
-export const SERVICE_PICKER_OPTIONS: ServicePickerOption[] = [
-  {
-    value: STARTUP_ENGAGEMENT,
-    label: 'Business Startup Package',
-    badge: 'New business',
-    description: 'Registrations, accounting setup and first-year compliance guidance'
-  },
-  ...COMPLIANCE_PACKAGES.map(pkg => ({
-    value: packageEnquiryLabel(pkg),
-    label: pkg.name,
-    badge: `${formatRupees(pkg.price)} / ${pkg.periodLabel.toLowerCase()}`,
-    description: pkg.summary
-  })),
-  ...CORE_SERVICE_NAMES.map(name => ({ value: name, label: name, badge: 'Core service' })),
-  ...SERVICE_CATALOGUE.flatMap(category =>
-    category.items.map(item => ({
-      value: item.name,
-      label: item.name,
-      badge: category.title
-    }))
-  )
-];

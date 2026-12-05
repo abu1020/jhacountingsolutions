@@ -4,15 +4,16 @@ import { COMPANY_CONTENT } from '../data/content';
 import { warmUpClientPortal } from '../config/portal';
 import { SocialLinks } from './SocialLinks';
 import { BrandLogoMark } from './BrandLogoMark';
+import { WHATSAPP_CTA, whatsappLink, whatsappLinkForService } from '../lib/whatsapp';
+import { WhatsAppButton } from './WhatsAppCta';
 
 interface Props {
   onNavigate: (view: 'home'|'blog'|'services'|'analytics'|'404', sectionId?: string) => void;
-  onOpenBookingModal: (service?: string) => void;
   onOpenClientPortal?: () => void;
   onOpenAdminPortal?: () => void;
 }
 
-export const Footer: React.FC<Props> = ({ onNavigate, onOpenBookingModal, onOpenClientPortal, onOpenAdminPortal }) => {
+export const Footer: React.FC<Props> = ({ onNavigate, onOpenClientPortal, onOpenAdminPortal }) => {
   const { brand, services } = COMPANY_CONTENT;
   return (
     <footer className="jas-footer" aria-labelledby="footer-title">
@@ -26,9 +27,12 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenBookingModal, onOpen
               <em>clearer together.</em>
             </h2>
           </div>
-          <button className="jas-button jas-button-light" onClick={() => onOpenBookingModal()}>
-            Book a consultation <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
+          <WhatsAppButton
+            variant="light"
+            intent="consultation"
+            label={WHATSAPP_CTA.primary}
+            source="Footer"
+          />
         </div>
 
         <div className="jas-footer-grid">
@@ -45,7 +49,6 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenBookingModal, onOpen
             <h3 id="footer-explore">EXPLORE</h3>
             <button onClick={() => onNavigate('home', 'services')}>Core services</button>
             <button onClick={() => onNavigate('home', 'about')}>Why us</button>
-            <button onClick={() => onNavigate('home', 'process')}>Our approach</button>
             <button onClick={() => onNavigate('home', 'free-tools')}>Free tools</button>
             <button onClick={() => onNavigate('home', 'gst-map')}>GST state information</button>
             <button onClick={() => onNavigate('home', 'required-documents')}>Required documents</button>
@@ -60,7 +63,14 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenBookingModal, onOpen
               All services &amp; packages
             </button>
             {services.map(service => (
-              <button key={service.id} onClick={() => onOpenBookingModal(service.title)}>{service.title}</button>
+              <a
+                key={service.id}
+                href={whatsappLinkForService(service.title)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {service.title}
+              </a>
             ))}
             <button onMouseEnter={() => warmUpClientPortal()} onFocus={() => warmUpClientPortal()} onClick={onOpenClientPortal}>
               Client portal
@@ -74,8 +84,8 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenBookingModal, onOpen
             {brand.contactEmails.map(email => (
               <a key={email} href={`mailto:${email}`}>{email}</a>
             ))}
-            <a href={brand.whatsappLink} target="_blank" rel="noreferrer">
-              WhatsApp <ArrowUpRight size={13} aria-hidden="true" />
+            <a href={whatsappLink('general')} target="_blank" rel="noopener noreferrer">
+              {WHATSAPP_CTA.primary} <ArrowUpRight size={13} aria-hidden="true" />
             </a>
             <SocialLinks />
             <p>Mon – Sat<br />9:30 AM – 6:30 PM IST</p>

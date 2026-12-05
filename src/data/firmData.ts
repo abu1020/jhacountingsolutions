@@ -80,7 +80,9 @@ export const JHA_ACCOUNTING_DATA = {
     directMobileRaw: "+918882860226",
     primaryEmail: OFFICIAL_EMAIL,
     contactEmails: CONTACT_EMAILS,
-    whatsappLink: "https://wa.me/918882860226?text=Hello%20Jha%20Accounting%20Solutions%2C%20I%20would%20like%20to%20consult%20regarding%20accounting%20and%20tax%20compliance%20services.",
+    whatsappLink: `https://wa.me/918882860226?text=${encodeURIComponent(
+      'Hello Jha Accounting Solutions, I would like to consult regarding accounting and tax compliance services.'
+    )}`,
     operatingHours: "Monday – Saturday: 09:30 AM – 06:30 PM IST"
   },
 

@@ -34,7 +34,7 @@ function ScrollToSelected({ selected }: { selected: Resource }) {
   return null;
 }
 
-export function SupportingResources({ onOpenBookingModal }: { onOpenBookingModal: (service?: string) => void }) {
+export function SupportingResources() {
   const [selected, setSelected] = useState<Resource | null>(fromHash);
 
   useEffect(() => {
@@ -83,9 +83,9 @@ export function SupportingResources({ onOpenBookingModal }: { onOpenBookingModal
             </div>
           </div>
           <Suspense fallback={<p className="jas-wrap" role="status">Loading resource…</p>}>
-            {selected === 'industries' && <Industries onOpenBookingModal={onOpenBookingModal} />}
-            {selected === 'gst-map' && <Map onOpenBookingModal={onOpenBookingModal} />}
-            {selected === 'required-documents' && <Documents onOpenBookingModal={onOpenBookingModal} />}
+            {selected === 'industries' && <Industries />}
+            {selected === 'gst-map' && <Map />}
+            {selected === 'required-documents' && <Documents />}
             {selected === 'faq' && <Faq />}
             <ScrollToSelected selected={selected} />
           </Suspense>

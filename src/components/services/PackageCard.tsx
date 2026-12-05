@@ -5,10 +5,10 @@ import {
   formatRupees,
   getPackagePricing
 } from '../../data/services';
+import { whatsappLink } from '../../lib/whatsapp';
 
 interface Props {
   pkg: CompliancePackage;
-  onSelect: (pkg: CompliancePackage) => void;
 }
 
 /**
@@ -16,7 +16,7 @@ interface Props {
  * `getPackagePricing` so a headline price can never disagree with the
  * savings shown beneath it.
  */
-export const PackageCard: React.FC<Props> = ({ pkg, onSelect }) => {
+export const PackageCard: React.FC<Props> = ({ pkg }) => {
   const pricing = getPackagePricing(pkg);
   const isFeatured = pkg.emphasis === 'featured';
   const isSavings = pkg.emphasis === 'savings';
@@ -74,10 +74,19 @@ export const PackageCard: React.FC<Props> = ({ pkg, onSelect }) => {
         ))}
       </ul>
 
-      <button type="button" className="jas-plan-cta" onClick={() => onSelect(pkg)}>
+      <a
+        className="jas-plan-cta"
+        href={whatsappLink(
+          'packages',
+          `Hello, I am interested in your ${pkg.name} package (${formatRupees(pkg.price)} / ${pkg.periodLabel}). Please share the details.`
+        )}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${pkg.cta} — open WhatsApp with the ${pkg.name} package details pre-filled (opens in a new tab)`}
+      >
         {pkg.cta}
         <ArrowUpRight size={16} aria-hidden="true" />
-      </button>
+      </a>
 
       <p className="jas-plan-foot">
         Government fees, late fees and third-party charges are billed separately.

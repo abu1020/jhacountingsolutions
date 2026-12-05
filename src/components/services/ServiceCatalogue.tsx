@@ -15,11 +15,7 @@ import {
   ServiceCategory,
   ServiceCategoryId
 } from '../../data/services';
-import { BulkRequestLink } from '../BulkRequestLink';
-
-interface Props {
-  onOpenBookingModal: (service?: string) => void;
-}
+import { whatsappLink, whatsappLinkForService, WHATSAPP_CTA } from '../../lib/whatsapp';
 
 type CategoryIcon = React.ComponentType<{
   size?: number | string;
@@ -41,7 +37,7 @@ type FilterId = ServiceCategoryId | 'all';
  * Section 4 — the full catalogue. Every individual service stays available and
  * each row opens the same enquiry workflow with that service pre-selected.
  */
-export const ServiceCatalogue: React.FC<Props> = ({ onOpenBookingModal }) => {
+export const ServiceCatalogue: React.FC = () => {
   const [filter, setFilter] = useState<FilterId>('all');
   const [query, setQuery] = useState('');
 
@@ -163,17 +159,18 @@ export const ServiceCatalogue: React.FC<Props> = ({ onOpenBookingModal }) => {
                 <ul className="jas-catalogue-items">
                   {category.items.map(item => (
                     <li key={`${category.id}-${item.id}`}>
-                      <button
-                        type="button"
-                        onClick={() => onOpenBookingModal(item.name)}
-                        aria-label={`Enquire about ${item.name}`}
+                      <a
+                        href={whatsappLinkForService(item.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${item.name} — chat on WhatsApp (opens in a new tab)`}
                       >
                         <span className="jas-catalogue-item-copy">
                           <strong>{item.name}</strong>
                           <span>{item.description}</span>
                         </span>
                         <ArrowUpRight size={16} aria-hidden="true" />
-                      </button>
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -188,14 +185,22 @@ export const ServiceCatalogue: React.FC<Props> = ({ onOpenBookingModal }) => {
             <p>Bulk accounting and compliance work is discussed on WhatsApp with the practice desk.</p>
           </div>
           <div className="jas-catalogue-foot-actions">
-            <BulkRequestLink className="jas-bulk-button" />
-            <button
-              type="button"
+            <a
+              className="jas-button jas-button-dark"
+              href={whatsappLink('bulk')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {WHATSAPP_CTA.start} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <a
               className="jas-text-button"
-              onClick={() => onOpenBookingModal()}
+              href={whatsappLink('consultation')}
+              target="_blank"
+              rel="noopener noreferrer"
             >
               Ask about scope <ArrowUpRight size={15} aria-hidden="true" />
-            </button>
+            </a>
           </div>
         </div>
       </div>

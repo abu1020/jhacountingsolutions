@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
+import { WHATSAPP_CTA } from '../lib/whatsapp';
+import { WhatsAppLink } from './WhatsAppCta';
 
 const steps = [
   ['01', 'Understanding your needs', 'We begin with your business, your requirements and the scope of support you need.'],
@@ -9,7 +10,7 @@ const steps = [
   ['04', 'Keeping the picture clear', 'Periodic reviews and applicable annual filings help keep your records in order.']
 ];
 
-export const VirtualCfoSpotlight: React.FC<{ onOpenBookingModal: (service?: string) => void }> = ({ onOpenBookingModal }) => (
+export const VirtualCfoSpotlight: React.FC = () => (
   <section id="process" className="jas-process jas-section" aria-labelledby="process-title">
     <div className="jas-wrap">
       <div className="jas-process-intro">
@@ -26,9 +27,12 @@ export const VirtualCfoSpotlight: React.FC<{ onOpenBookingModal: (service?: stri
             Tell us what you need, share the relevant details, and agree on a scope of work that fits
             your business.
           </p>
-          <button onClick={() => onOpenBookingModal()} className="jas-process-link">
-            Request a consultation <ArrowRight size={16} aria-hidden="true" />
-          </button>
+          <WhatsAppLink
+            className="jas-process-link"
+            intent="consultation"
+            label={WHATSAPP_CTA.discuss}
+            source="Process_Section"
+          />
         </div>
       </div>
 

@@ -1,11 +1,12 @@
 import React from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Phone } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Phone } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { COMPANY_CONTENT } from '../data/content';
 import { trackClickPhone } from '../lib/analytics';
+import { WHATSAPP_CTA, whatsappLinkForService } from '../lib/whatsapp';
+import { WhatsAppButton } from './WhatsAppCta';
 
 interface Props {
-  onOpenBookingModal: (service?: string) => void;
   onExploreServices: () => void;
 }
 
@@ -18,7 +19,7 @@ const serviceLabels: Record<string, { label: string; detail: string }> = {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export const HeroSection: React.FC<Props> = ({ onOpenBookingModal, onExploreServices }) => {
+export const HeroSection: React.FC<Props> = ({ onExploreServices }) => {
   const reduced = useReducedMotion();
   const enter = (delay: number) =>
     reduced
@@ -52,9 +53,12 @@ export const HeroSection: React.FC<Props> = ({ onOpenBookingModal, onExploreServ
           </motion.p>
 
           <motion.div {...enter(0.22)} className="jas-hero-actions">
-            <button className="jas-button jas-button-dark" onClick={() => onOpenBookingModal()}>
-              Request a consultation <ArrowRight size={17} aria-hidden="true" />
-            </button>
+            <WhatsAppButton
+              variant="dark"
+              intent="consultation"
+              label={WHATSAPP_CTA.discuss}
+              source="Hero"
+            />
             <a
               className="jas-text-button"
               href={`tel:${COMPANY_CONTENT.brand.directMobileRaw}`}
@@ -97,24 +101,25 @@ export const HeroSection: React.FC<Props> = ({ onOpenBookingModal, onExploreServ
             <span className="jas-sales-mark" aria-hidden="true">J<span>.</span></span>
           </div>
 
-          <p>Choose a service to start your consultation request.</p>
+          <p>Choose a service to start a WhatsApp conversation.</p>
 
           <div className="jas-sales-options">
             {COMPANY_CONTENT.services.map(service => {
               const label = serviceLabels[service.id];
               return (
-                <button
+                <a
                   key={service.id}
-                  type="button"
-                  onClick={() => onOpenBookingModal(service.title)}
-                  aria-label={`Request a consultation for ${service.title}`}
+                  href={whatsappLinkForService(service.title)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${service.title} — chat on WhatsApp (opens in a new tab)`}
                 >
                   <span>
                     <strong>{label.label}</strong>
                     <small>{label.detail}</small>
                   </span>
                   <ArrowUpRight size={17} aria-hidden="true" />
-                </button>
+                </a>
               );
             })}
           </div>

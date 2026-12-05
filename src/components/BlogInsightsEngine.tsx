@@ -5,14 +5,11 @@ import {
 import { JHA_ACCOUNTING_DATA, BlogPost } from '../data/firmData';
 import { ScrollProgressBar } from './ScrollProgressBar';
 import { COMPANY_CONTENT } from '../data/content';
-
-interface BlogInsightsEngineProps {
-  onOpenBookingModal: (service?: string) => void;
-}
+import { WHATSAPP_CTA, whatsappLink } from '../lib/whatsapp';
 
 const CATEGORIES = ['All', 'Tax Updates', 'Startup Compliance', 'Bookkeeping Guides', 'Case Studies'];
 
-export const BlogInsightsEngine: React.FC<BlogInsightsEngineProps> = ({ onOpenBookingModal }) => {
+export const BlogInsightsEngine: React.FC = () => {
   const articles = JHA_ACCOUNTING_DATA.blogArticles;
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -186,9 +183,14 @@ export const BlogInsightsEngine: React.FC<BlogInsightsEngineProps> = ({ onOpenBo
             >
               <Mail size={15} aria-hidden="true" /> Email the practice desk
             </a>
-            <button className="jas-updates-link" type="button" onClick={() => onOpenBookingModal()}>
-              Request a consultation <ChevronRight size={14} aria-hidden="true" />
-            </button>
+            <a
+              className="jas-updates-link"
+              href={whatsappLink('consultation')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {WHATSAPP_CTA.discuss} <ChevronRight size={14} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>
@@ -258,13 +260,15 @@ export const BlogInsightsEngine: React.FC<BlogInsightsEngineProps> = ({ onOpenBo
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
+                <a
                   className="jas-button jas-button-dark jas-button-block"
-                  onClick={() => { setActiveArticle(null); onOpenBookingModal(); }}
+                  href={whatsappLink('consultation')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setActiveArticle(null)}
                 >
-                  Request a consultation
-                </button>
+                  {WHATSAPP_CTA.discuss}
+                </a>
               </nav>
 
               <div className="jas-reader-content">

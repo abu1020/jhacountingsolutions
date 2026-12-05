@@ -1,30 +1,31 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../api/contact.js';
-import { contactFormSchema, consultationModalSchema, approvedServicesEnum } from '../src/lib/validations.ts';
+import { approvedServicesEnum } from '../src/lib/validations.ts';
 
-const validContact = { name: 'Asha Sharma', company: '', phone: '9876543210', email: 'asha@example.com', serviceNeeded: 'GST Compliance Services', message: 'Please get in touch.' };
-test('contact validation accepts a valid enquiry and rejects malformed input', () => {
-  assert.equal(contactFormSchema.safeParse(validContact).success, true);
-  assert.equal(contactFormSchema.safeParse({ ...validContact, email: 'invalid' }).success, false);
-  assert.equal(contactFormSchema.safeParse({ ...validContact, serviceNeeded: 'Invented Service' }).success, false);
-  assert.equal(contactFormSchema.safeParse({ ...validContact, message: 'x'.repeat(1001) }).success, false);
-});
-test('consultation uses the same approved services', () => {
-  assert.equal(consultationModalSchema.safeParse({ fullName: validContact.name, workEmail: validContact.email, phone: validContact.phone, businessType: 'Individual', serviceNeeded: validContact.serviceNeeded, message: 'Need help filing monthly GST returns.' }).success, true);
+test('approved services enum still guards the admin/CRM service list', () => {
+  assert.equal(approvedServicesEnum.safeParse('GST Compliance Services').success, true);
   assert.equal(approvedServicesEnum.safeParse('Direct Consultation Request').success, false);
+  assert.equal(approvedServicesEnum.safeParse('Invented Service').success, false);
 });
 function response() {
   const result: { headers: Record<string, string>, statusCode?: number, body?: any, setHeader: Function, status: Function, json: Function } = { headers: {}, setHeader(key: string, value: string) { result.headers[key] = value; }, status(code: number) { result.statusCode = code; return result; }, json(body: any) { result.body = body; return result; } };
   return result;
 }
-test('legacy endpoint never claims to persist a submission', () => {
-  const res = response(); handler({ method: 'POST', body: validContact }, res);
-  assert.equal(res.statusCode, 503); assert.equal(res.body.success, false); assert.equal(res.headers['Cache-Control'], 'no-store');
+test('retired enquiry endpoint accepts no submissions and points to WhatsApp', () => {
+  for (const method of ['POST', 'PUT', 'PATCH']) {
+    const res = response(); handler({ method, body: {} }, res);
+    assert.equal(res.statusCode, 410); assert.equal(res.body.success, false); assert.equal(res.headers['Cache-Control'], 'no-store');
+    assert.match(res.body.message, /WhatsApp/);
+    assert.ok(!/contact form/i.test(res.body.message), 'stale contact-form wording removed');
+  }
 });
-test('legacy endpoint rejects non-POST requests', () => {
-  const res = response(); handler({ method: 'GET' }, res);
-  assert.equal(res.statusCode, 405); assert.equal(res.headers.Allow, 'POST');
+test('retired enquiry endpoint answers reads and rejects unsupported methods', () => {
+  const read = response(); handler({ method: 'GET' }, read);
+  assert.equal(read.statusCode, 200); assert.equal(read.body.retired, true);
+  assert.match(read.body.message, /WhatsApp/);
+  const unsupported = response(); handler({ method: 'DELETE' }, unsupported);
+  assert.equal(unsupported.statusCode, 405); assert.equal(unsupported.headers.Allow, 'GET, OPTIONS');
 });
 
 test('shared theme and Inter typography are used by both entry pages', async () => {
@@ -47,18 +48,23 @@ test('company logo is the site favicon and the floating WhatsApp control opens a
   const { readFileSync } = await import('node:fs');
   const { COMPANY_CONTENT } = await import('../src/data/content.ts');
   const { WhatsAppFloatingWidget } = await import('../src/components/WhatsAppFloatingWidget.tsx');
+  const { whatsappLink } = await import('../src/lib/whatsapp.ts');
   const favicon = 'https://lh3.googleusercontent.com/a/ACg8ocJ0Sse1rZnd4315fXYIwX2_EaI-pyqbq6UgoKtYKXKsNIh3VF8=s96-c-no';
   const index = readFileSync('index.html', 'utf8');
   const portal = readFileSync('public/portal.html', 'utf8');
   assert.ok(index.includes(`<link rel="icon" href="${favicon}"`));
   assert.ok(portal.includes(`<link rel="icon" href="${favicon}"`));
   const button = renderToStaticMarkup(React.createElement(WhatsAppFloatingWidget));
-  assert.ok(button.includes(`href="${COMPANY_CONTENT.brand.whatsappLink.replaceAll('&', '&amp;')}"`));
+  // The floating control uses the shared helper, so it opens the same official
+  // number with the same URL-encoded consultation message as every other CTA.
+  const expectedHref = whatsappLink('consultation').replaceAll('&', '&amp;');
+  assert.ok(button.includes(`href="${expectedHref}"`), 'floating control points at the shared wa.me link');
+  assert.ok(whatsappLink('consultation').startsWith(`https://wa.me/${COMPANY_CONTENT.brand.directMobileRaw.replace(/\D/g, '')}?text=`));
   assert.match(button, /Chat on WhatsApp/);
   assert.match(button, /target="_blank"/);
   assert.match(button, /rel="noopener noreferrer"/);
   assert.match(button, /Chat directly with Jha Accounting Solutions on WhatsApp/);
-  assert.match(readFileSync('src/components/WhatsAppFloatingWidget.tsx', 'utf8'), /trackClickWhatsApp\(\)/);
+  assert.match(readFileSync('src/components/WhatsAppFloatingWidget.tsx', 'utf8'), /trackClickWhatsApp\('Floating_Widget'\)/);
 });
 
 test('official contact email is consistent across business data, links and structured data', async () => {
@@ -77,12 +83,12 @@ test('official contact email is consistent across business data, links and struc
   assert.ok(COMPANY_CONTENT.faqs.some(faq => faq.answer.includes(OFFICIAL_EMAIL)));
   const html = readFileSync('index.html', 'utf8');
   assert.ok(html.includes(`"email": "${OFFICIAL_EMAIL}"`));
-  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {}, onOpenBookingModal: () => {} }));
+  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {} }));
   const about = renderToStaticMarkup(React.createElement(TestimonialsCarousel));
   assert.ok(footer.includes(`mailto:${OFFICIAL_EMAIL}`));
   assert.ok(footer.includes(OFFICIAL_EMAIL));
   assert.ok(about.includes(`mailto:${OFFICIAL_EMAIL}`));
-  const tools = renderToStaticMarkup(React.createElement(FreeToolsSection, { onOpenBookingModal: () => {} }));
+  const tools = renderToStaticMarkup(React.createElement(FreeToolsSection, {}));
   assert.ok(tools.includes(`mailto:${OFFICIAL_EMAIL}`));
 });
 
@@ -130,8 +136,8 @@ test('both tools use the shared Inter theme and accessible controls', async () =
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { readFileSync } = await import('node:fs');
   const { FreeToolsSection } = await import('../src/components/FreeToolsSection.tsx');
-  const calculator = renderToStaticMarkup(React.createElement(FreeToolsSection, { initialTab: 'calculator', onOpenBookingModal: () => {} }));
-  const dates = renderToStaticMarkup(React.createElement(FreeToolsSection, { initialTab: 'dates', onOpenBookingModal: () => {} }));
+  const calculator = renderToStaticMarkup(React.createElement(FreeToolsSection, { initialTab: 'calculator' }));
+  const dates = renderToStaticMarkup(React.createElement(FreeToolsSection, { initialTab: 'dates' }));
   assert.match(calculator, /jas-free-tools/);
   assert.match(dates, /jas-free-tools/);
   assert.match(calculator, /for="gst-amount"/);
@@ -201,11 +207,11 @@ test('high-concurrency readiness: zero static Firebase on public home page, resi
   const { LoginRedirectModal } = await import('../src/components/LoginRedirectModal.tsx');
 
   // 1. Public home components must NOT statically import Firebase (10,000+ visitors stay 100% static)
-  const contactForm = readFileSync('src/components/ContactFormAndOffices.tsx', 'utf8');
-  const bookingModal = readFileSync('src/components/ContactConsultationModal.tsx', 'utf8');
+  const contactSection = readFileSync('src/components/ContactFormAndOffices.tsx', 'utf8');
+  const whatsappCta = readFileSync('src/components/WhatsAppCta.tsx', 'utf8');
   const authCtx = readFileSync('src/context/AuthContext.tsx', 'utf8');
-  assert.doesNotMatch(contactForm, /import\s+\{[^}]*\}\s+from\s+['"]\.\.\/lib\/firebase['"]/);
-  assert.doesNotMatch(bookingModal, /import\s+\{[^}]*\}\s+from\s+['"]\.\.\/lib\/firebase['"]/);
+  assert.doesNotMatch(contactSection, /import\s+\{[^}]*\}\s+from\s+['"]\.\.\/lib\/firebase['"]/);
+  assert.doesNotMatch(whatsappCta, /import\s+\{[^}]*\}\s+from\s+['"]\.\.\/lib\/firebase['"]/);
   assert.doesNotMatch(authCtx, /onSnapshot\s*\(|import\s*\([^)]*onSnapshot/);
 
   // 2. Server has Brotli/Gzip in-memory cache, /healthz, and bounded /api rate limiter
@@ -245,12 +251,12 @@ test('high-concurrency readiness: zero static Firebase on public home page, resi
   assert.match(modalHtml, /GST &amp; ITR Filing Tracker/);
 });
 
-test('service images are local, optimized and decorative with preserved booking actions', async () => {
+test('service images are local, optimized and decorative with preserved WhatsApp actions', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { existsSync, statSync } = await import('node:fs');
   const { ServicesSection } = await import('../src/components/ServicesSection.tsx');
-  const html = renderToStaticMarkup(React.createElement(ServicesSection, { onOpenBookingModal: () => {} }));
+  const html = renderToStaticMarkup(React.createElement(ServicesSection, {}));
   for (const name of ['gst', 'tax', 'tds', 'bookkeeping']) {
     const file = `public/images/service-${name}.webp`;
     assert.ok(existsSync(file));
@@ -258,7 +264,9 @@ test('service images are local, optimized and decorative with preserved booking 
     assert.ok(html.includes(`/images/service-${name}.webp`));
   }
   assert.equal((html.match(/loading="lazy"/g) || []).length, 4);
-  assert.equal((html.match(/Request a consultation/g) || []).length, 5);
+  // Each of the four cards and the closing panel open WhatsApp.
+  assert.equal((html.match(/https:\/\/wa\.me\/918882860226\?text=/g) || []).length, 5);
+  assert.equal((html.match(/Discuss your requirements/g) || []).length, 5);
 });
 
 test('admin workspace keeps demo explicit and portal copy errors visible', async () => {
@@ -274,43 +282,136 @@ test('admin workspace keeps demo explicit and portal copy errors visible', async
   assert.doesNotMatch(portal, /execCommand\('copy'\)/);
 });
 
-test('sales-focused homepage offers only approved service-specific consultation paths', async () => {
+test('sales-focused homepage offers only approved service-specific WhatsApp paths', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { readFileSync } = await import('node:fs');
   const { HeroSection } = await import('../src/components/HeroSection.tsx');
   const { COMPANY_CONTENT } = await import('../src/data/content.ts');
-  const html = renderToStaticMarkup(React.createElement(HeroSection, { onOpenBookingModal: () => {}, onExploreServices: () => {} }));
-  assert.match(html, /Request a consultation/);
+  const html = renderToStaticMarkup(React.createElement(HeroSection, { onExploreServices: () => {} }));
+  assert.match(html, /Discuss your requirements/);
   assert.ok(html.includes(`tel:${COMPANY_CONTENT.brand.directMobileRaw}`));
-  for (const service of COMPANY_CONTENT.services) assert.ok(html.includes(`Request a consultation for ${service.title}`));
+  assert.ok(html.includes(`https://wa.me/${COMPANY_CONTENT.brand.directMobileRaw.replace(/\D/g, '')}?text=`));
+  for (const service of COMPANY_CONTENT.services) {
+    assert.ok(html.includes(`${service.title} — chat on WhatsApp (opens in a new tab)`), service.title);
+  }
   assert.equal(COMPANY_CONTENT.services.length, 4);
+  assert.doesNotMatch(html, /<form|Request a consultation/);
   const app = readFileSync('src/App.tsx', 'utf8');
-  assert.ok(app.indexOf('<ContactFormAndOffices onOpenBookingModal=') < app.indexOf('<SupportingTools onOpenBookingModal='));
+  assert.ok(app.indexOf('<ContactFormAndOffices />') < app.indexOf('<SupportingTools />'));
   const hero = readFileSync('src/components/HeroSection.tsx', 'utf8');
-  assert.match(hero, /onOpenBookingModal\(service\.title\)/);
+  assert.match(hero, /whatsappLinkForService\(service\.title\)/);
 });
 
-test('bulk client request opens the official WhatsApp number with a draft message', async () => {
+test('the "Our approach" and "Bulk clients" buttons are removed everywhere', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
-  const { BULK_REQUEST_URL, BULK_REQUEST_MESSAGE, BulkRequestLink } = await import('../src/components/BulkRequestLink.tsx');
-  const { COMPANY_CONTENT } = await import('../src/data/content.ts');
-  const { ServicesSection } = await import('../src/components/ServicesSection.tsx');
+  const { readFileSync, existsSync, readdirSync } = await import('node:fs');
+  const { join } = await import('node:path');
   const { Navbar } = await import('../src/components/Navbar.tsx');
-  const url = new URL(BULK_REQUEST_URL);
-  assert.equal(url.origin, 'https://wa.me');
-  assert.equal(url.pathname, `/${COMPANY_CONTENT.brand.directMobileRaw.replace(/\D/g, '')}`);
-  assert.equal(url.searchParams.get('text'), BULK_REQUEST_MESSAGE);
-  const link = renderToStaticMarkup(React.createElement(BulkRequestLink));
-  assert.match(link, /target="_blank"/);
-  assert.match(link, /rel="noopener noreferrer"/);
-  assert.match(link, /opens WhatsApp in a new tab/);
-  const services = renderToStaticMarkup(React.createElement(ServicesSection, { onOpenBookingModal: () => {} }));
-  assert.match(services, /BULK CLIENT MANAGEMENT/);
-  assert.ok(services.includes('Request via WhatsApp'));
-  const nav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {}, onOpenBookingModal: () => {} }));
-  assert.match(nav, /Bulk clients/);
+  const { Footer } = await import('../src/components/Footer.tsx');
+  const { ServicesSection } = await import('../src/components/ServicesSection.tsx');
+
+  assert.equal(existsSync('src/components/BulkRequestLink.tsx'), false);
+  const nav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {} }));
+  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {} }));
+  const services = renderToStaticMarkup(React.createElement(ServicesSection, {}));
+  for (const markup of [nav, footer, services]) {
+    assert.doesNotMatch(markup, /Our approach/i);
+    assert.doesNotMatch(markup, /Bulk client/i);
+    assert.doesNotMatch(markup, /BULK CLIENT MANAGEMENT/);
+  }
+
+  // No source file still refers to the deleted component, its URL or its copy.
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (/\.(tsx?|css)$/.test(path)) files.push(path);
+    }
+  };
+  ['src', 'api'].forEach(walk);
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /BulkRequestLink|BULK_REQUEST_/, file);
+    assert.doesNotMatch(source, /Our approach/, file);
+  }
+  // The "process" section itself stays — only its nav button was removed.
+  assert.match(readFileSync('src/App.tsx', 'utf8'), /VirtualCfoSpotlight/);
+});
+
+test('every WhatsApp CTA uses the official number with a URL-encoded pre-filled message', async () => {
+  const { whatsappLink, whatsappLinkForService, WHATSAPP_NUMBER, WHATSAPP_MESSAGES } = await import('../src/lib/whatsapp.ts');
+  const { COMPANY_CONTENT } = await import('../src/data/content.ts');
+
+  // The number is reused from the existing site data, never re-typed.
+  assert.equal(WHATSAPP_NUMBER, COMPANY_CONTENT.brand.directMobileRaw.replace(/\D/g, ''));
+  assert.equal(WHATSAPP_NUMBER, '918882860226');
+
+  const general = new URL(whatsappLink('general'));
+  assert.equal(general.origin, 'https://wa.me');
+  assert.equal(general.pathname, '/918882860226');
+  assert.equal(general.searchParams.get('text'), WHATSAPP_MESSAGES.general);
+
+  // The five required opening messages survive encoding intact.
+  assert.equal(new URL(whatsappLink('general')).searchParams.get('text'), 'Hello Jha Accounting Solutions, I would like to know more about your services.');
+  assert.equal(new URL(whatsappLink('gst')).searchParams.get('text'), WHATSAPP_MESSAGES.gst);
+  assert.equal(new URL(whatsappLink('incomeTax')).searchParams.get('text'), 'Hello, I need assistance with Income Tax services.');
+  assert.equal(new URL(whatsappLink('startup')).searchParams.get('text'), 'Hello, I would like assistance with starting a new business and its registrations.');
+  assert.equal(new URL(whatsappLink('packages')).searchParams.get('text'), WHATSAPP_MESSAGES.packages);
+
+  // Every intent encodes cleanly: no raw spaces, newlines or unescaped ampersands.
+  for (const intent of Object.keys(WHATSAPP_MESSAGES) as Array<keyof typeof WHATSAPP_MESSAGES>) {
+    const href = whatsappLink(intent);
+    assert.ok(href.startsWith('https://wa.me/918882860226?text='), href);
+    assert.doesNotMatch(href, /[\s\n#]/, href);
+    assert.equal(new URL(href).searchParams.get('text'), WHATSAPP_MESSAGES[intent]);
+  }
+
+  // Service-aware routing picks the right topic.
+  assert.equal(new URL(whatsappLinkForService('GST Compliance Services')).searchParams.get('text'), 'Hello, I am interested in your GST Compliance Services. Please share the details.');
+  assert.equal(new URL(whatsappLinkForService('Income Tax Return Filing')).searchParams.get('text'), 'Hello, I need assistance with Income Tax Return Filing.');
+  assert.match(new URL(whatsappLinkForService('TDS Return Filing')).searchParams.get('text') ?? '', /TDS/);
+  assert.match(new URL(whatsappLinkForService('Limited Company Registration')).searchParams.get('text') ?? '', /Limited Company Registration/);
+  assert.match(new URL(whatsappLinkForService('Monthly Compliance Package')).searchParams.get('text') ?? '', /Monthly Compliance Package/);
+});
+
+test('no visitor-facing form remains outside the login and portal surfaces', async () => {
+  const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+  const { join } = await import('node:path');
+
+  assert.equal(existsSync('src/components/ContactConsultationModal.tsx'), false);
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (/\.tsx?$/.test(path)) files.push(path);
+    }
+  };
+  walk('src');
+
+  // Retained form-like surfaces: admin login, client profile/setup, access request.
+  const allowed = [
+    'src/pages/SetupPage.tsx',
+    'src/pages/ClientProfilePage.tsx',
+    'src/components/ClientProfileView.tsx',
+    'src/components/AdminPortalModal.tsx',
+    'src/components/AccessRequestModal.tsx'
+  ];
+  const offenders = files
+    .filter(file => !allowed.includes(file))
+    .filter(file => /<form\b|motion\.form|onSubmit=/.test(readFileSync(file, 'utf8')));
+  assert.deepEqual(offenders, []);
+
+  const app = readFileSync('src/App.tsx', 'utf8');
+  assert.doesNotMatch(app, /ContactConsultationModal/);
+  assert.doesNotMatch(app, /isBookingModalOpen/);
+  const contact = readFileSync('src/components/ContactFormAndOffices.tsx', 'utf8');
+  assert.doesNotMatch(contact, /onSubmit|<form\b|motion\.form|saveInquiry|contactFormSchema/);
+  assert.match(contact, /whatsappLink\('general', item\.message\)/);
+  assert.match(contact, /source="Contact_Panel"/);
 });
 
 test('client directory page filtering searches loaded name, company, ID, phone and email without altering data', async () => {
@@ -348,7 +449,7 @@ test('standalone free apps are removed while first-party accounting tools remain
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { readFileSync, existsSync } = await import('node:fs');
   const { SupportingTools } = await import('../src/components/SupportingTools.tsx');
-  const tools = renderToStaticMarkup(React.createElement(SupportingTools, { onOpenBookingModal: () => {} }));
+  const tools = renderToStaticMarkup(React.createElement(SupportingTools, {}));
   assert.match(tools, /GST calculator/);
   assert.match(tools, /Compliance dates/);
   for (const removedTool of ['Jha Nooks', 'Jha Management', 'Cadence — Focus OS', 'jhanooks.vercel.app', 'jhamanagement.vercel.app', 'jhatasks.vercel.app']) {
@@ -371,8 +472,8 @@ test('provided company logo is used for the main navbar/footer brand and falls b
   const { BRAND_LOGO_URL } = await import('../src/components/BrandLogoMark.tsx');
   const { Navbar } = await import('../src/components/Navbar.tsx');
   const { Footer } = await import('../src/components/Footer.tsx');
-  const nav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {}, onOpenBookingModal: () => {} }));
-  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {}, onOpenBookingModal: () => {} }));
+  const nav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {} }));
+  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {} }));
   assert.equal(BRAND_LOGO_URL, 'https://lh3.googleusercontent.com/a/ACg8ocJ0Sse1rZnd4315fXYIwX2_EaI-pyqbq6UgoKtYKXKsNIh3VF8=s360-c-no');
   for (const markup of [nav, footer]) {
     assert.ok(markup.includes(BRAND_LOGO_URL));
@@ -415,8 +516,8 @@ test('both official contact addresses appear in contact surfaces and structured 
   assert.deepEqual([...CONTACT_EMAILS], ['jhacountingsolutions@outlook.com', 'jhacountingsolutions@gmail.com']);
   assert.deepEqual([...COMPANY_CONTENT.brand.contactEmails], [...CONTACT_EMAILS]);
   assert.deepEqual([...JHA_ACCOUNTING_DATA.firm.contactEmails], [...CONTACT_EMAILS]);
-  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {}, onOpenBookingModal: () => {} }));
-  const tools = renderToStaticMarkup(React.createElement(FreeToolsSection, { onOpenBookingModal: () => {} }));
+  const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {} }));
+  const tools = renderToStaticMarkup(React.createElement(FreeToolsSection, {}));
   const about = renderToStaticMarkup(React.createElement(TestimonialsCarousel));
   const index = readFileSync('index.html', 'utf8');
   const json = index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -527,7 +628,7 @@ test('services page keeps startup freebies conditional and computes package savi
     CATALOGUE_ITEM_COUNT
   } = await import('../src/data/services.ts');
 
-  const html = renderToStaticMarkup(React.createElement(ServicesPage, { onOpenBookingModal: () => {} }));
+  const html = renderToStaticMarkup(React.createElement(ServicesPage, {}));
 
   // Hierarchy: one h1, and the startup block precedes the packages, which
   // precede the terms and then the full catalogue.
@@ -543,7 +644,9 @@ test('services page keeps startup freebies conditional and computes package savi
   const freeBadges = html.match(/class="jas-free-tag"/g) || [];
   assert.equal(freeBadges.length, 2);
   assert.match(html, /Start your business/i);
-  assert.match(html, /Get free consultation/i);
+  // The former "get free consultation" form trigger is now a WhatsApp action.
+  assert.match(html, /Get assistance on WhatsApp/i);
+  assert.ok(html.includes('https://wa.me/918882860226?text='));
   assert.match(html, /approval is never guaranteed|approval and processing timelines are decided/i);
 
   // Section 2: prices and savings must agree with the monthly reference price.
@@ -577,7 +680,7 @@ test('services page keeps startup freebies conditional and computes package savi
     assert.ok(html.includes(esc(category.title)), `category missing: ${category.title}`);
     for (const item of category.items) {
       assert.ok(html.includes(esc(item.name)), `service missing: ${item.name}`);
-      assert.ok(html.includes(`Enquire about ${esc(item.name)}`), `enquiry CTA missing: ${item.name}`);
+      assert.ok(html.includes(`${esc(item.name)} — chat on WhatsApp (opens in a new tab)`), `WhatsApp CTA missing: ${item.name}`);
     }
   }
   assert.ok(CATALOGUE_ITEM_COUNT >= 33);
@@ -589,13 +692,13 @@ test('services route, nav tab and enquiry wiring are wired end to end', async ()
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { readFileSync } = await import('node:fs');
   const { Navbar } = await import('../src/components/Navbar.tsx');
-  const { ContactConsultationModal } = await import('../src/components/ContactConsultationModal.tsx');
   const { approvedServicesEnum } = await import('../src/lib/validations.ts');
+  const { whatsappLink } = await import('../src/lib/whatsapp.ts');
   const { COMPLIANCE_PACKAGES, packageEnquiryLabel, STARTUP_ENGAGEMENT, SERVICE_CATALOGUE } = await import('../src/data/services.ts');
 
   // Nav: Services is a routed tab with page-level current state in both navs.
-  const homeNav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {}, onOpenBookingModal: () => {} }));
-  const servicesNav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'services', onNavigate: () => {}, onOpenBookingModal: () => {} }));
+  const homeNav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {} }));
+  const servicesNav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'services', onNavigate: () => {} }));
   assert.match(homeNav, /Services/);
   assert.doesNotMatch(homeNav, /aria-current="page"[^>]*>Services/);
   assert.match(servicesNav, /aria-current="page"[^>]*>Services/);
@@ -609,7 +712,7 @@ test('services route, nav tab and enquiry wiring are wired end to end', async ()
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.match(app, /pathname === '\/services'/);
   assert.match(app, /case|currentView === 'services'/);
-  assert.match(app, /<ServicesPage onOpenBookingModal=/);
+  assert.match(app, /<ServicesPage \/>/);
 
   // Every advertised value is a valid enquiry value, and vice versa.
   for (const pkg of COMPLIANCE_PACKAGES) {
@@ -622,22 +725,21 @@ test('services route, nav tab and enquiry wiring are wired end to end', async ()
     }
   }
 
-  // The modal shows the chosen package, its price and the package conditions.
+  // Each package card opens WhatsApp with its own name and price pre-filled,
+  // and the package conditions stay visible on the card itself.
+  const { ServicesPage } = await import('../src/components/ServicesPage.tsx');
+  const servicesHtml = renderToStaticMarkup(React.createElement(ServicesPage, {}));
   const quarterly = COMPLIANCE_PACKAGES[1];
-  const modal = renderToStaticMarkup(
-    React.createElement(ContactConsultationModal, {
-      isOpen: true,
-      onClose: () => {},
-      preselectedService: packageEnquiryLabel(quarterly)
-    })
+  assert.ok(servicesHtml.includes('₹5,999'));
+  const quarterlyHref = whatsappLink(
+    'packages',
+    `Hello, I am interested in your ${quarterly.name} package (₹5,999 / ${quarterly.periodLabel}). Please share the details.`
   );
-  assert.match(modal, /Selected package/);
-  assert.ok(modal.includes('₹5,999'));
-  assert.match(modal, /Your requirements/);
-  assert.match(modal, /nothing is charged automatically/i);
-  // The dropdown carries the exact stored value, so the enquiry keeps its price.
-  assert.ok(modal.includes(`name="serviceNeeded" value="${packageEnquiryLabel(quarterly)}"`));
-  const modalSource = readFileSync('src/components/ContactConsultationModal.tsx', 'utf8');
-  assert.match(modalSource, /searchable/);
-  assert.match(modalSource, /SERVICE_PICKER_OPTIONS/);
+  assert.ok(servicesHtml.includes(quarterlyHref.replaceAll('&', '&amp;')), 'package card links to its own WhatsApp message');
+  assert.match(servicesHtml, /nothing is charged automatically|billed separately/i);
+  assert.doesNotMatch(servicesHtml, /<form\b|Selected package/);
+  const catalogueSource = readFileSync('src/components/services/ServiceCatalogue.tsx', 'utf8');
+  assert.match(catalogueSource, /whatsappLinkForService\(item\.name\)/);
+  const packageSource = readFileSync('src/components/services/PackageCard.tsx', 'utf8');
+  assert.match(packageSource, /whatsappLink\(/);
 });
