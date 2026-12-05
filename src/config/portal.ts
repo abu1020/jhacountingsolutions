@@ -4,27 +4,25 @@ export const CLIENT_PORTAL_HOST = CLIENT_PORTAL_URL.replace(/^https?:\/\//, '');
 
 export const CLIENT_PORTAL_HIGHLIGHTS = [
   {
-    title: 'GST & ITR Filing Tracker',
-    detail: 'Follow active returns, statutory acknowledgements, and filing timelines.'
+    title: 'Compliance & Filing Tracker',
+    detail: 'GST, TDS, income-tax and ROC status, with alerts before every due date.'
   },
   {
-    title: 'Statements & Document Vault',
-    detail: 'Access ledgers, computation summaries, and compliance copies.'
+    title: 'Computations, ARNs & Filings',
+    detail: 'Acknowledgement numbers, EVC and DSC records, and downloadable summaries.'
   },
   {
-    title: 'Direct Engagement Desk',
-    detail: 'Coordinate directly with your dedicated accounting team.'
+    title: 'Entity Registry',
+    detail: 'GSTIN, PAN, jurisdiction and ROC details for each registered entity.'
   }
 ] as const;
 
-/**
- * The in-repo portal (/client-portal) is same-origin, so it needs no
- * pre-warming. This helper is retained only for the labelled link to the
- * practice's separate external software portal, which is no longer opened
- * automatically.
- */
 let portalWarmed = false;
 
+/**
+ * Idempotently pre-warms DNS and TLS connections to the external client portal
+ * on hover/focus/open so the handoff feels immediate even under peak traffic.
+ */
 export function warmUpClientPortal(targetUrl: string = CLIENT_PORTAL_URL): void {
   if (portalWarmed || typeof document === 'undefined') return;
   try {
@@ -37,6 +35,14 @@ export function warmUpClientPortal(targetUrl: string = CLIENT_PORTAL_URL): void 
       dns.rel = 'dns-prefetch';
       dns.href = origin;
       head.appendChild(dns);
+    }
+
+    if (!head.querySelector(`link[rel="preconnect"][href="${origin}"]`)) {
+      const preconnect = document.createElement('link');
+      preconnect.rel = 'preconnect';
+      preconnect.href = origin;
+      preconnect.crossOrigin = 'anonymous';
+      head.appendChild(preconnect);
     }
 
     portalWarmed = true;

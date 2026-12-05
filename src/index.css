@@ -4323,8 +4323,75 @@
    surfaces using the existing tokens — no new palette, no new type ramp.
    -------------------------------------------------------------------------- */
 
-/* --- 22a. Shared portal surfaces (used by the sign-in gate) ------------- */
+/* --- 22a. Client portal hand-off overlay (animated transition) ----------- */
+.jas-portal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.jas-portal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 24, 34, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.jas-portal-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 34rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: clamp(1.25rem, 3vw, 1.85rem);
+  border: 1px solid var(--jas-line);
+  border-radius: var(--jas-radius-lg);
+  background: #fff;
+  box-shadow: var(--jas-shadow-float);
+  color: var(--jas-navy-850);
+}
+.jas-portal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--jas-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--jas-ink-muted);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.jas-portal-close:hover { background: var(--jas-sage-light); color: var(--jas-navy-850); border-color: var(--jas-line-strong); }
 
+.jas-portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-right: 2.75rem;
+  color: var(--jas-navy-850);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+.jas-portal-brand small {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.5rem;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: var(--jas-ink-muted);
+}
 .jas-portal-brand-mark {
   display: grid;
   place-items: center;
@@ -4338,9 +4405,71 @@
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-
 .jas-portal-brand-mark span { color: var(--jas-teal-on-dark); }
 
+.jas-portal-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 96px;
+  margin: 1rem 0 0.35rem;
+}
+.jas-portal-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(57, 127, 120, 0.28);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: jas-portal-orbit 3.4s ease-in-out infinite;
+}
+.jas-portal-orbit-one {
+  width: 78px;
+  height: 78px;
+  border-color: rgba(57, 127, 120, 0.3);
+}
+.jas-portal-orbit-two {
+  width: 104px;
+  height: 104px;
+  border-color: rgba(57, 127, 120, 0.16);
+  animation-delay: 0.7s;
+}
+.jas-portal-visual-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--jas-navy-850);
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.jas-portal-visual-mark span { color: var(--jas-teal-on-dark); }
+.jas-portal-visual-arrow {
+  position: absolute;
+  right: calc(50% - 46px);
+  top: calc(50% - 26px);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--jas-teal);
+  color: #fff;
+  animation: jas-portal-arrow 2.4s ease-in-out infinite;
+}
+@keyframes jas-portal-orbit {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+  50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+}
+@keyframes jas-portal-arrow {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(3px, -3px); }
+}
+
+.jas-portal-copy { text-align: center; }
 .jas-portal-eyebrow {
   margin: 0;
   font-size: 0.625rem;
@@ -4348,9 +4477,86 @@
   letter-spacing: 0.16em;
   color: var(--jas-teal-strong);
 }
+.jas-portal-copy h2 {
+  margin: 0.45rem 0 0.5rem;
+  font-size: clamp(1.4rem, 1.15rem + 1vw, 1.7rem);
+  line-height: 1.16;
+  letter-spacing: -0.024em;
+  font-weight: 700;
+  color: var(--jas-navy-850);
+}
+.jas-portal-copy h2 em { font-style: normal; color: var(--jas-teal-strong); }
+.jas-portal-copy p { margin: 0; font-size: var(--jas-text-small); line-height: 1.65; color: var(--jas-ink-muted); }
+
+.jas-portal-highlights {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1.15rem 0 0;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--jas-line-soft);
+  border-bottom: 1px solid var(--jas-line-soft);
+}
+.jas-portal-highlight-row { display: grid; gap: 0.1rem; min-width: 0; }
+.jas-portal-highlight-row strong {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--jas-navy-850);
+  overflow-wrap: anywhere;
+}
+.jas-portal-highlight-row span {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--jas-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.jas-portal-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.85rem;
+  font-size: var(--jas-text-small);
+  font-weight: 650;
+  color: var(--jas-ink-muted);
+}
+.jas-portal-pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--jas-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--jas-teal-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.jas-portal-pause-btn:hover { background: var(--jas-sage-light); border-color: var(--jas-teal); }
+
+.jas-portal-progress {
+  height: 3px;
+  margin: 0.5rem 0 1rem;
+  border-radius: 999px;
+  background: #DFE8E2;
+  overflow: hidden;
+}
+.jas-portal-progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--jas-teal);
+  transform-origin: left center;
+  transition: transform 0.95s linear;
+}
+.jas-portal-progress > span.is-paused { transition: none; }
 
 .jas-portal-actions { display: grid; gap: 0.6rem; }
-
 .jas-portal-primary {
   display: inline-flex;
   align-items: center;
@@ -4366,9 +4572,26 @@
   text-align: center;
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
-
 .jas-portal-primary:hover { background: var(--jas-teal); transform: translateY(-1px); }
-
+.jas-portal-secondary-row { display: grid; gap: 0.6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.jas-portal-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--jas-line-strong);
+  border-radius: var(--jas-radius-sm);
+  background: #fff;
+  color: var(--jas-navy-850);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.jas-portal-secondary:hover { background: var(--jas-sage-light); border-color: var(--jas-teal); }
 .jas-portal-cancel {
   justify-self: center;
   min-height: 40px;
@@ -4381,8 +4604,40 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
-
 .jas-portal-cancel:hover { color: var(--jas-navy-850); }
+.jas-portal-destination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--jas-line-soft);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: var(--jas-ink-faint);
+}
+.jas-portal-destination span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--jas-navy-850);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .jas-portal-secondary-row { grid-template-columns: minmax(0, 1fr); }
+  .jas-portal-card { max-height: calc(100dvh - 1rem); }
+  .jas-portal-visual { height: 80px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jas-portal-orbit,
+  .jas-portal-visual-arrow { animation: none; }
+  .jas-portal-progress > span { transition: none; }
+}
+
 /* --- 22b. Hero grid + heading text never overflow ------------------------ */
 .jas-sales-hero { align-items: start; }
 .jas-sales-hero > * { min-width: 0; }
@@ -4431,169 +4686,6 @@
 /* Anchored sections clear the sticky header at every breakpoint. */
 #main-content { scroll-margin-top: 88px; }
 @media (max-width: 900px) { #main-content { scroll-margin-top: 74px; } }
-
-/* --- 22h. Client portal sign-in gate (/client-portal) -------------------- */
-.jas-portal-gate {
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: clamp(1rem, 3vw, 2.25rem);
-  background:
-    radial-gradient(ellipse at 18% 12%, rgba(57, 127, 120, 0.16), transparent 52%),
-    var(--jas-ivory);
-}
-.jas-portal-gate-card {
-  width: min(100%, 29rem);
-  padding: clamp(1.25rem, 3.5vw, 2rem);
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius-lg);
-  background: #fff;
-  box-shadow: var(--jas-shadow-float);
-}
-.jas-portal-gate-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 1.1rem;
-  min-height: 34px;
-  color: var(--jas-ink-muted);
-  font-size: 0.78rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-.jas-portal-gate-back:hover { color: var(--jas-teal-strong); }
-.jas-portal-gate-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  color: var(--jas-navy-850);
-  font-size: 0.8125rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  margin-bottom: 1.35rem;
-}
-.jas-portal-gate-brand small {
-  display: block;
-  margin-top: 0.3rem;
-  font-size: 0.5rem;
-  letter-spacing: 0.16em;
-  font-weight: 700;
-  color: var(--jas-ink-muted);
-}
-.jas-portal-gate-title {
-  margin: 0.45rem 0 0.6rem;
-  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 1.9rem);
-  line-height: 1.14;
-  letter-spacing: -0.028em;
-  font-weight: 700;
-  color: var(--jas-navy-850);
-  overflow-wrap: anywhere;
-}
-.jas-portal-gate-title em { font-style: normal; color: var(--jas-teal-strong); }
-.jas-portal-gate-lede {
-  margin: 0 0 1.25rem;
-  font-size: var(--jas-text-small);
-  line-height: 1.65;
-  color: var(--jas-ink-muted);
-}
-.jas-portal-gate-form { display: grid; gap: 0.4rem; }
-.jas-portal-gate-form label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--jas-ink-faint);
-  margin-top: 0.35rem;
-}
-.jas-portal-gate-form input {
-  width: 100%;
-  min-height: 46px;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--jas-line-strong);
-  border-radius: var(--jas-radius-sm);
-  background: var(--jas-surface-raised);
-  color: var(--jas-navy-850);
-  font-size: 0.9rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.jas-portal-gate-form input:focus {
-  outline: none;
-  border-color: var(--jas-teal);
-  box-shadow: 0 0 0 3px rgba(57, 127, 120, 0.16);
-}
-.jas-portal-gate-form input[aria-invalid='true'] { border-color: #C4614F; }
-.jas-portal-gate-password { position: relative; display: grid; }
-.jas-portal-gate-password input { padding-right: 4.25rem; }
-.jas-portal-gate-password button {
-  position: absolute;
-  right: 0.35rem;
-  top: 50%;
-  transform: translateY(-50%);
-  min-height: 34px;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid var(--jas-line);
-  border-radius: 7px;
-  background: #fff;
-  color: var(--jas-ink-muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.jas-portal-gate-password button:hover { color: var(--jas-navy-850); background: var(--jas-sage-light); }
-.jas-portal-gate-form .jas-portal-primary { margin-top: 0.9rem; }
-.jas-portal-gate-form .jas-portal-primary:disabled { opacity: 0.7; cursor: progress; }
-.jas-portal-gate-error {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.45rem;
-  margin: 0.7rem 0 0;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid rgba(164, 62, 45, 0.35);
-  border-radius: var(--jas-radius-sm);
-  background: rgba(164, 62, 45, 0.07);
-  color: #8C3223;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-.jas-portal-gate-error svg { flex: 0 0 auto; margin-top: 0.1rem; }
-.jas-portal-gate-hint { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--jas-ink-muted); text-align: center; }
-.jas-portal-gate-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.45rem;
-  margin: 1.15rem 0 0;
-  padding-top: 1rem;
-  border-top: 1px solid var(--jas-line-soft);
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: var(--jas-ink-muted);
-}
-.jas-portal-gate-note svg { flex: 0 0 auto; margin-top: 0.15rem; color: var(--jas-teal); }
-.jas-portal-gate-foot {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.4rem;
-  margin: 0.6rem 0 0;
-  font-size: 0.72rem;
-  line-height: 1.55;
-  color: var(--jas-ink-faint);
-}
-.jas-portal-gate-foot svg { flex: 0 0 auto; margin-top: 0.15rem; }
-.jas-portal-gate .jas-portal-actions { margin-top: 1.25rem; }
-.jas-portal-external {
-  margin: 1rem 0 0;
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: var(--jas-ink-muted);
-}
-.jas-portal-external a {
-  color: var(--jas-teal-strong);
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  overflow-wrap: anywhere;
-}
 
 /* Route out of the homepage service cards into the full /services page. */
 .jas-services-all {
