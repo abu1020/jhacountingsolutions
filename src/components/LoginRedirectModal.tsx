@@ -41,7 +41,7 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
     onClose();
   }, [onClose]);
 
-  useDialog(isOpen, cancel);
+  useDialog(isOpen, cancel, panel as React.RefObject<HTMLElement | null>);
 
   // Reset state, warm connection, and manage focus whenever opened
   useEffect(() => {
@@ -52,7 +52,6 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
     setCopied(false);
     setCopyError(false);
 
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panel.current?.focus();
 
     return () => {
@@ -60,7 +59,6 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
         clearTimeout(copyResetTimer.current);
         copyResetTimer.current = null;
       }
-      previousFocus?.focus();
     };
   }, [isOpen, targetUrl]);
 

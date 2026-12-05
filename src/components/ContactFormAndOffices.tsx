@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Phone, Mail, Clock, Send, AlertCircle, Sparkles, Calendar, RotateCcw, ShieldCheck, Check } from 'lucide-react';
+import {
+  MapPin, Phone, Mail, Clock, Send, AlertCircle, ShieldCheck, Check,
+  MessageSquare, RotateCcw, ArrowUpRight
+} from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
 import { ScrollReveal } from './ScrollReveal';
 import { LoadingButton } from './LoadingButton';
@@ -10,115 +13,31 @@ import { contactFormSchema, ContactFormData, validateField } from '../lib/valida
 import { WorldClassDropdown, DropdownOption } from './WorldClassDropdown';
 
 /**
- * Subtle Framer Motion Success Checkmark
- * Features an expanding ambient pulse halo, spring-based circle scale,
- * and SVG stroke-drawn circle and checkmark paths with micro-sparkle accents.
+ * Restrained success confirmation: a single stroke-drawn tick with no looping
+ * motion, so the state change reads as confirmed rather than celebratory.
  */
-const FramerSuccessCheckmark: React.FC = () => {
-  return (
-    <div className="relative mx-auto w-20 h-20 flex items-center justify-center">
-      {/* Expanding subtle radial halo */}
-      <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{
-          scale: [0.9, 1.35, 1.5],
-          opacity: [0.55, 0.2, 0]
-        }}
-        transition={{
-          duration: 2.2,
-          repeat: 0,
-          ease: 'easeOut'
-        }}
-        className="absolute inset-0 rounded-full bg-brand-teal/25 pointer-events-none"
-      />
-
-      {/* Secondary soft static aura */}
-      <motion.div
-        initial={{ scale: 0.7, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-1 rounded-full bg-emerald-100/60 pointer-events-none"
-      />
-
-      {/* Main Emerald Circle Badge */}
-      <motion.div
-        initial={{ scale: 0, rotate: -20 }}
-        animate={{ scale: 1, rotate: 0 }}
-        transition={{
-          type: 'spring',
-          stiffness: 320,
-          damping: 22,
-          delay: 0.05
-        }}
-        className="relative z-10 w-16 h-16 rounded-full bg-gradient-to-tr from-brand-teal-hover to-brand-teal flex items-center justify-center shadow-lg shadow-emerald-500/25"
-      >
-        <svg
-          viewBox="0 0 50 50"
-          className="w-10 h-10 text-white"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* Circular track drawn using stroke pathLength */}
-          <motion.circle
-            cx="25"
-            cy="25"
-            r="22"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 0.35 }}
-            transition={{
-              duration: 0.45,
-              ease: [0.16, 1, 0.3, 1]
-            }}
-          />
-
-          {/* Animated checkmark path */}
-          <motion.path
-            d="M15 26.5L22 33.5L35 18"
-            stroke="currentColor"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 1 }}
-            transition={{
-              delay: 0.22,
-              duration: 0.42,
-              ease: [0.16, 1, 0.3, 1]
-            }}
-          />
-        </svg>
-      </motion.div>
-
-      {/* Subtle micro sparkle accents */}
-      {[
-        { x: -26, y: -20, delay: 0.35, size: 'w-1.5 h-1.5' },
-        { x: 26, y: -18, delay: 0.4, size: 'w-2 h-2' },
-        { x: -22, y: 22, delay: 0.45, size: 'w-1.5 h-1.5' },
-        { x: 24, y: 20, delay: 0.5, size: 'w-2 h-2' },
-      ].map((particle, idx) => (
-        <motion.span
-          key={idx}
-          initial={{ scale: 0, opacity: 0, x: 0, y: 0 }}
-          animate={{
-            scale: [0, 1.2, 0],
-            opacity: [0, 0.9, 0],
-            x: particle.x,
-            y: particle.y
-          }}
-          transition={{
-            delay: particle.delay,
-            duration: 0.7,
-            ease: 'easeOut'
-          }}
-          className={`absolute rounded-full bg-brand-teal ${particle.size} pointer-events-none`}
+const SuccessMark: React.FC = () => (
+  <div className="relative mx-auto flex h-16 w-16 items-center justify-center">
+    <span className="absolute inset-0 rounded-full bg-brand-teal/10" aria-hidden="true" />
+    <motion.span
+      initial={{ scale: 0.86, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      className="relative z-10 grid h-12 w-12 place-items-center rounded-full bg-brand-teal text-white"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4"
+        strokeLinecap="round" strokeLinejoin="round">
+        <motion.path
+          d="M5 12.6 10 17.5 19 7"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ delay: 0.12, duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
         />
-      ))}
-    </div>
-  );
-};
+      </svg>
+    </motion.span>
+  </div>
+);
 
 const CONTACT_SERVICE_OPTIONS: DropdownOption[] = [
   { value: 'GST Compliance Services', label: 'GST Compliance Services', description: 'GSTR-1, 3B, 2B ITC audit & reconciliation', badge: 'GST' },
@@ -127,22 +46,18 @@ const CONTACT_SERVICE_OPTIONS: DropdownOption[] = [
   { value: 'Bookkeeping and Accounting', label: 'Bookkeeping and Accounting', description: 'Ledgers, reconciliations & statutory reporting', badge: 'Accounts' }
 ];
 
+const FIELD_ORDER = ['name', 'company', 'phone', 'email', 'serviceNeeded', 'message'] as const;
+
 interface ContactFormAndOfficesProps {
   onOpenBookingModal: (service?: string) => void;
 }
 
 export const ContactFormAndOffices: React.FC<ContactFormAndOfficesProps> = ({ onOpenBookingModal }) => {
-  const { officeLocations, brand } = COMPANY_CONTENT;
+  const { brand } = COMPANY_CONTENT;
 
   const [formData, setFormData] = useState<ContactFormData>({
-    name: '',
-    company: '',
-    phone: '',
-    email: '',
-    serviceNeeded: 'GST Compliance Services',
-    message: ''
+    name: '', company: '', phone: '', email: '', serviceNeeded: 'GST Compliance Services', message: ''
   });
-
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormData, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof ContactFormData, boolean>>>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -152,51 +67,33 @@ export const ContactFormAndOffices: React.FC<ContactFormAndOfficesProps> = ({ on
   const [submitError, setSubmitError] = useState('');
 
   const handleResetForm = () => {
-    setFormData({
-      name: '',
-      company: '',
-      phone: '',
-      email: '',
-      serviceNeeded: 'GST Compliance Services',
-      message: ''
+    setFormData({ name: '', company: '', phone: '', email: '', serviceNeeded: 'GST Compliance Services', message: '' });
+    setErrors({}); setTouched({}); setSubmitAttempted(false); setIsSuccess(false); setSubmitError('');
+  };
+
+  const setFieldError = (field: keyof ContactFormData, errorMsg: string | null | undefined) => {
+    setErrors(prev => {
+      const next = { ...prev };
+      if (errorMsg) next[field] = errorMsg; else delete next[field];
+      return next;
     });
-    setErrors({});
-    setTouched({});
-    setSubmitAttempted(false);
-    setIsSuccess(false);
-    setSubmitError('');
   };
 
   const handleInputChange = (field: keyof ContactFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    // Real-time validation if the field was already touched or user already tried submitting
-    if (touched[field] || submitAttempted) {
-      const errorMsg = validateField(contactFormSchema, field, value);
-      setErrors(prev => {
-        const next = { ...prev };
-        if (errorMsg) {
-          next[field] = errorMsg;
-        } else {
-          delete next[field];
-        }
-        return next;
-      });
-    }
+    // Validate live only after the field was touched or a submit was attempted.
+    if (touched[field] || submitAttempted) setFieldError(field, validateField(contactFormSchema, field, value));
   };
 
   const handleInputBlur = (field: keyof ContactFormData) => {
     setTouched(prev => ({ ...prev, [field]: true }));
-    const errorMsg = validateField(contactFormSchema, field, formData[field]);
-    setErrors(prev => {
-      const next = { ...prev };
-      if (errorMsg) {
-        next[field] = errorMsg;
-      } else {
-        delete next[field];
-      }
-      return next;
-    });
+    setFieldError(field, validateField(contactFormSchema, field, formData[field]));
   };
+
+  // Re-announce a recovered error state to assistive tech when it clears.
+  useEffect(() => {
+    if (isSuccess) setErrors({});
+  }, [isSuccess]);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -204,28 +101,17 @@ export const ContactFormAndOffices: React.FC<ContactFormAndOfficesProps> = ({ on
     setSubmitError('');
     setSubmitAttempted(true);
 
-    // Validate entire form with Zod schema
     const validationResult = contactFormSchema.safeParse(formData);
-
     if (!validationResult.success) {
       const fieldErrors: Partial<Record<keyof ContactFormData, string>> = {};
       const allTouched: Partial<Record<keyof ContactFormData, boolean>> = {};
-      
       validationResult.error.issues.forEach(issue => {
         const field = issue.path[0] as keyof ContactFormData;
-        if (field && !fieldErrors[field]) {
-          fieldErrors[field] = issue.message;
-        }
+        if (field && !fieldErrors[field]) fieldErrors[field] = issue.message;
       });
-
-      (['name', 'company', 'phone', 'email', 'serviceNeeded', 'message'] as const).forEach(k => {
-        allTouched[k] = true;
-      });
-
+      FIELD_ORDER.forEach(k => { allTouched[k] = true; });
       setTouched(allTouched);
       setErrors(fieldErrors);
-
-      // Focus the first invalid field
       const firstErrorField = validationResult.error.issues[0]?.path[0];
       if (firstErrorField) {
         const el = document.getElementById(`contact-${String(firstErrorField)}`);
@@ -241,7 +127,6 @@ export const ContactFormAndOffices: React.FC<ContactFormAndOfficesProps> = ({ on
       return;
     }
 
-    // Validation passed
     setErrors({});
     setIsSubmitting(true);
 
@@ -255,7 +140,6 @@ export const ContactFormAndOffices: React.FC<ContactFormAndOfficesProps> = ({ on
         service: formData.serviceNeeded,
         message: formData.message
       });
-
       markSubmitCompleted('contact-inquiry');
       setReferenceId(id || '');
       trackFormSubmit(formData.serviceNeeded);
@@ -270,398 +154,326 @@ export const ContactFormAndOffices: React.FC<ContactFormAndOfficesProps> = ({ on
     }
   };
 
+  const fieldClass = (field: keyof ContactFormData) =>
+    (touched[field] || submitAttempted) && errors[field] ? 'is-invalid' : '';
+
+  const fieldError = (field: keyof ContactFormData) => {
+    const message = (touched[field] || submitAttempted) ? errors[field] : undefined;
+    if (!message) return null;
+    return (
+      <p className="mt-1.5 flex items-start gap-1.5 text-[12px] font-medium text-rose-600" role="alert">
+        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>{message}</span>
+      </p>
+    );
+  };
+
   return (
-    <section id="contact" className="jas-contact py-20 bg-white border-b border-slate-200/70 overflow-hidden scroll-mt-20 lg:scroll-mt-24">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        
+    <section id="contact" className="jas-contact scroll-mt-20 lg:scroll-mt-24" aria-labelledby="contact-title">
+      <div className="jas-wrap">
         <ScrollReveal>
           <div className="jas-contact-heading">
-            <div><div className="jas-kicker"><span>05</span> CONTACT US</div><h2>Let’s talk about<br/><em>your business.</em></h2></div>
+            <div>
+              <p className="jas-kicker"><span>07</span> Contact us</p>
+              <h2 id="contact-title">
+                Let’s talk about
+                <br />
+                <em>your business.</em>
+              </h2>
+            </div>
             <p>Tell us what you need. We’ll help you explore the right accounting or tax support.</p>
           </div>
         </ScrollReveal>
 
-        <div className="grid lg:grid-cols-12 gap-12 items-start">
-          
-          {/* Contact Form Container */}
-          <div className="lg:col-span-7 bg-brand-surface rounded-2xl p-6 sm:p-8 border border-brand-border space-y-6">
-            
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200/60">
-              <div>
-                <h3 className="text-lg font-bold text-navy-850 font-display">
-                  Send a Consultation Inquiry
-                </h3>
-                <span className="text-xs font-mono text-slate-500">
-                  Direct review by our team
-                </span>
+        <div className="grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+          {/* Enquiry form */}
+          <div className="lg:col-span-7">
+            <div className="jas-contact-panel">
+              <div className="jas-contact-panel-head">
+                <div>
+                  <h3>Send a consultation inquiry</h3>
+                  <small>Reviewed by our practice desk</small>
+                </div>
+                <span className="jas-contact-badge">Statutory desk</span>
               </div>
-              <span className="text-xs font-mono font-bold text-brand-teal bg-white px-2.5 py-1 rounded-md border border-slate-200">
-                Statutory Desk
-              </span>
-            </div>
 
-            <AnimatePresence mode="wait">
-              {isSuccess ? (
-                <motion.div
-                  key="contact-success"
-                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  className="bg-emerald-50/70 border border-brand-teal/35 rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-2xs"
-                >
-                  {/* Animated Subtle Checkmark */}
-                  <FramerSuccessCheckmark />
-
-                  {/* Staggered Heading & Personalized Context */}
+              <AnimatePresence mode="wait">
+                {isSuccess ? (
                   <motion.div
-                    initial={{ opacity: 0, y: 8 }}
+                    key="contact-success"
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.18, duration: 0.35 }}
-                    className="space-y-2"
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="rounded-2xl border border-brand-teal/25 bg-brand-sage-light/70 p-6 text-center sm:p-8"
+                    role="status"
+                    aria-live="polite"
                   >
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 border border-brand-teal/35 text-xs font-mono font-bold text-brand-teal shadow-2xs">
-                      <Sparkles className="w-3.5 h-3.5 text-brand-teal" />
-                      <span>Reference ID: {referenceId}</span>
+                    <SuccessMark />
+                    <div className="mt-4 space-y-2">
+                      {referenceId && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-teal/30 bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-teal-strong">
+                          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> Reference {referenceId}
+                        </span>
+                      )}
+                      <h4 className="text-lg font-bold text-navy-850 sm:text-xl">Inquiry received</h4>
+                      <p className="mx-auto max-w-md text-sm leading-relaxed text-slate-600">
+                        Thank you, <strong className="text-navy-850">{formData.name}</strong>. Your inquiry for{' '}
+                        <strong className="text-navy-850">{formData.serviceNeeded}</strong> has been recorded by our
+                        practice desk.
+                      </p>
                     </div>
 
-                    <h4 className="text-xl sm:text-2xl font-extrabold text-navy-850 font-display">
-                      Consultation Request Received!
-                    </h4>
-
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto font-sans">
-                      Thank you, <strong className="text-navy-850 font-bold">{formData.name}</strong>. Our practice desk has received your consultation request for <span className="font-semibold text-navy-850 bg-white/90 px-2 py-0.5 rounded border border-slate-200/80">{formData.serviceNeeded}</span>.
-                    </p>
-                  </motion.div>
-
-                  {/* Operational Review SLA Card */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.28, duration: 0.35 }}
-                    className="bg-white/95 rounded-xl p-4 border border-slate-200/80 text-left text-xs space-y-2 max-w-md mx-auto shadow-2xs"
-                  >
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                      <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        Practice Desk Dispatch
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-teal">
-                        <ShieldCheck className="w-3.5 h-3.5" />
-                        Inquiry received
-                      </span>
-                    </div>
-                    <ul className="text-slate-600 text-xs space-y-1.5 font-sans">
-                      <li className="flex items-start gap-2">
-                        <Check className="w-3.5 h-3.5 text-brand-teal shrink-0 mt-0.5" />
-                        <span>Your inquiry has been saved for review.</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="w-3.5 h-3.5 text-brand-teal shrink-0 mt-0.5" />
-                        <span>Contact details were included with your inquiry.</span>
-                      </li>
-                      <li className="flex items-start gap-2">
-                        <Check className="w-3.5 h-3.5 text-brand-teal shrink-0 mt-0.5" />
-                        <span>For urgent questions, contact us directly by phone or WhatsApp.</span>
-                      </li>
+                    <ul className="mx-auto mt-5 max-w-md space-y-1.5 rounded-xl border border-slate-200 bg-white p-4 text-left text-[12.5px] leading-relaxed text-slate-600">
+                      {[
+                        'Your inquiry and contact details have been saved for review.',
+                        'We will respond using the phone number or email you provided.',
+                        'For urgent matters, contact us directly by phone or WhatsApp.'
+                      ].map(item => (
+                        <li key={item} className="flex items-start gap-2">
+                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-teal" aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
                     </ul>
-                  </motion.div>
 
-                  {/* Actions & Auto-scheduler trigger */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.36, duration: 0.35 }}
-                    className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onOpenBookingModal(formData.serviceNeeded)}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-navy-850 hover:bg-navy-600 active:scale-98 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-soft cursor-pointer"
-                    >
-                      <Calendar className="w-4 h-4 text-brand-teal" />
-                      <span>Discuss another request</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleResetForm}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 active:scale-98 text-slate-700 text-xs font-semibold transition-all cursor-pointer shadow-2xs"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Send Another Inquiry</span>
-                    </button>
+                    <div className="mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+                      <button
+                        type="button"
+                        onClick={() => onOpenBookingModal(formData.serviceNeeded)}
+                        className="jas-button jas-button-dark w-full sm:w-auto"
+                      >
+                        Discuss another request <ArrowUpRight size={15} aria-hidden="true" />
+                      </button>
+                      <button type="button" onClick={handleResetForm} className="jas-button jas-button-outline w-full sm:w-auto">
+                        <RotateCcw size={14} aria-hidden="true" /> Send another inquiry
+                      </button>
+                    </div>
                   </motion.div>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="contact-form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  onSubmit={handleFormSubmit}
-                  noValidate
-                  className="space-y-4"
-                >
-                {submitAttempted && Object.keys(errors).length > 0 && (
-                  <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center gap-2.5 text-xs text-rose-700 animate-in fade-in duration-200">
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                    <span>Please correct the highlighted fields before submitting your consultation request.</span>
-                  </div>
+                ) : (
+                  <motion.form
+                    key="contact-form"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    onSubmit={handleFormSubmit}
+                    noValidate
+                    className="space-y-4"
+                  >
+                    {submitAttempted && Object.keys(errors).length > 0 && (
+                      <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[12.5px] text-rose-700" role="alert">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+                        <span>Please correct the highlighted fields before sending your consultation request.</span>
+                      </div>
+                    )}
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="contact-name">Your full name <span aria-hidden="true">*</span></label>
+                        <input
+                          id="contact-name" type="text" required autoComplete="name"
+                          value={formData.name}
+                          onChange={e => handleInputChange('name', e.target.value)}
+                          onBlur={() => handleInputBlur('name')}
+                          placeholder="e.g. Vikram Malhotra"
+                          aria-invalid={Boolean((touched.name || submitAttempted) && errors.name)}
+                          aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                          className={fieldClass('name')}
+                        />
+                        <span id="contact-name-error">{fieldError('name')}</span>
+                      </div>
+
+                      <div>
+                        <label htmlFor="contact-company">Business / entity name</label>
+                        <input
+                          id="contact-company" type="text" autoComplete="organization"
+                          value={formData.company || ''}
+                          onChange={e => handleInputChange('company', e.target.value)}
+                          onBlur={() => handleInputBlur('company')}
+                          placeholder="e.g. Alpha Solutions Pvt Ltd"
+                          aria-invalid={Boolean((touched.company || submitAttempted) && errors.company)}
+                          aria-describedby={errors.company ? 'contact-company-error' : undefined}
+                          className={fieldClass('company')}
+                        />
+                        <span id="contact-company-error">{fieldError('company')}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="contact-phone">Phone number (WhatsApp) <span aria-hidden="true">*</span></label>
+                        <input
+                          id="contact-phone" type="tel" required autoComplete="tel"
+                          value={formData.phone}
+                          onChange={e => handleInputChange('phone', e.target.value)}
+                          onBlur={() => handleInputBlur('phone')}
+                          placeholder="+91 98765 43210"
+                          aria-invalid={Boolean((touched.phone || submitAttempted) && errors.phone)}
+                          aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
+                          className={fieldClass('phone')}
+                        />
+                        <span id="contact-phone-error">{fieldError('phone')}</span>
+                      </div>
+
+                      <div>
+                        <label htmlFor="contact-email">Email address <span aria-hidden="true">*</span></label>
+                        <input
+                          id="contact-email" type="email" required autoComplete="email"
+                          value={formData.email}
+                          onChange={e => handleInputChange('email', e.target.value)}
+                          onBlur={() => handleInputBlur('email')}
+                          placeholder="name@company.com"
+                          aria-invalid={Boolean((touched.email || submitAttempted) && errors.email)}
+                          aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                          className={fieldClass('email')}
+                        />
+                        <span id="contact-email-error">{fieldError('email')}</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <WorldClassDropdown
+                        id="contact-service"
+                        name="serviceNeeded"
+                        label="Service required *"
+                        value={formData.serviceNeeded}
+                        options={CONTACT_SERVICE_OPTIONS}
+                        onChange={val => handleInputChange('serviceNeeded', val as any)}
+                        onBlur={() => handleInputBlur('serviceNeeded')}
+                        error={(touched.serviceNeeded || submitAttempted) && errors.serviceNeeded ? errors.serviceNeeded : undefined}
+                        variant="light"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-message">Message or current accounting software (optional)</label>
+                      <textarea
+                        id="contact-message" rows={4}
+                        value={formData.message || ''}
+                        onChange={e => handleInputChange('message', e.target.value)}
+                        onBlur={() => handleInputBlur('message')}
+                        placeholder="Briefly state your requirements or software setup (Tally Prime, Zoho Books, etc.)…"
+                        aria-invalid={Boolean((touched.message || submitAttempted) && errors.message)}
+                        aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                        className={fieldClass('message')}
+                      />
+                      <span id="contact-message-error">{fieldError('message')}</span>
+                    </div>
+
+                    {submitError && (
+                      <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-[13px] leading-relaxed text-red-700">
+                        {submitError}
+                      </p>
+                    )}
+
+                    <div className="pt-1">
+                      <LoadingButton
+                        type="submit"
+                        isLoading={isSubmitting}
+                        isSuccess={isSuccess}
+                        className="jas-button jas-button-teal w-full min-h-[52px] text-[13px] font-bold uppercase tracking-[0.08em]"
+                      >
+                        <span>Send consultation request</span>
+                        <Send className="ml-2 h-4 w-4" aria-hidden="true" />
+                      </LoadingButton>
+                      <p className="mt-2.5 text-center text-[11.5px] leading-relaxed text-slate-500">
+                        Scope and deliverables are agreed before any work begins.
+                      </p>
+                    </div>
+                  </motion.form>
                 )}
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="contact-name" className="text-xs font-bold text-navy-850 uppercase tracking-wider block font-mono">
-                      Your Full Name *
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => handleInputChange('name', e.target.value)}
-                      onBlur={() => handleInputBlur('name')}
-                      placeholder="e.g. Vikram Malhotra"
-                      className={`w-full rounded-xl px-4 py-3 text-sm text-navy-850 focus:outline-none focus:ring-2 transition-all ${
-                        (touched.name || submitAttempted) && errors.name
-                          ? 'border border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-rose-500/20'
-                          : 'bg-white border border-slate-200 focus:border-brand-teal focus:ring-brand-teal/20'
-                      }`}
-                    />
-                    {(touched.name || submitAttempted) && errors.name && (
-                      <p className="text-[11px] text-rose-600 font-sans flex items-center gap-1 mt-1 animate-in fade-in duration-150">
-                        <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                        <span>{errors.name}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label htmlFor="contact-company" className="text-xs font-bold text-navy-850 uppercase tracking-wider block font-mono">
-                      Business / Entity Name
-                    </label>
-                    <input
-                      id="contact-company"
-                      type="text"
-                      value={formData.company || ''}
-                      onChange={(e) => handleInputChange('company', e.target.value)}
-                      onBlur={() => handleInputBlur('company')}
-                      placeholder="e.g. Alpha Solutions Pvt Ltd"
-                      className={`w-full rounded-xl px-4 py-3 text-sm text-navy-850 focus:outline-none focus:ring-2 transition-all ${
-                        (touched.company || submitAttempted) && errors.company
-                          ? 'border border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-rose-500/20'
-                          : 'bg-white border border-slate-200 focus:border-brand-teal focus:ring-brand-teal/20'
-                      }`}
-                    />
-                    {(touched.company || submitAttempted) && errors.company && (
-                      <p className="text-[11px] text-rose-600 font-sans flex items-center gap-1 mt-1 animate-in fade-in duration-150">
-                        <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                        <span>{errors.company}</span>
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="contact-phone" className="text-xs font-bold text-navy-850 uppercase tracking-wider block font-mono">
-                      Phone Number (WhatsApp) *
-                    </label>
-                    <input
-                      id="contact-phone"
-                      type="tel"
-                      required
-                      value={formData.phone}
-                      onChange={(e) => handleInputChange('phone', e.target.value)}
-                      onBlur={() => handleInputBlur('phone')}
-                      placeholder="+91 98765 43210"
-                      className={`w-full rounded-xl px-4 py-3 text-sm text-navy-850 focus:outline-none focus:ring-2 transition-all ${
-                        (touched.phone || submitAttempted) && errors.phone
-                          ? 'border border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-rose-500/20'
-                          : 'bg-white border border-slate-200 focus:border-brand-teal focus:ring-brand-teal/20'
-                      }`}
-                    />
-                    {(touched.phone || submitAttempted) && errors.phone && (
-                      <p className="text-[11px] text-rose-600 font-sans flex items-center gap-1 mt-1 animate-in fade-in duration-150">
-                        <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                        <span>{errors.phone}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label htmlFor="contact-email" className="text-xs font-bold text-navy-850 uppercase tracking-wider block font-mono">
-                      Email Address *
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => handleInputChange('email', e.target.value)}
-                      onBlur={() => handleInputBlur('email')}
-                      placeholder="vikram@example.com"
-                      className={`w-full rounded-xl px-4 py-3 text-sm text-navy-850 focus:outline-none focus:ring-2 transition-all ${
-                        (touched.email || submitAttempted) && errors.email
-                          ? 'border border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-rose-500/20'
-                          : 'bg-white border border-slate-200 focus:border-brand-teal focus:ring-brand-teal/20'
-                      }`}
-                    />
-                    {(touched.email || submitAttempted) && errors.email && (
-                      <p className="text-[11px] text-rose-600 font-sans flex items-center gap-1 mt-1 animate-in fade-in duration-150">
-                        <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                        <span>{errors.email}</span>
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <WorldClassDropdown
-                    id="contact-service"
-                    name="serviceNeeded"
-                    label="Approved Service Required *"
-                    value={formData.serviceNeeded}
-                    options={CONTACT_SERVICE_OPTIONS}
-                    onChange={(val) => handleInputChange('serviceNeeded', val as any)}
-                    onBlur={() => handleInputBlur('serviceNeeded')}
-                    error={(touched.serviceNeeded || submitAttempted) && errors.serviceNeeded ? errors.serviceNeeded : undefined}
-                    variant="light"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="contact-message" className="text-xs font-bold text-navy-850 uppercase tracking-wider block font-mono">
-                    Message / Current Accounting Software (Optional)
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    rows={4}
-                    value={formData.message || ''}
-                    onChange={(e) => handleInputChange('message', e.target.value)}
-                    onBlur={() => handleInputBlur('message')}
-                    placeholder="Briefly state your requirements or software setup (Tally Prime, Zoho Books, etc.)..."
-                    className={`w-full rounded-xl px-4 py-3 text-sm text-navy-850 focus:outline-none focus:ring-2 transition-all ${
-                      (touched.message || submitAttempted) && errors.message
-                        ? 'border border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-rose-500/20'
-                        : 'bg-white border border-slate-200 focus:border-brand-teal focus:ring-brand-teal/20'
-                    }`}
-                  />
-                  {(touched.message || submitAttempted) && errors.message && (
-                    <p className="text-[11px] text-rose-600 font-sans flex items-center gap-1 mt-1 animate-in fade-in duration-150">
-                      <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                      <span>{errors.message}</span>
-                    </p>
-                  )}
-                </div>
-
-                {submitError && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{submitError}</p>}
-                <div className="pt-2">
-                  <LoadingButton
-                    type="submit"
-                    isLoading={isSubmitting}
-                    isSuccess={isSuccess}
-                    className="w-full py-4 text-sm font-bold uppercase tracking-wider"
-                  >
-                    <span>Submit Consultation Request</span>
-                    <Send className="w-4 h-4 ml-2" />
-                  </LoadingButton>
-                </div>
-
-                </motion.form>
-              )}
-            </AnimatePresence>
-
+              </AnimatePresence>
+            </div>
           </div>
 
-          {/* Genuine Practice Information Card */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="jas-dark bg-navy-850 rounded-2xl p-6 sm:p-8 text-white border border-navy-600 space-y-6 shadow-soft">
-              
-              <div className="space-y-1 border-b border-navy-600 pb-4">
-                <span className="text-xs font-mono font-bold text-brand-teal uppercase">
-                  Practice Information
-                </span>
-                <h3 className="text-xl font-bold text-white font-display">
-                  {brand.name}
-                </h3>
-                <p className="text-xs text-slate-300 font-sans">
-                  {brand.leadPartnerTitle}
-                </p>
+          {/* Practice information */}
+          <div className="space-y-4 lg:col-span-5">
+            <div className="jas-dark rounded-2xl border border-navy-600 bg-navy-850 p-6 text-white sm:p-7">
+              <div className="border-b border-navy-600 pb-4">
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-teal">Practice information</span>
+                <h3 className="mt-1.5 text-lg font-bold text-white">{brand.name}</h3>
+                <p className="mt-0.5 text-[12.5px] text-slate-300">{brand.leadPartnerTitle}</p>
               </div>
 
-              <div className="space-y-4 text-xs font-sans">
+              <dl className="mt-5 space-y-4 text-[12.5px]">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-navy-800 border border-navy-500 flex items-center justify-center text-brand-teal shrink-0 mt-0.5">
-                    <MapPin className="w-4 h-4" />
-                  </div>
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-navy-500 bg-navy-800 text-brand-teal">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <div>
-                    <span className="text-slate-400 font-mono text-[10px] uppercase block">Practice Operations</span>
-                    <p className="text-slate-200 font-medium">
-                      Serving businesses across India online and remotely.
-                    </p>
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-slate-400">Practice operations</dt>
+                    <dd className="mt-0.5 leading-relaxed text-slate-200">Serving businesses across India online and remotely.</dd>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-navy-800 border border-navy-500 flex items-center justify-center text-brand-teal shrink-0 mt-0.5">
-                    <Phone className="w-4 h-4" />
-                  </div>
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-navy-500 bg-navy-800 text-brand-teal">
+                    <Phone className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <div>
-                    <span className="text-slate-400 font-mono text-[10px] uppercase block">Telephone / WhatsApp</span>
-                    <a
-                      href={`tel:${brand.directMobileRaw}`}
-                      onClick={() => trackClickPhone(brand.primaryPhone)}
-                      className="text-white font-bold hover:text-brand-teal font-mono text-sm transition-colors"
-                    >
-                      {brand.primaryPhone}
-                    </a>
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-slate-400">Telephone / WhatsApp</dt>
+                    <dd>
+                      <a href={`tel:${brand.directMobileRaw}`} onClick={() => trackClickPhone(brand.primaryPhone)}
+                        className="font-semibold text-white transition-colors hover:text-brand-teal">
+                        {brand.primaryPhone}
+                      </a>
+                    </dd>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-navy-800 border border-navy-500 flex items-center justify-center text-brand-teal shrink-0 mt-0.5">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-slate-400 font-mono text-[10px] uppercase block">Email Addresses</span>
-                    {brand.contactEmails.map(email => <a
-                      key={email}
-                      href={`mailto:${email}`}
-                      className="block text-white font-bold hover:text-brand-teal font-mono transition-colors break-all"
-                    >{email}</a>)}
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-navy-500 bg-navy-800 text-brand-teal">
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-slate-400">Email addresses</dt>
+                    {brand.contactEmails.map(email => (
+                      <dd key={email}>
+                        <a href={`mailto:${email}`} className="block break-all font-medium text-white transition-colors hover:text-brand-teal">
+                          {email}
+                        </a>
+                      </dd>
+                    ))}
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-navy-800 border border-navy-500 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
-                    <Clock className="w-4 h-4" />
-                  </div>
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-navy-500 bg-navy-800 text-amber-400">
+                    <Clock className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <div>
-                    <span className="text-slate-400 font-mono text-[10px] uppercase block">Working Hours</span>
-                    <p className="text-slate-200 font-mono">
-                      Monday – Saturday: 09:30 AM – 06:30 PM (IST)
-                    </p>
+                    <dt className="text-[10px] uppercase tracking-[0.12em] text-slate-400">Working hours</dt>
+                    <dd className="mt-0.5 leading-relaxed text-slate-200">Monday – Saturday · 09:30 AM – 06:30 PM IST</dd>
                   </div>
                 </div>
-              </div>
+              </dl>
 
-              <div className="pt-4 border-t border-navy-600">
+              <div className="mt-5 border-t border-navy-600 pt-4">
                 <a
                   href={brand.whatsappLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full py-3 bg-brand-teal hover:bg-brand-teal-hover text-white rounded-xl text-xs font-bold transition-all shadow-soft flex items-center justify-center gap-2 cursor-pointer font-sans"
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-white/10 px-4 text-[12.5px] font-bold text-white transition-colors hover:bg-white/20"
                 >
-                  <span>Chat on WhatsApp Directly</span>
+                  <MessageSquare className="h-4 w-4 text-brand-teal" aria-hidden="true" />
+                  Chat on WhatsApp
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </div>
+            </div>
 
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+              <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-slate-600">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-teal" aria-hidden="true" />
+                <span>
+                  Your details are used only to respond to this inquiry. We do not publish client
+                  information or share inquiry details.
+                </span>
+              </p>
             </div>
           </div>
-
         </div>
-
       </div>
     </section>
   );

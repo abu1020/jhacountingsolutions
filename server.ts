@@ -23,8 +23,8 @@ const CONTENT_SECURITY_POLICY = [
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.firebaseio.com https://www.google-analytics.com https://analytics.google.com https://jhacountingsolution.vercel.app",
+  "img-src 'self' data: blob: https: https://*.firebasestorage.app",
+  "connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://*.firebaseio.com https://*.firebasestorage.app https://www.google-analytics.com https://analytics.google.com https://jhacountingsolution.vercel.app",
   "frame-src 'self' https://*.firebaseapp.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -35,7 +35,6 @@ const CONTENT_SECURITY_POLICY = [
 
 function securityHeaders(_req: express.Request, res: express.Response, next: express.NextFunction) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader(
     'Permissions-Policy',
@@ -44,6 +43,9 @@ function securityHeaders(_req: express.Request, res: express.Response, next: exp
   if (isProduction) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+    // Framing is locked to the same origin in production only: the local dev
+    // server is intentionally embeddable for preview tooling.
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   }
   next();
 }
@@ -178,11 +180,15 @@ async function startServer() {
   app.use(securityHeaders);
   app.use(express.json({ limit: '10kb' }));
 
-  // Lightweight zero-I/O readiness & liveness probe for load balancers
-  app.get('/healthz', (_req, res) => {
+  // Lightweight zero-I/O readiness & liveness probes for load balancers.
+  // /api/health is the canonical machine endpoint; /healthz is kept for
+  // existing uptime monitors that already point at it.
+  const health = (_req: express.Request, res: express.Response) => {
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({ status: 'ok' });
-  });
+  };
+  app.get('/healthz', health);
+  app.get('/api/health', health);
 
   // Rate-limited API routes
   app.use('/api', apiRateLimiter);
@@ -200,37 +206,30 @@ async function startServer() {
     });
   });
 
-  // Pre-compressed XML Sitemap (/sitemap.xml)
+  // Pre-compressed XML Sitemap (/sitemap.xml). Kept in sync with
+  // public/sitemap.xml so the served sitemap always matches the real anchors.
   const buildDate = new Date().toISOString().split('T')[0];
+  const sitemapPaths: { path: string; changefreq: string; priority: string }[] = [
+    { path: '/', changefreq: 'weekly', priority: '1.0' },
+    { path: '/#services', changefreq: 'monthly', priority: '0.9' },
+    { path: '/#process', changefreq: 'monthly', priority: '0.8' },
+    { path: '/#about', changefreq: 'monthly', priority: '0.8' },
+    { path: '/#industries', changefreq: 'monthly', priority: '0.7' },
+    { path: '/#gst-map', changefreq: 'monthly', priority: '0.7' },
+    { path: '/#required-documents', changefreq: 'monthly', priority: '0.7' },
+    { path: '/#free-tools', changefreq: 'monthly', priority: '0.8' },
+    { path: '/#faq', changefreq: 'monthly', priority: '0.7' },
+    { path: '/#contact', changefreq: 'monthly', priority: '0.9' },
+    { path: '/blog', changefreq: 'weekly', priority: '0.8' }
+  ];
   const sitemapPayload = buildCachedPayload(
     Buffer.from(
-      `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://jhaaccounting.com/</loc>
-    <lastmod>${buildDate}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://jhaaccounting.com/blog</loc>
-    <lastmod>${buildDate}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://jhaaccounting.com/blog/gstr-2b-reconciliation-guide-2026</loc>
-    <lastmod>${buildDate}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://jhaaccounting.com/blog/startup-financial-stack-guide-2026</loc>
-    <lastmod>${buildDate}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-</urlset>`,
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPaths
+        .map(
+          entry =>
+            `  <url>\n    <loc>https://jhaaccounting.com${entry.path}</loc>\n    <lastmod>${buildDate}</lastmod>\n    <changefreq>${entry.changefreq}</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
+        )
+        .join('\n')}\n</urlset>`,
       'utf8'
     ),
     'application/xml; charset=utf-8',
@@ -301,7 +300,9 @@ async function startServer() {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next();
       const safeRelPath = path.normalize(decodeURIComponent(req.path)).replace(/^(\.\.[/\\])+/, '');
       const candidate = path.join(distDir, safeRelPath);
-      if (!candidate.startsWith(distDir) || candidate === distDir) return next();
+      // Directory-traversal guard: the resolved path must live under dist.
+      const distPrefix = distDir + path.sep;
+      if (!candidate.startsWith(distPrefix) || candidate === distDir) return next();
 
       const isImmutableAsset =
         candidate.includes(`${path.sep}assets${path.sep}`) || candidate.includes(`${path.sep}fonts${path.sep}`);

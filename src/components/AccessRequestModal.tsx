@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, Lock, CheckCircle2, MessageSquare, ShieldCheck, ShieldAlert, ArrowRight } from 'lucide-react';
 import { createAccessRequest } from '../lib/firebase';
 import { SoftwareItem } from '../config/softwareConfig';
@@ -23,7 +23,8 @@ export const AccessRequestModal: React.FC<AccessRequestModalProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  useDialog(!!software, onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(!!software, onClose, dialogRef);
 
   if (!software) return null;
 
@@ -66,7 +67,7 @@ export const AccessRequestModal: React.FC<AccessRequestModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
       <div className="fixed inset-0 bg-navy-950/85 backdrop-blur-md transition-opacity" onClick={onClose} />
 
-      <div role="dialog" aria-modal="true" aria-label={`Request access to ${software.name}`} className="jas-dark relative bg-navy-850 text-white rounded-3xl shadow-2xl border border-navy-600 w-full max-w-md p-6 sm:p-8 space-y-6 z-10 my-auto">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Request access to ${software.name}`} className="jas-dark relative bg-navy-850 text-white rounded-3xl shadow-2xl border border-navy-600 w-full max-w-md p-6 sm:p-8 space-y-6 z-10 my-auto">
         <div className="flex items-center justify-between border-b border-navy-600 pb-4">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
@@ -100,7 +101,7 @@ export const AccessRequestModal: React.FC<AccessRequestModalProps> = ({
 
             <div className="bg-navy-800 rounded-xl p-4 border border-navy-500 space-y-1">
               <span className="text-[10px] font-mono text-slate-400 uppercase block">Access Pricing</span>
-              <div className="text-base font-extrabold text-brand-teal font-mono">
+              <div className="text-base font-bold text-brand-teal font-mono">
                 {software.pricePlaceholder}
               </div>
             </div>

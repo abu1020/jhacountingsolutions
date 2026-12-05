@@ -15,7 +15,8 @@ import {
   Lock,
   ArrowRight,
   FileCheck2,
-  FolderOpen
+  FolderOpen,
+  Lightbulb
 } from 'lucide-react';
 import {
   DOCUMENT_CATEGORIES,
@@ -152,22 +153,27 @@ export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> =
   return (
     <section
       id="required-documents"
-      className="py-20 bg-slate-50/70 border-b border-slate-200/80 overflow-hidden scroll-mt-20 lg:scroll-mt-24"
+      className="jas-docs-band scroll-mt-20 lg:scroll-mt-24"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className="jas-wrap">
         
         {/* Section Header */}
         <ScrollReveal>
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-brand-teal text-xs font-mono font-bold uppercase tracking-wider">
-              <FolderOpen className="w-3.5 h-3.5 text-brand-teal" />
-              <span>Client Preparation Desk</span>
+          <div className="jas-section-heading">
+            <div>
+              <p className="jas-kicker">
+                <FolderOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Client preparation desk</span>
+              </p>
+              <h2>
+                Documents to keep ready
+                <br />
+                <em>before you file.</em>
+              </h2>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-navy-850 tracking-tight font-display">
-              Required Documents Checklist Before You File
-            </h2>
-            <p className="text-slate-600 text-base font-sans">
-              To avoid statutory delay and ensure error-free reconciliation, verify your documentation checklist below for GST, Income Tax, TDS/TCS, or Bookkeeping services before booking your consultation.
+            <p>
+              To avoid statutory delay and error-prone reconciliation, review the checklist for GST,
+              income tax, TDS/TCS or bookkeeping before you request a consultation.
             </p>
           </div>
         </ScrollReveal>
@@ -238,14 +244,15 @@ export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> =
                     <strong className="text-slate-200">Statutory Frequency:</strong> {activeCategory.frequency}
                   </span>
                   <span className="hidden sm:inline text-slate-600">|</span>
-                  <span className="text-emerald-300 font-medium">
-                    💡 {activeCategory.leadTimeNotice}
+                  <span className="flex items-start gap-1.5 font-medium text-brand-teal-on-dark">
+                    <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {activeCategory.leadTimeNotice}
                   </span>
                 </div>
               </div>
 
               {/* Readiness Card & Quick Action Buttons */}
-              <div className="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl p-4 sm:p-5 shrink-0 min-w-[260px] space-y-3">
+              <div className="w-full shrink-0 space-y-3 rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-xs sm:w-auto sm:min-w-[260px] sm:p-5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-slate-300">Readiness Score</span>
                   <span className="font-mono font-bold text-white">
@@ -342,7 +349,7 @@ export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> =
                       onClick={() => toggleDoc(doc.id)}
                       className={`p-4 sm:p-5 rounded-xl border transition-all duration-200 cursor-pointer select-none ${
                         isChecked
-                          ? 'bg-emerald-50/50 border-brand-teal/50 shadow-2xs'
+                          ? 'bg-brand-sage-light border-brand-teal/50 shadow-2xs'
                           : 'bg-white hover:bg-slate-50/80 border-slate-200/90'
                       }`}
                     >
@@ -412,8 +419,9 @@ export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> =
                               <span>{doc.statutoryReason}</span>
                             </span>
                             {doc.tips && (
-                              <span className="text-slate-500 italic">
-                                💡 {doc.tips}
+                              <span className="flex items-start gap-1 text-slate-600">
+                                <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-teal" aria-hidden="true" />
+                                <span>{doc.tips}</span>
                               </span>
                             )}
                           </div>
@@ -430,7 +438,7 @@ export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> =
             {/* Document Handling & Confidentiality Assurance */}
             <div className="mt-8 bg-slate-50 rounded-xl p-5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-lg bg-emerald-100 text-brand-teal flex items-center justify-center shrink-0 mt-0.5">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-sage-light text-brand-teal-strong">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div className="space-y-0.5">

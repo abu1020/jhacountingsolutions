@@ -240,7 +240,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
         {/* Top Header Bar */}
         <div className="p-4 sm:p-6 bg-navy-700 border-b border-navy-600 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-teal-hover to-brand-teal text-white flex items-center justify-center font-extrabold text-xl shadow-soft shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-brand-teal text-white flex items-center justify-center font-bold text-xl shadow-soft shrink-0">
               JAS
             </div>
             <div>
@@ -354,7 +354,7 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
                 className="space-y-6"
               >
                 <div className="text-center space-y-2">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-teal-hover to-brand-teal flex items-center justify-center text-white mx-auto shadow-soft">
+                  <div className="w-16 h-16 rounded-2xl bg-brand-teal flex items-center justify-center text-white mx-auto shadow-soft">
                     <ShieldCheck className="w-8 h-8" aria-hidden="true" />
                   </div>
 

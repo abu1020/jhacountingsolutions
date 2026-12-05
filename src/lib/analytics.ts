@@ -57,8 +57,6 @@ export const trackEvent = (action: string, category: string, label?: string, val
       event_label: label,
       value: value
     });
-  } else {
-    console.log(`[GA4 Event Log] Action: ${action} | Category: ${category} | Label: ${label}`);
   }
 };
 

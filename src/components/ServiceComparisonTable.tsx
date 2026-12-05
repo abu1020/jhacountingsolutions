@@ -74,7 +74,7 @@ export const ServiceComparisonTable: React.FC<ServiceComparisonTableProps> = ({
           <span className="text-xs font-mono font-bold text-brand-teal tracking-wider uppercase">
             Approved Practice Matrix
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-navy-850 tracking-tight font-display">
+          <h2 className="text-3xl sm:text-4xl font-bold text-navy-850 tracking-tight font-display">
             Approved Scope &amp; Statutory Deliverables
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-sans">

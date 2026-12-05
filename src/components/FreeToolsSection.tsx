@@ -186,20 +186,19 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
 
   return (
     <section
-      className="jas-free-tools py-20 bg-brand-surface border-b border-slate-200/70 overflow-hidden scroll-mt-20 lg:scroll-mt-24"
+      className="jas-free-tools jas-tools-band scroll-mt-20 lg:scroll-mt-24"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="jas-wrap">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <span className="text-xs font-mono font-bold text-brand-teal bg-brand-sage-light px-3 py-1 rounded-lg border border-brand-teal/25 inline-block uppercase tracking-wider">
-            FREE TOOLS
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-navy-850 tracking-tight font-display">
-            Simple tools for your business
-          </h2>
-          <p className="text-slate-600 text-base font-sans">
-            Estimate GST or review general filing dates. Applicability and deadlines can change, so confirm details for your business.
+        <div className="jas-section-heading">
+          <div>
+            <p className="jas-kicker"><span aria-hidden="true">✳</span> Free tools</p>
+            <h2>Simple tools for <em>your business.</em></h2>
+          </div>
+          <p>
+            Estimate GST or review general filing dates. Applicability and deadlines can change, so
+            confirm the details for your business.
           </p>
         </div>
 
@@ -341,7 +340,7 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackClickWhatsApp()}
-                        className="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                        className="flex items-center justify-center gap-1.5 rounded-lg border border-brand-teal/25 bg-brand-sage-light px-2.5 py-2 text-xs font-semibold text-brand-teal-strong transition-colors hover:bg-brand-teal/10"
                         title="Chat on WhatsApp about this deadline"
                       >
                         <MessageSquare className="w-3.5 h-3.5 text-brand-teal" />
@@ -418,7 +417,7 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackClickWhatsApp()}
-                    className="flex-1 lg:flex-initial px-5 py-3 rounded-xl bg-gradient-to-r from-brand-teal to-brand-teal-hover hover:from-brand-teal-hover hover:to-brand-teal-strong text-white text-xs sm:text-sm font-bold shadow-soft flex items-center justify-center gap-2 transition-all cursor-pointer"
+                    className="flex-1 lg:flex-initial px-5 py-3 rounded-xl bg-brand-teal hover:bg-brand-teal-hover text-white text-xs sm:text-sm font-bold shadow-soft flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>WhatsApp our team</span>
@@ -601,17 +600,17 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                     <>
                       <div className="flex items-center justify-between">
                         <span className="text-slate-300">CGST ({gstRate / 2}%)</span>
-                        <span className="font-mono text-emerald-400">₹{gstResult.cgst}</span>
+                        <span className="font-mono text-brand-teal">₹{gstResult.cgst}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-slate-300">SGST ({gstRate / 2}%)</span>
-                        <span className="font-mono text-emerald-400">₹{gstResult.sgst}</span>
+                        <span className="font-mono text-brand-teal">₹{gstResult.sgst}</span>
                       </div>
                     </>
                   ) : (
                     <div className="flex items-center justify-between">
                       <span className="text-slate-300">IGST ({gstRate}%)</span>
-                      <span className="font-mono text-emerald-400">₹{gstResult.igst}</span>
+                      <span className="font-mono text-brand-teal">₹{gstResult.igst}</span>
                     </div>
                   )}
                 </div>
@@ -621,7 +620,7 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                     <span className="text-xs text-slate-300 block">Total Invoice Value</span>
                     <span className="text-[10px] font-mono text-slate-400">Inclusive of calculated taxes</span>
                   </div>
-                  <div className="text-xl sm:text-2xl font-extrabold font-mono text-brand-teal">
+                  <div className="text-xl sm:text-2xl font-bold font-mono text-brand-teal">
                     ₹{gstResult.total}
                   </div>
                 </div>
@@ -645,7 +644,7 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                 
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-brand-teal">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-brand-teal/20 bg-brand-sage-light text-brand-teal">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div>
@@ -660,7 +659,7 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
 
                   <button
                     onClick={() => setActiveTab('dates')}
-                    className="text-xs font-mono font-bold text-brand-teal bg-brand-sage-light hover:bg-emerald-100 px-2.5 py-1 rounded-md border border-brand-teal/30 transition-colors cursor-pointer"
+                    className="rounded-md border border-brand-teal/25 bg-brand-sage-light px-2.5 py-1 text-xs font-bold text-brand-teal-strong transition-colors hover:bg-brand-teal/10"
                   >
                     View Dates
                   </button>
@@ -675,7 +674,7 @@ export const FreeToolsSection: React.FC<FreeToolsSectionProps> = ({
                       href={JHA_ACCOUNTING_DATA.firm.whatsappLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold flex items-center justify-between transition-colors"
+                      className="flex w-full items-center justify-between rounded-xl border border-brand-teal/25 bg-brand-sage-light px-4 py-3 font-bold text-brand-teal-strong transition-colors hover:bg-brand-teal/10"
                     >
                       <span className="flex items-center gap-2">
                         <MessageSquare className="w-4 h-4 text-brand-teal" />

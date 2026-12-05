@@ -53,20 +53,25 @@ export const IndiaGstMap: React.FC<IndiaGstMapProps> = ({ onOpenBookingModal }) 
         <div className="absolute bottom-0 left-1/3 w-[600px] h-[600px] bg-navy-700 rounded-full blur-[120px]" />
       </div>
 
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
+      <div className="jas-wrap relative z-10">
         
         {/* Section Header */}
         <ScrollReveal>
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-teal/15 border border-brand-teal/30 text-brand-teal text-xs font-mono font-bold uppercase tracking-wider">
-              <MapPin className="w-3.5 h-3.5 text-brand-teal" />
-              <span>Interactive State Compliance Map</span>
+          <div className="jas-section-heading jas-section-heading--inverse">
+            <div>
+              <p className="jas-kicker light">
+                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Interactive state reference</span>
+              </p>
+              <h2>
+                State-specific GST rules
+                <br />
+                <em>&amp; local filing references</em>
+              </h2>
             </div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight font-display">
-              State-Specific GST Rules &amp; Local Tax Deadlines
-            </h2>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Click on any Indian state or commercial hub to inspect intra-state e-Way Bill threshold limits, local Professional Tax (PT) filing rules, and regional SGST audit guidelines.
+            <p>
+              Select a state or union territory to review reference information on intra-state e-way
+              bill thresholds, professional tax rules and regional SGST guidance.
             </p>
           </div>
         </ScrollReveal>

@@ -10,12 +10,13 @@ export interface SeoConfig {
 }
 
 const BASE_URL = 'https://jhaaccounting.com';
+const OG_IMAGE = `${BASE_URL}/og-card.png`; // 1312×816 branded share card
 
 const DEFAULT_KEYWORDS = 
   'GST compliance India, GSTR-1 GSTR-3B filing, GSTR-2B purchase register ITC reconciliation, ' +
   'annual GSTR-9 GSTR-9C return, Income Tax Return Section 139, quarterly advance tax computation, ' +
   'TDS TCS quarterly returns Chapter XVII-B, Form 24Q 26Q 27Q 27EQ, TRACES Form 16 16A download, ' +
-  'corporate bookkeeping trial balance balance sheet finalisation, Jha Accounting Solutions Jha Accounting Solutions';
+  'corporate bookkeeping trial balance balance sheet finalisation, Jha Accounting Solutions';
 
 export const VIEW_SEO_CONFIGS: Record<string, SeoConfig> = {
   home: {
@@ -29,21 +30,21 @@ export const VIEW_SEO_CONFIGS: Record<string, SeoConfig> = {
     title: 'Tax Insights & Filing Updates | Jha Accounting Solutions',
     description: 'Statutory updates on GSTR-2B ITC reconciliation, Section 139 advance tax liabilities, quarterly Chapter XVII-B TDS/TCS forms, and bookkeeping best practices.',
     keywords: 'GST updates India, GSTR-2B reconciliation guidelines, Section 139 advance tax calendar, TDS TCS return due dates, bookkeeping ledger review, TRACES Form 16 download',
-    canonicalPath: '/#blog',
+    canonicalPath: '/blog',
     ogType: 'article'
   },
   analytics: {
     title: 'Practice Analytics & Compliance Metrics | Jha Accounting',
     description: 'Internal statutory filing tracker monitoring periodic GSTR-1, GSTR-3B, TDS/TCS returns, Section 139 ITR timelines, and financial statement progress.',
     keywords: 'accounting compliance analytics, GST filing tracker, TDS return monitoring, income tax compliance dashboard',
-    canonicalPath: '/#analytics',
+    canonicalPath: '/analytics',
     ogType: 'website'
   },
   dashboard: {
     title: 'Client Compliance Portal | Jha Accounting Solutions',
     description: 'Client access portal to track periodic GST returns, GSTR-2B ITC matching, advance tax payment schedules, TDS/TCS records, and trial balance files.',
     keywords: 'client accounting portal, GST filing status, advance tax tracker, TDS return files, bookkeeping records',
-    canonicalPath: '/#dashboard',
+    canonicalPath: '/dashboard',
     ogType: 'website'
   },
   '404': {
@@ -104,12 +105,17 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ currentView }) => {
       tag.setAttribute('content', content);
     };
 
+    // Open Graph locale/alt text and image dimensions help previews render
+    // without layout guessing in Slack, WhatsApp and LinkedIn.
+    updateOgMeta('og:locale', 'en_IN');
+    updateOgMeta('og:image:alt', 'Jha Accounting Solutions — GST compliance, income tax, TDS/TCS and bookkeeping support');
+    updateOgMeta('og:image:width', '1312');
+    updateOgMeta('og:image:height', '816');
     updateOgMeta('og:title', config.title);
     updateOgMeta('og:description', config.description);
-    updateOgMeta('og:url', canonicalUrl);
     updateOgMeta('og:type', config.ogType || 'website');
     updateOgMeta('og:site_name', 'Jha Accounting Solutions');
-    updateOgMeta('og:image', `${BASE_URL}/og-card.png`);
+    updateOgMeta('og:image', OG_IMAGE);
 
     // 6. Twitter Card Tags
     const updateTwitterMeta = (name: string, content: string) => {
@@ -125,7 +131,16 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ currentView }) => {
     updateTwitterMeta('twitter:card', 'summary_large_image');
     updateTwitterMeta('twitter:title', config.title);
     updateTwitterMeta('twitter:description', config.description);
-    updateTwitterMeta('twitter:image', `${BASE_URL}/og-card.png`);
+    updateTwitterMeta('twitter:image', OG_IMAGE);
+
+    // 7. Canonical location — a hash-scrolled home page must not claim a
+    // different canonical than "/", and blog article paths keep their own URL.
+    const canonicalHref =
+      window.location.pathname.startsWith('/blog')
+        ? `${BASE_URL}${window.location.pathname.replace(/\/+$/, '') || '/blog'}`
+        : canonicalUrl;
+    linkCanonical.setAttribute('href', canonicalHref);
+    updateOgMeta('og:url', canonicalHref);
   }, [currentView]);
 
   return null;

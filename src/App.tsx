@@ -19,6 +19,7 @@ import { Footer } from './components/Footer';
 import { PageTransition } from './components/PageTransition';
 import { Skeleton } from './components/SkeletonLoader';
 import { SeoManager } from './components/SeoManager';
+import { FinalCtaBanner } from './components/FinalCtaBanner';
 import { BackToTopButton } from './components/BackToTopButton';
 import { SectionErrorBoundary } from './components/SectionErrorBoundary';
 // Firebase is dynamically imported (below) so ~150 kB gzip stays off the critical path.
@@ -267,7 +268,10 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen max-w-full overflow-x-hidden bg-white text-slate-700 flex flex-col font-sans selection:bg-brand-teal selection:text-white pb-16 md:pb-0">
+    <div className="min-h-screen max-w-full overflow-x-hidden bg-white text-slate-700 flex flex-col font-sans selection:bg-brand-teal selection:text-white">
+      {/* Keyboard users can jump the header on every route. */}
+      <a className="jas-skip-link" href="#main-content">Skip to main content</a>
+
       {/* Dynamic SEO Meta Manager */}
       <SeoManager currentView={currentView} />
       
@@ -285,7 +289,7 @@ export function App() {
       />
 
       {/* Main View Body with Smooth Page Transition */}
-      <main className="flex-grow">
+      <main id="main-content" className="flex-grow" tabIndex={-1}>
         <PageTransition activeKey={currentView}>
           {currentView === 'home' && (
             <>
@@ -307,6 +311,7 @@ export function App() {
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><ContactFormAndOffices onOpenBookingModal={handleOpenBookingModal} /></Suspense></SectionErrorBoundary>
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><SupportingTools onOpenBookingModal={handleOpenBookingModal} /></Suspense></SectionErrorBoundary>
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><SupportingResources onOpenBookingModal={handleOpenBookingModal} /></Suspense></SectionErrorBoundary>
+              <SectionErrorBoundary><FinalCtaBanner onOpenBookingModal={handleOpenBookingModal} /></SectionErrorBoundary>
             </>
           )}
 

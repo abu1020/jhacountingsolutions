@@ -5,7 +5,7 @@ export const HeroDashboardIllustration: React.FC = () => {
   return (
     <div className="relative">
       {/* Decorative Glow */}
-      <div className="absolute -inset-1 bg-gradient-to-r from-brand-teal/30 to-navy-850/20 rounded-3xl blur-xl opacity-70 pointer-events-none" />
+      <div className="absolute -inset-1 bg-brand-teal/25 rounded-3xl blur-xl opacity-70 pointer-events-none" />
 
       {/* Main Console Window */}
       <div className="jas-dark relative bg-navy-850 rounded-2xl p-5 sm:p-6 shadow-soft-lg border border-navy-600 text-white space-y-5">
@@ -38,7 +38,7 @@ export const HeroDashboardIllustration: React.FC = () => {
               <span>GSTR-2B ITC Match</span>
               <span className="text-brand-teal font-bold">Reconciled</span>
             </div>
-            <div className="text-sm sm:text-base font-extrabold text-white font-mono">
+            <div className="text-sm sm:text-base font-bold text-white font-mono">
               Purchase Register Sync
             </div>
             <span className="text-[10px] text-slate-400 block font-sans">
@@ -51,7 +51,7 @@ export const HeroDashboardIllustration: React.FC = () => {
               <span>Section 139 ITR</span>
               <span className="text-brand-teal font-bold">Computed</span>
             </div>
-            <div className="text-sm sm:text-base font-extrabold text-brand-teal font-mono">
+            <div className="text-sm sm:text-base font-bold text-brand-teal font-mono">
               Advance Tax Ready
             </div>
             <span className="text-[10px] text-slate-400 block font-sans">
