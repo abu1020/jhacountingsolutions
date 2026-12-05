@@ -7,6 +7,7 @@ import { LoadingButton } from './LoadingButton';
 import { useDialog } from '../hooks/useDialog';
 import { consultationModalSchema, approvedServicesEnum, ConsultationModalData, validateField } from '../lib/validations';
 import { WorldClassDropdown, DropdownOption } from './WorldClassDropdown';
+import { COMPLIANCE_PACKAGES, SERVICE_PICKER_OPTIONS, formatRupees, packageEnquiryLabel } from '../data/services';
 
 const ENTITY_TYPE_OPTIONS: DropdownOption[] = [
   { value: 'Private Limited', label: 'Private Limited Company', badge: 'ROC / MCA' },
@@ -15,12 +16,25 @@ const ENTITY_TYPE_OPTIONS: DropdownOption[] = [
   { value: 'Individual', label: 'Individual Assessee', badge: 'Personal' }
 ];
 
-const SERVICE_OPTIONS: DropdownOption[] = [
-  { value: 'GST Compliance Services', label: 'GST Compliance Services', description: 'Monthly/quarterly GSTR-1, 3B & 2B audit' },
-  { value: 'Income Tax Return and Computation', label: 'Income Tax Return and Computation', description: 'Corporate & individual tax computation' },
-  { value: 'TDS/TCS Quarterly Returns', label: 'TDS/TCS Quarterly Returns', description: 'Challan 281 & TRACES certificate compliance' },
-  { value: 'Bookkeeping and Accounting', label: 'Bookkeeping and Accounting', description: 'Tally Prime, Zoho & statutory ledgers' }
-];
+/**
+ * Every service and package offered anywhere on the site, in the order a
+ * visitor is likely to need it. Built from the services data layer so the
+ * dropdown cannot drift from what the Services page advertises.
+ */
+const SERVICE_OPTIONS: DropdownOption[] = SERVICE_PICKER_OPTIONS.map(option => ({
+  value: option.value,
+  label: option.label,
+  description: option.description,
+  badge: option.badge
+}));
+
+/** Money shown beside the selection when a package is pre-selected. */
+const PACKAGE_SUMMARY = new Map(
+  COMPLIANCE_PACKAGES.map(pkg => [
+    packageEnquiryLabel(pkg),
+    { price: `${formatRupees(pkg.price)} / ${pkg.periodLabel}`, billing: pkg.billingLabel }
+  ])
+);
 
 interface ContactConsultationModalProps {
   isOpen: boolean;
@@ -44,6 +58,11 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
     message: ''
   });
 
+  /** Package selected from the pricing cards (null for a plain enquiry). */
+  const [activePackage, setActivePackage] = useState(
+    preselectedService ? PACKAGE_SUMMARY.get(preselectedService) ?? null : null
+  );
+
   const [errors, setErrors] = useState<Partial<Record<keyof ConsultationModalData, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof ConsultationModalData, boolean>>>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -54,7 +73,12 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
 
   useEffect(() => {
     const parsed = approvedServicesEnum.safeParse(preselectedService);
-    if (parsed.success) setFormData(prev => ({ ...prev, serviceNeeded: parsed.data }));
+    if (parsed.success) {
+      setFormData(prev => ({ ...prev, serviceNeeded: parsed.data }));
+      setActivePackage(PACKAGE_SUMMARY.get(parsed.data) ?? null);
+    } else {
+      setActivePackage(null);
+    }
   }, [preselectedService]);
 
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -63,6 +87,7 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
   if (!isOpen) return null;
 
   const handleInputChange = (field: keyof ConsultationModalData, value: string) => {
+    if (field === 'serviceNeeded') setActivePackage(PACKAGE_SUMMARY.get(value) ?? null);
     setFormData(prev => ({ ...prev, [field]: value }));
     if (touched[field] || submitAttempted) {
       const errorMsg = validateField(consultationModalSchema, field, value);
@@ -172,6 +197,7 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
     setErrors({});
     setTouched({});
     setSubmitAttempted(false);
+    setActivePackage(null);
     onClose();
   };
 
@@ -246,7 +272,7 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
                   </div>
 
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto pt-1 font-sans">
-                    Thank you, <strong className="text-navy-850 font-bold">{formData.fullName}</strong>. We have logged your inquiry for <span className="font-semibold text-navy-850 bg-white/80 px-2 py-0.5 rounded border border-slate-200/80">{formData.serviceNeeded}</span>. Your inquiry has been saved. You can also contact us directly if you need to follow up.
+                    Thank you, <strong className="text-navy-850 font-bold">{formData.fullName}</strong>. We have logged your inquiry for <span className="font-semibold text-navy-850 bg-white/80 px-2 py-0.5 rounded border border-slate-200/80">{formData.serviceNeeded}</span>{activePackage ? ` (${activePackage.price}, ${activePackage.billing.toLowerCase()})` : ''}. Your inquiry has been saved. You can also contact us directly if you need to follow up.
                   </p>
                 </motion.div>
 
@@ -304,6 +330,19 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
                 noValidate
                 className="space-y-4"
               >
+              {activePackage && (
+                <div className="jas-modal-package">
+                  <span className="jas-modal-package-kicker">Selected package</span>
+                  <div className="jas-modal-package-row">
+                    <strong>{formData.serviceNeeded.replace(' package — ', ' — ')}</strong>
+                    <span className="jas-modal-package-price">{activePackage.price}</span>
+                  </div>
+                  <span className="jas-modal-package-note">
+                    {activePackage.billing}. Confirmed after scope review — nothing is charged automatically.
+                  </span>
+                </div>
+              )}
+
               {submitAttempted && Object.keys(errors).length > 0 && (
                 <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-center gap-2.5 text-xs text-rose-700 animate-in fade-in duration-200">
                   <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -410,9 +449,10 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
                   <WorldClassDropdown
                     id="modal-serviceNeeded"
                     name="serviceNeeded"
-                    label="Approved Service Required *"
+                    label="Service or package required *"
                     value={formData.serviceNeeded}
                     options={SERVICE_OPTIONS}
+                    searchable
                     onChange={(val) => handleInputChange('serviceNeeded', val as any)}
                     onBlur={() => handleInputBlur('serviceNeeded')}
                     error={(touched.serviceNeeded || submitAttempted) && errors.serviceNeeded ? errors.serviceNeeded : undefined}
@@ -423,15 +463,18 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
 
               <div className="space-y-1.5">
                 <label htmlFor="modal-message" className="text-xs font-bold text-navy-850 uppercase tracking-wider block font-mono">
-                  Details / Specific Notes (Optional)
+                  Your requirements *
                 </label>
                 <textarea
                   id="modal-message"
-                  rows={3}
+                  rows={4}
+                  required
+                  maxLength={1000}
                   value={formData.message || ''}
                   onChange={(e) => handleInputChange('message', e.target.value)}
                   onBlur={() => handleInputBlur('message')}
-                  placeholder="Describe your current software (Tally, Zoho Books, etc.) or specific compliance requirements..."
+                  placeholder="A short description: what you sell, your GST status, return frequency, and what you need help with."
+                  aria-describedby="modal-message-hint"
                   className={`w-full rounded-xl px-4 py-3 text-xs sm:text-sm text-navy-850 placeholder-slate-400 focus:outline-none focus:ring-2 font-sans transition-all shadow-2xs resize-none ${
                     (touched.message || submitAttempted) && errors.message
                       ? 'border border-rose-400 bg-rose-50/20 focus:border-rose-500 focus:ring-rose-500/20'
@@ -444,6 +487,9 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
                     <span>{errors.message}</span>
                   </p>
                 )}
+                <p id="modal-message-hint" className="text-[11px] text-slate-500">
+                  {(formData.message || '').length}/1000 characters — a couple of sentences is enough.
+                </p>
               </div>
 
               {submitError && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{submitError}</p>}

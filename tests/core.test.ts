@@ -11,7 +11,7 @@ test('contact validation accepts a valid enquiry and rejects malformed input', (
   assert.equal(contactFormSchema.safeParse({ ...validContact, message: 'x'.repeat(1001) }).success, false);
 });
 test('consultation uses the same approved services', () => {
-  assert.equal(consultationModalSchema.safeParse({ fullName: validContact.name, workEmail: validContact.email, phone: validContact.phone, businessType: 'Individual', serviceNeeded: validContact.serviceNeeded, message: '' }).success, true);
+  assert.equal(consultationModalSchema.safeParse({ fullName: validContact.name, workEmail: validContact.email, phone: validContact.phone, businessType: 'Individual', serviceNeeded: validContact.serviceNeeded, message: 'Need help filing monthly GST returns.' }).success, true);
   assert.equal(approvedServicesEnum.safeParse('Direct Consultation Request').success, false);
 });
 function response() {
@@ -513,3 +513,131 @@ test('databases sync bidirectionally via CRM reconciliation, real-time listeners
   assert.match(rules, /affectedKeys\(\)\.hasOnly\(\['plan', 'unlockedSoftware', 'notes', 'updatedAt'\]\)/);
 });
 
+test('services page keeps startup freebies conditional and computes package savings', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { ServicesPage } = await import('../src/components/ServicesPage.tsx');
+  const {
+    COMPLIANCE_PACKAGES,
+    getPackagePricing,
+    MONTHLY_REFERENCE_PRICE,
+    PACKAGE_TERMS,
+    START_BUSINESS_PROMO,
+    SERVICE_CATALOGUE,
+    CATALOGUE_ITEM_COUNT
+  } = await import('../src/data/services.ts');
+
+  const html = renderToStaticMarkup(React.createElement(ServicesPage, { onOpenBookingModal: () => {} }));
+
+  // Hierarchy: one h1, and the startup block precedes the packages, which
+  // precede the terms and then the full catalogue.
+  const h1s = html.match(/<h1\b/g) || [];
+  assert.equal(h1s.length, 1);
+  const order = ['start-your-business', 'compliance-packages', 'package-terms', 'all-services'].map(id => html.indexOf(`id="${id}"`));
+  assert.ok(order.every(index => index > -1), 'every page section anchor exists');
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+
+  // Section 1: free labels are always paired with eligibility conditions.
+  assert.ok(html.includes('GST Registration assistance'));
+  assert.ok(html.includes(START_BUSINESS_PROMO));
+  const freeBadges = html.match(/class="jas-free-tag"/g) || [];
+  assert.equal(freeBadges.length, 2);
+  assert.match(html, /Start your business/i);
+  assert.match(html, /Get free consultation/i);
+  assert.match(html, /approval is never guaranteed|approval and processing timelines are decided/i);
+
+  // Section 2: prices and savings must agree with the monthly reference price.
+  assert.equal(MONTHLY_REFERENCE_PRICE, 2499);
+  const expected = {
+    monthly: { price: 2499, regular: 2499, savings: 0, discount: 0 },
+    quarterly: { price: 5999, regular: 7497, savings: 1498, discount: 20 },
+    yearly: { price: 19999, regular: 29988, savings: 9989, discount: 33.3 }
+  };
+  for (const pkg of COMPLIANCE_PACKAGES) {
+    const pricing = getPackagePricing(pkg);
+    const target = expected[pkg.id as keyof typeof expected];
+    assert.equal(pricing.price, target.price, `${pkg.id} price`);
+    assert.equal(pricing.regularPrice, target.regular, `${pkg.id} regular equivalent`);
+    assert.equal(pricing.savings, target.savings, `${pkg.id} savings`);
+    assert.equal(pricing.discountPercent, target.discount, `${pkg.id} discount`);
+    assert.ok(html.includes(`₹${pkg.price.toLocaleString('en-IN')}`), `${pkg.id} price rendered`);
+    assert.ok(html.includes(pkg.cta), `${pkg.id} CTA rendered`);
+  }
+  assert.ok(html.includes('₹7,497') && html.includes('₹1,498'));
+  assert.ok(html.includes('₹29,988') && html.includes('₹9,989'));
+
+  // Section 3: all fifteen provisions exist in the markup (accordion, hidden).
+  assert.equal(PACKAGE_TERMS.length, 15);
+  for (const term of PACKAGE_TERMS) assert.ok(html.includes(term.title), `term missing: ${term.title}`);
+  assert.match(html, /turnover below ₹1 crore/);
+
+  // Section 4: every catalogue service is present and each is enquiry-able.
+  const esc = (value: string) => value.replace(/&/g, '&amp;');
+  for (const category of SERVICE_CATALOGUE) {
+    assert.ok(html.includes(esc(category.title)), `category missing: ${category.title}`);
+    for (const item of category.items) {
+      assert.ok(html.includes(esc(item.name)), `service missing: ${item.name}`);
+      assert.ok(html.includes(`Enquire about ${esc(item.name)}`), `enquiry CTA missing: ${item.name}`);
+    }
+  }
+  assert.ok(CATALOGUE_ITEM_COUNT >= 33);
+  assert.match(html, /no guaranteed tax refunds/i);
+});
+
+test('services route, nav tab and enquiry wiring are wired end to end', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { readFileSync } = await import('node:fs');
+  const { Navbar } = await import('../src/components/Navbar.tsx');
+  const { ContactConsultationModal } = await import('../src/components/ContactConsultationModal.tsx');
+  const { approvedServicesEnum } = await import('../src/lib/validations.ts');
+  const { COMPLIANCE_PACKAGES, packageEnquiryLabel, STARTUP_ENGAGEMENT, SERVICE_CATALOGUE } = await import('../src/data/services.ts');
+
+  // Nav: Services is a routed tab with page-level current state in both navs.
+  const homeNav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {}, onOpenBookingModal: () => {} }));
+  const servicesNav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'services', onNavigate: () => {}, onOpenBookingModal: () => {} }));
+  assert.match(homeNav, /Services/);
+  assert.doesNotMatch(homeNav, /aria-current="page"[^>]*>Services/);
+  assert.match(servicesNav, /aria-current="page"[^>]*>Services/);
+  // The mobile sheet only mounts when opened, so assert on its source wiring.
+  const navSource = readFileSync('src/components/Navbar.tsx', 'utf8');
+  const mobileBlock = navSource.slice(navSource.indexOf('jas-mobile-nav'));
+  assert.match(mobileBlock, /aria-current=\{onServices \? 'page' : undefined\}/);
+  assert.ok(mobileBlock.indexOf('Services') < mobileBlock.indexOf('PRIMARY_NAV.map'));
+
+  // Router: path + deep links.
+  const app = readFileSync('src/App.tsx', 'utf8');
+  assert.match(app, /pathname === '\/services'/);
+  assert.match(app, /case|currentView === 'services'/);
+  assert.match(app, /<ServicesPage onOpenBookingModal=/);
+
+  // Every advertised value is a valid enquiry value, and vice versa.
+  for (const pkg of COMPLIANCE_PACKAGES) {
+    assert.equal(approvedServicesEnum.safeParse(packageEnquiryLabel(pkg)).success, true, packageEnquiryLabel(pkg));
+  }
+  assert.equal(approvedServicesEnum.safeParse(STARTUP_ENGAGEMENT).success, true);
+  for (const category of SERVICE_CATALOGUE) {
+    for (const item of category.items) {
+      assert.equal(approvedServicesEnum.safeParse(item.name).success, true, item.name);
+    }
+  }
+
+  // The modal shows the chosen package, its price and the package conditions.
+  const quarterly = COMPLIANCE_PACKAGES[1];
+  const modal = renderToStaticMarkup(
+    React.createElement(ContactConsultationModal, {
+      isOpen: true,
+      onClose: () => {},
+      preselectedService: packageEnquiryLabel(quarterly)
+    })
+  );
+  assert.match(modal, /Selected package/);
+  assert.ok(modal.includes('₹5,999'));
+  assert.match(modal, /Your requirements/);
+  assert.match(modal, /nothing is charged automatically/i);
+  // The dropdown carries the exact stored value, so the enquiry keeps its price.
+  assert.ok(modal.includes(`name="serviceNeeded" value="${packageEnquiryLabel(quarterly)}"`));
+  const modalSource = readFileSync('src/components/ContactConsultationModal.tsx', 'utf8');
+  assert.match(modalSource, /searchable/);
+  assert.match(modalSource, /SERVICE_PICKER_OPTIONS/);
+});

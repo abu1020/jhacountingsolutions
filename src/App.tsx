@@ -33,13 +33,14 @@ const BlogInsightsEngine = lazy(() =>
 const AnalyticsDashboard = lazy(() =>
   import('./components/AnalyticsDashboard').then(m => ({ default: m.AnalyticsDashboard }))
 );
+const ServicesPage = lazy(() => import('./components/ServicesPage').then(m => ({ default: m.ServicesPage })));
 const VirtualCfoSpotlight = lazy(() => import('./components/VirtualCfoSpotlight').then(m => ({ default: m.VirtualCfoSpotlight })));
 const TestimonialsCarousel = lazy(() => import('./components/TestimonialsCarousel').then(m => ({ default: m.TestimonialsCarousel })));
 const SupportingTools = lazy(() => import('./components/SupportingTools').then(m => ({ default: m.SupportingTools })));
 const ContactFormAndOffices = lazy(() => import('./components/ContactFormAndOffices').then(m => ({ default: m.ContactFormAndOffices })));
 const SupportingResources = lazy(() => import('./components/SupportingResources').then(m => ({ default: m.SupportingResources })));
 
-type ViewType = 'home' | 'blog' | 'analytics' | '404';
+type ViewType = 'home' | 'blog' | 'services' | 'analytics' | '404';
 
 // Registered home page section anchor IDs
 const KNOWN_SECTIONS = new Set([
@@ -53,6 +54,8 @@ const KNOWN_SECTIONS = new Set([
   'contact',
   'faq',
   'about'
+  // Services-page anchors (#compliance-packages, #all-services, …) resolve on
+  // the /services route itself, so they are deliberately not home anchors.
 ]);
 
 const DEFAULT_PAGE_TITLE = 'Jha Accounting Solutions | GST Compliance, Income Tax & Bookkeeping';
@@ -155,6 +158,12 @@ export function App() {
       document.title = 'Regulatory Insights & Tax Updates | Jha Accounting Solutions';
       return;
     }
+    if (pathname === '/services' || pathname === '/service' || pathname === '/packages') {
+      setCurrentView('services');
+      setAttemptedPath('');
+      document.title = 'Services & Compliance Packages | Jha Accounting Solutions';
+      return;
+    }
     if (pathname === '/analytics' || pathname === '/admin/analytics') {
       setCurrentView('analytics');
       setAttemptedPath('');
@@ -184,6 +193,14 @@ export function App() {
     setAttemptedPath(window.location.pathname + window.location.hash);
     document.title = '404: Page Not Found | Jha Accounting Solutions';
   }, [scrollToSection]);
+
+  // /services deep links (#compliance-packages, #all-services, …) scroll once
+  // the page has mounted; the observer retries until the section exists.
+  useEffect(() => {
+    if (currentView !== 'services') return;
+    const hash = window.location.hash.replace('#', '');
+    if (hash) scrollToSection(hash);
+  }, [currentView, scrollToSection]);
 
   useEffect(() => {
     evaluateRoute();
@@ -228,9 +245,23 @@ export function App() {
     }
   };
 
-  const handleNavigate = (view: 'home' | 'blog' | 'analytics' | '404', sectionId?: string) => {
+  const handleNavigate = (view: 'home' | 'blog' | 'services' | 'analytics' | '404', sectionId?: string) => {
     if (view === 'home') {
       handleNavigateToSection(sectionId || '');
+    } else if (view === 'services') {
+      const target = `/services${sectionId ? `#${sectionId}` : ''}`;
+      if (`${window.location.pathname}${window.location.hash}` !== target) {
+        window.history.pushState(null, '', target);
+      }
+      setCurrentView('services');
+      setAttemptedPath('');
+      if (sectionId) {
+        // Let the services view mount, then honour the deep link.
+        window.requestAnimationFrame(() => scrollToSection(sectionId));
+      } else {
+        pendingScroll.current?.();
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
     } else if (view === 'blog') {
       if (window.location.pathname !== '/' && window.location.pathname !== '/home') {
         window.history.pushState(null, '', '/');
@@ -313,6 +344,19 @@ export function App() {
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><SupportingResources onOpenBookingModal={handleOpenBookingModal} /></Suspense></SectionErrorBoundary>
               <SectionErrorBoundary><FinalCtaBanner onOpenBookingModal={handleOpenBookingModal} /></SectionErrorBoundary>
             </>
+          )}
+
+          {currentView === 'services' && (
+            <Suspense fallback={
+              <div className="max-w-[1200px] mx-auto p-12 space-y-4">
+                <Skeleton className="h-8 w-64" />
+                <Skeleton className="h-64 w-full rounded-2xl" />
+              </div>
+            }>
+              <SectionErrorBoundary>
+                <ServicesPage onOpenBookingModal={handleOpenBookingModal} />
+              </SectionErrorBoundary>
+            </Suspense>
           )}
 
           {currentView === 'blog' && (

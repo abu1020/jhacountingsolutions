@@ -6,7 +6,7 @@ import { SocialLinks } from './SocialLinks';
 import { BrandLogoMark } from './BrandLogoMark';
 
 interface Props {
-  onNavigate: (view: 'home'|'blog'|'analytics'|'404', sectionId?: string) => void;
+  onNavigate: (view: 'home'|'blog'|'services'|'analytics'|'404', sectionId?: string) => void;
   onOpenBookingModal: (service?: string) => void;
   onOpenClientPortal?: () => void;
   onOpenAdminPortal?: () => void;
@@ -43,7 +43,7 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenBookingModal, onOpen
 
           <nav aria-labelledby="footer-explore">
             <h3 id="footer-explore">EXPLORE</h3>
-            <button onClick={() => onNavigate('home', 'services')}>Services</button>
+            <button onClick={() => onNavigate('home', 'services')}>Core services</button>
             <button onClick={() => onNavigate('home', 'about')}>Why us</button>
             <button onClick={() => onNavigate('home', 'process')}>Our approach</button>
             <button onClick={() => onNavigate('home', 'free-tools')}>Free tools</button>
@@ -56,6 +56,9 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenBookingModal, onOpen
 
           <nav aria-labelledby="footer-services">
             <h3 id="footer-services">OUR SERVICES</h3>
+            <button className="jas-footer-services-link" onClick={() => onNavigate('services')}>
+              All services &amp; packages
+            </button>
             {services.map(service => (
               <button key={service.id} onClick={() => onOpenBookingModal(service.title)}>{service.title}</button>
             ))}
