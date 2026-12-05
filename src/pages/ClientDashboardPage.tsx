@@ -72,12 +72,7 @@ const DEADLINE_CHIP: Record<ComplianceDeadline['state'], { className: string; la
   }
 };
 
-interface ClientDashboardPageProps {
-  /** Return to the public website (SPA navigation, no document reload). */
-  onLeave?: () => void;
-}
-
-export const ClientDashboardPage: React.FC<ClientDashboardPageProps> = ({ onLeave }) => {
+export const ClientDashboardPage: React.FC = () => {
   const { user, userProfile, loading, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardTab>('dashboard');
   const [selectedSoftwareModal, setSelectedSoftwareModal] = useState<SoftwareItem | null>(null);
@@ -97,14 +92,9 @@ export const ClientDashboardPage: React.FC<ClientDashboardPageProps> = ({ onLeav
   const unlockedList = userProfile?.unlockedSoftware || ['osflex'];
   const userName = userProfile?.name || user?.displayName || 'Valued Client';
 
-  // Leaving the workspace is owned by the router, so the dashboard never
-  // rewrites the URL or reloads the document behind its caller's back.
   const goHome = () => {
-    if (onLeave) {
-      onLeave();
-      return;
-    }
-    window.location.assign('/');
+    window.location.hash = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const selectTab = (tab: DashboardTab) => {
@@ -246,11 +236,7 @@ export const ClientDashboardPage: React.FC<ClientDashboardPageProps> = ({ onLeav
         <div className="pt-4 border-t border-navy-600">
           <button
             type="button"
-            onClick={async () => {
-              // Signing out ends the workspace session: the gate takes over in
-              // place (no blank screen) and the URL stays on the portal.
-              await signOut();
-            }}
+            onClick={signOut}
             className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-mono font-bold text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" aria-hidden="true" />

@@ -24,19 +24,6 @@ function shouldBootstrapAuthOnMount(): boolean {
   const path = window.location.pathname.toLowerCase();
   const hash = window.location.hash.toLowerCase();
   return (
-    // The in-repo client portal is a protected surface: a direct load or a
-    // refresh must restore the Firebase session before the gate decides.
-    path === '/client-portal' ||
-    path.startsWith('/client-portal/') ||
-    path === '/dashboard' ||
-    path.startsWith('/dashboard/') ||
-    path === '/setup' ||
-    path.startsWith('/setup/') ||
-    hash === '#client-portal' ||
-    hash === '#dashboard' ||
-    hash.startsWith('#dashboard') ||
-    hash === '#setup' ||
-    hash.startsWith('#setup') ||
     path === '/bulk-clients' ||
     path === '/clients' ||
     hash === '#bulk-clients' ||
@@ -94,10 +81,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const ensureAuthSubscribed = useCallback(async () => {
     if (subscribedRef.current) return;
     subscribedRef.current = true;
-    // Show the branded loader until Firebase reports the restored session, so a
-    // protected surface never flashes a sign-in form at an already-signed-in
-    // visitor and never hangs on a spinner if the SDK fails to load.
-    setLoading(true);
     try {
       const [{ auth }, { onAuthStateChanged }] = await Promise.all([
         import('../firebase'),

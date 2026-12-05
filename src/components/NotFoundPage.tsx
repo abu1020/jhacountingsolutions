@@ -158,8 +158,8 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
               <MessageSquare size={13} aria-hidden="true" /> WhatsApp
               <ExternalLink size={11} aria-hidden="true" />
             </a>
-            {/* Same-origin workspace: the router handles it, so no reload and
-                no external-link affordance. */}
+            {/* The portal is a separate deployment. This route opens the guided
+                hand-off (with its own destination label) rather than a bare exit. */}
             <a
               href="/client-portal"
               onClick={event => {

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { warmUpClientPortal } from '../config/portal';
 import { BrandLogoMark } from './BrandLogoMark';
 import { WHATSAPP_CTA } from '../lib/whatsapp';
 import { WhatsAppButton } from './WhatsAppCta';
@@ -93,6 +94,8 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPo
 
   const onServices = currentView === 'services';
 
+  const warmPortal = () => { warmUpClientPortal(); };
+
   return (
     <header className={`jas-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="jas-nav jas-wrap">
@@ -136,7 +139,7 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPo
         </nav>
 
         <div className="jas-nav-actions">
-          <button className="jas-client" onClick={onOpenClientPortal}>
+          <button className="jas-client" onMouseEnter={warmPortal} onFocus={warmPortal} onClick={onOpenClientPortal}>
             Client portal <ArrowUpRight size={14} aria-hidden="true" />
           </button>
           <WhatsAppButton className="jas-nav-cta" intent="general" label={WHATSAPP_CTA.primary} source="Nav_Desktop" />
@@ -172,7 +175,7 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPo
             </button>
           ))}
           <button onClick={() => go('blog', 'blog')}>Insights</button>
-          <button onClick={() => { setOpen(false); onOpenClientPortal?.(); }}>
+          <button onMouseEnter={warmPortal} onFocus={warmPortal} onClick={() => { setOpen(false); onOpenClientPortal?.(); }}>
             Client portal
           </button>
           <button onClick={() => { setOpen(false); onOpenAdminPortal?.(); }}>Admin portal</button>

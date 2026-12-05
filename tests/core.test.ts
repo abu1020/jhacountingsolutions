@@ -102,53 +102,67 @@ test('retired contact address is absent from repository source and configuration
   for (const file of files) assert.ok(!readFileSync(file, 'utf8').toLowerCase().includes(retiredAddress), `retired contact address in ${file}`);
 });
 
-test('client portal is an in-repo route with a real sign-in gate, not an external redirect', async () => {
-  const { readFileSync } = await import('node:fs');
-  const app = readFileSync('src/App.tsx', 'utf8');
-  const page = readFileSync('src/pages/ClientPortalPage.tsx', 'utf8');
-  const routes = readFileSync('src/lib/portalRoutes.ts', 'utf8');
-  const gate = readFileSync('src/components/portal/ClientPortalGate.tsx', 'utf8');
-  const authCtx = readFileSync('src/context/AuthContext.tsx', 'utf8');
-
-  // The portal renders in place: no countdown and no automatic navigation away.
-  assert.doesNotMatch(app, /LoginRedirectModal/);
-  assert.doesNotMatch(app, /location\.assign\(/);
-  assert.match(app, /currentView === 'portal'/);
-  assert.match(app, /<ClientPortalPage onLeave=/);
-
-  // Both the canonical and the legacy deep links resolve to the portal view.
-  for (const route of ['/client-portal', '/client-portal/dashboard', '/client-portal/setup', '/dashboard', '/setup']) {
-    assert.match(routes, new RegExp(`'${route.replace(/\//g, '\\/')}'`), `route missing: ${route}`);
-  }
-  // Dashboard <-> onboarding navigation uses the History API, never a reload.
-  assert.match(page, /window\.history\.pushState/);
-  assert.match(page, /window\.addEventListener\('popstate'/);
-  assert.doesNotMatch(page, /window\.location\.(assign|href|reload)/);
-
-  // A direct load or refresh bootstraps Firebase auth for every portal path.
-  assert.match(authCtx, /path === '\/client-portal'/);
-  assert.match(authCtx, /path\.startsWith\('\/client-portal\/'\)/);
-  assert.match(authCtx, /path === '\/dashboard'/);
-
-  // Sign-in is the existing Email/Password provider: no registration, no OAuth.
-  assert.match(gate, /autoComplete="current-password"/);
-  assert.match(gate, /type="email"/);
-  assert.doesNotMatch(gate, /createUserWithEmailAndPassword|GoogleAuthProvider|signInWithPopup/);
-  assert.doesNotMatch(gate, /password\s*[:=]\s*['"][^'"]+['"]/);
-});
-
-test('the external software portal is offered as a labelled link, not an automatic exit', async () => {
+test('the client portal is a separate deployment reached through an animated hand-off', async () => {
+  const React = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
   const { readFileSync } = await import('node:fs');
   const { CLIENT_PORTAL_URL } = await import('../src/config/portal.ts');
-  const page = readFileSync('src/pages/ClientPortalPage.tsx', 'utf8');
-  const portalHtml = readFileSync('public/portal.html', 'utf8');
+  const { LoginRedirectModal } = await import('../src/components/LoginRedirectModal.tsx');
+  const app = readFileSync('src/App.tsx', 'utf8');
+
+  // The portal lives on its own deployment, not inside this repo.
   assert.equal(CLIENT_PORTAL_URL, 'https://jhacountingsolution.vercel.app');
-  // /portal.html stays a recipient-readable hand-off page for the external host.
-  assert.ok(portalHtml.includes('https://jhacountingsolution.vercel.app'));
-  assert.match(portalHtml, /Return to website/);
-  // The in-app portal links out deliberately instead of navigating on a timer.
-  assert.match(page, /href=\{CLIENT_PORTAL_URL\}/);
-  assert.doesNotMatch(page, /setTimeout\(/);
+  assert.equal(readFileSync('src/config/portal.ts', 'utf8').includes('CLIENT_PORTAL_HIGHLIGHTS'), true);
+
+  // Every portal entry point opens the guided hand-off.
+  assert.match(app, /LoginRedirectModal/);
+  assert.match(app, /setIsLoginRedirectOpen\(true\)/);
+  for (const route of ['/client-portal', '/dashboard', '/setup']) {
+    assert.ok(app.includes(`pathname === '${route}'`), `portal route missing: ${route}`);
+  }
+
+  // The hand-off is animated, cancellable and keyboard-accessible.
+  const html = renderToStaticMarkup(React.createElement(LoginRedirectModal, { isOpen: true, onClose: () => {} }));
+  assert.ok(html.includes(`href="${CLIENT_PORTAL_URL}"`));
+  assert.match(html, /Taking you to/);
+  assert.match(html, /Stay on this website/);
+  assert.match(html, /role="dialog"/);
+  assert.match(html, /Open in new tab/);
+  assert.match(html, /Copy portal link/);
+  assert.match(html, /Pause/);
+  assert.match(html, /Compliance &amp; Filing Tracker/);
+  assert.doesNotMatch(html, /SSL Handshake|256-Bit Encrypted Channel/);
+
+  // It is a real transition, not a dead end: 3s countdown then navigation.
+  const modal = readFileSync('src/components/LoginRedirectModal.tsx', 'utf8');
+  assert.match(modal, /const REDIRECT_SECONDS = 3/);
+  assert.match(modal, /window\.location\.assign\(targetUrl\)/);
+});
+
+test('the hand-off overlay is positioned and animated by the stylesheet', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync('src/index.css', 'utf8');
+  for (const rule of [
+    '.jas-portal-overlay {',
+    '.jas-portal-backdrop {',
+    '.jas-portal-card {',
+    '.jas-portal-visual {',
+    '.jas-portal-orbit {',
+    '.jas-portal-highlights {',
+    '.jas-portal-status {',
+    '.jas-portal-progress > span',
+    '.jas-portal-actions {',
+    '.jas-portal-primary {'
+  ]) {
+    assert.ok(css.includes(rule), `missing portal rule: ${rule}`);
+  }
+  // Without position:fixed the card rendered inline at the foot of the page and
+  // the 3-second redirect fired out of sight — the original defect.
+  const overlay = /\.jas-portal-overlay \{([\s\S]*?)\}/.exec(css)?.[1] ?? '';
+  assert.match(overlay, /position:\s*fixed/);
+  assert.match(overlay, /z-index:/);
+  assert.match(css, /@keyframes jas-portal-orbit/);
+  assert.match(css, /prefers-reduced-motion:[\s\S]{0,200}jas-portal-orbit/);
 });
 
 test('GST calculator handles inclusive, exclusive and invalid amounts', async () => {
@@ -252,10 +266,11 @@ test('high-concurrency readiness: zero static Firebase on public home page, resi
   assert.match(serverCode, /apiRateLimiter/);
   assert.match(serverCode, /\/healthz/);
 
-  // 3. The portal is same-origin, so the landing page no longer preconnects to
-  //    a third-party host on the critical path.
+  // 3. The portal is a separate deployment, so the landing page preconnects to
+  //    its origin on the critical path (the hand-off then feels instant).
   const indexHtml = readFileSync('index.html', 'utf8');
-  assert.doesNotMatch(indexHtml, /jhacountingsolution\.vercel\.app/);
+  assert.match(indexHtml, /rel="preconnect"\s+href="https:\/\/jhacountingsolution\.vercel\.app"/);
+  assert.match(indexHtml, /rel="dns-prefetch"\s+href="https:\/\/jhacountingsolution\.vercel\.app"/);
 
   // 4. Retry with backoff recovers from transient failures
   let attempts = 0;
@@ -276,10 +291,11 @@ test('high-concurrency readiness: zero static Firebase on public home page, resi
   markSubmitCompleted('test-form');
   assert.ok(getSubmitCooldownRemaining('test-form', 5000) > 0);
 
-  // 6. The portal gate is code-split: a public visitor never downloads it.
+  // 6. The hand-off modal is code-split: a public visitor never downloads it
+  //    until they actually open the portal.
   const app = readFileSync('src/App.tsx', 'utf8');
-  assert.match(app, /const ClientPortalPage = lazy\(\(\) =>/);
-  assert.match(app, /import\('\.\/pages\/ClientPortalPage'\)/);
+  assert.match(app, /const LoginRedirectModal = lazy\(\(\) =>/);
+  assert.match(app, /import\('\.\/components\/LoginRedirectModal'\)/);
 });
 
 test('service images are local, optimized and decorative with preserved WhatsApp actions', async () => {
@@ -304,15 +320,15 @@ test('admin workspace keeps demo explicit and portal copy errors visible', async
   const { readFileSync } = await import('node:fs');
   const workspace = readFileSync('src/components/admin/AdminWorkspace.tsx', 'utf8');
   const login = readFileSync('src/components/AdminPortalModal.tsx', 'utf8');
-  const gate = readFileSync('src/components/portal/ClientPortalGate.tsx', 'utf8');
+  const portal = readFileSync('src/components/LoginRedirectModal.tsx', 'utf8');
   assert.doesNotMatch(workspace, /if \(realRecords\.length === 0\) setDemoMode\(true\)/);
   assert.match(workspace, /Demo data is shown/);
   assert.match(login, /aria-labelledby="admin-login-title"/);
   assert.match(login, /event\.key !== 'Tab'/);
-  // Sign-in failures stay on the form as readable inline copy.
-  assert.match(gate, /role="alert"/);
-  assert.doesNotMatch(gate, /window\.alert\(/);
-  assert.doesNotMatch(gate, /Could not copy the link/);
+  // A failed clipboard write is reported inline rather than swallowed.
+  assert.match(portal, /Could not copy the link/);
+  assert.doesNotMatch(portal, /execCommand\('copy'\)/);
+  assert.match(portal, /role="alert"/);
 });
 
 test('sales-focused homepage offers only approved service-specific WhatsApp paths', async () => {
@@ -985,29 +1001,6 @@ test('every jas-* class used by a component has a rule in the stylesheet', async
     }
   }
   assert.deepEqual(orphaned, [], `classes used in markup with no CSS rule: ${orphaned.join(', ')}`);
-});
-
-test('the client portal gate fills the viewport and keeps its form usable', async () => {
-  const { readFileSync } = await import('node:fs');
-  const css = readFileSync('src/index.css', 'utf8');
-  for (const rule of [
-    '.jas-portal-gate {',
-    '.jas-portal-gate-card {',
-    '.jas-portal-gate-form input {',
-    '.jas-portal-gate-error {',
-    '.jas-portal-primary {'
-  ]) {
-    assert.ok(css.includes(rule), `missing portal rule: ${rule}`);
-  }
-  const gate = /\.jas-portal-gate \{([\s\S]*?)\}/.exec(css)?.[1] ?? '';
-  assert.match(gate, /min-height:\s*100dvh/);
-  // The card must never exceed the viewport on a short phone.
-  const card = /\.jas-portal-gate-card \{([\s\S]*?)\}/.exec(css)?.[1] ?? '';
-  assert.match(card, /width:\s*min\(100%/);
-  // Inputs carry a real border + focus ring so the form is visible on ivory.
-  const input = /\.jas-portal-gate-form input \{([\s\S]*?)\}/.exec(css)?.[1] ?? '';
-  assert.match(input, /border:\s*1px solid/);
-  assert.match(input, /min-height:\s*46px/);
 });
 
 test('no internal link points at a route or anchor that does not exist', async () => {

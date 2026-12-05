@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
+import { warmUpClientPortal } from '../config/portal';
 import { SocialLinks } from './SocialLinks';
 import { BrandLogoMark } from './BrandLogoMark';
 import { WHATSAPP_CTA, whatsappLink, whatsappLinkForService } from '../lib/whatsapp';
@@ -72,7 +73,7 @@ export const Footer: React.FC<Props> = ({ onNavigate, onOpenClientPortal, onOpen
                 {service.title}
               </a>
             ))}
-            <button onClick={onOpenClientPortal}>
+            <button onMouseEnter={() => warmUpClientPortal()} onFocus={() => warmUpClientPortal()} onClick={onOpenClientPortal}>
               Client portal
             </button>
             <button onClick={onOpenAdminPortal}>Admin portal</button>
