@@ -6,11 +6,7 @@ import { GstStateDetailCard } from './GstStateDetailCard';
 import { ScrollReveal } from './ScrollReveal';
 import { WorldClassDropdown, DropdownOption } from './WorldClassDropdown';
 
-interface IndiaGstMapProps {
-  onOpenBookingModal: (service?: string) => void;
-}
-
-export const IndiaGstMap: React.FC<IndiaGstMapProps> = ({ onOpenBookingModal }) => {
+export const IndiaGstMap: React.FC = () => {
   const [selectedStateId, setSelectedStateId] = useState<string>('delhi');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<string>('All');
@@ -141,11 +137,7 @@ export const IndiaGstMap: React.FC<IndiaGstMapProps> = ({ onOpenBookingModal }) 
           {/* Active Detail Card (7 cols on desktop, top on mobile) */}
           <div className="lg:col-span-7 order-1 lg:order-2">
             <AnimatePresence mode="popLayout" initial={false}>
-              <GstStateDetailCard
-                key={selectedState.id}
-                state={selectedState}
-                onOpenBookingModal={onOpenBookingModal}
-              />
+              <GstStateDetailCard key={selectedState.id} state={selectedState} />
             </AnimatePresence>
           </div>
 

@@ -18,6 +18,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { whatsappLink } from '../lib/whatsapp';
 import { SOFTWARE_CATALOG, SoftwareItem } from '../config/softwareConfig';
 import { SoftwareCard } from '../components/SoftwareCard';
 import { AccessRequestModal } from '../components/AccessRequestModal';
@@ -102,11 +103,9 @@ export const ClientDashboardPage: React.FC = () => {
   };
 
   const handleSupportWhatsApp = () => {
-    trackClickWhatsApp();
-    const text = encodeURIComponent(
-      `Hi Jha Accounting Solutions Support, I am logged in as ${userName} (${user?.email}) and need technical / advisory support.`
-    );
-    window.open(`https://wa.me/918882860226?text=${text}`, '_blank', 'noopener,noreferrer');
+    trackClickWhatsApp('Client_Dashboard_Support');
+    const text = `Hi Jha Accounting Solutions Support, I am logged in as ${userName} (${user?.email}) and need technical / advisory support.`;
+    window.open(whatsappLink('portal', text), '_blank', 'noopener,noreferrer');
   };
 
   return (

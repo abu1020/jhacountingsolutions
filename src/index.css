@@ -729,7 +729,7 @@
   gap: 0.6rem;
 }
 
-.jas-sales-options button {
+.jas-sales-options a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -745,13 +745,13 @@
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
 }
-.jas-sales-options button:hover {
+.jas-sales-options a:hover {
   background: #fff;
   border-color: rgba(57, 127, 120, 0.45);
   box-shadow: var(--jas-shadow-card);
   transform: translateY(-1px);
 }
-.jas-sales-options button:hover svg { color: var(--jas-teal); }
+.jas-sales-options a:hover svg { color: var(--jas-teal); }
 
 .jas-sales-options strong,
 .jas-sales-options small { display: block; }
@@ -772,7 +772,7 @@
 }
 .jas-sales-all:hover { color: var(--jas-teal); gap: 0.65rem; }
 
-.jas-sales-options button:focus-visible,
+.jas-sales-options a:focus-visible,
 .jas-sales-all:focus-visible,
 .jas-service-inquiry button:focus-visible {
   outline: 2px solid var(--jas-teal);
@@ -931,8 +931,7 @@
 }
 .jas-service-note span { color: var(--jas-teal); flex: 0 0 auto; }
 
-/* Bulk enquiry + "not sure" panels --------------------------------------- */
-.jas-bulk-request,
+/* "Not sure where to start?" panel ---------------------------------------- */
 .jas-service-inquiry {
   display: flex;
   align-items: center;
@@ -945,7 +944,6 @@
   background: var(--jas-surface-raised);
 }
 
-.jas-bulk-request span,
 .jas-service-inquiry > div > span {
   display: block;
   font-size: var(--jas-text-micro);
@@ -953,7 +951,6 @@
   letter-spacing: 0.14em;
   color: var(--jas-teal);
 }
-.jas-bulk-request strong,
 .jas-service-inquiry strong {
   display: block;
   margin-top: 0.45rem;
@@ -962,7 +959,6 @@
   letter-spacing: -0.015em;
   color: var(--jas-navy-850);
 }
-.jas-bulk-request p,
 .jas-service-inquiry p {
   margin: 0.35rem 0 0;
   color: var(--jas-ink-muted);
@@ -970,61 +966,7 @@
   line-height: 1.6;
 }
 
-.jas-bulk-request .jas-bulk-button,
 .jas-service-inquiry .jas-button { flex: 0 0 auto; }
-
-.jas-bulk-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.65rem 1.15rem;
-  border-radius: var(--jas-radius-sm);
-  background: var(--jas-navy-850);
-  color: #fff;
-  font-size: var(--jas-text-small);
-  font-weight: 650;
-  white-space: nowrap;
-  transition: background-color 0.22s ease, transform 0.22s ease;
-}
-.jas-bulk-button:hover { background: var(--jas-navy-700); transform: translateY(-1px); }
-
-/* Inline nav/text links used by the header + enterprise panels */
-.jas-bulk-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--jas-teal-strong);
-  font-size: var(--jas-text-small);
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-.jas-bulk-nav:hover,
-.jas-bulk-mobile:hover { color: var(--jas-teal); }
-
-.jas-bulk-mobile {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  text-align: left;
-  padding: 0.95rem 0.15rem;
-  min-height: 48px;
-  border-bottom: 1px solid var(--jas-line-soft);
-  color: var(--jas-navy-850);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.jas-bulk-nav:focus-visible,
-.jas-bulk-button:focus-visible,
-.jas-bulk-mobile:focus-visible {
-  outline: 2px solid var(--jas-teal);
-  outline-offset: 3px;
-}
 
 /* --------------------------------------------------------------------------
    8. WHY US
@@ -1575,46 +1517,166 @@
   letter-spacing: 0.04em;
 }
 
-/* Contact form field typography — labels uppercase micro, inputs 15px. */
-.jas-contact label {
-  display: block;
-  margin-bottom: 0.4rem;
+/* WhatsApp-first contact panel. Replaces the former enquiry form styling. */
+.jas-wa-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.jas-wa-panel-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--jas-line);
+  border-radius: var(--jas-radius-md);
+  background: #fff;
+}
+.jas-wa-panel-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(57, 127, 120, 0.1);
+  border: 1px solid rgba(57, 127, 120, 0.22);
+  color: var(--jas-teal-strong);
+}
+.jas-wa-panel-title {
+  margin: 0;
+  font-family: var(--jas-font-display, inherit);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  color: var(--jas-navy-850);
+}
+.jas-wa-panel-sub {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--jas-ink-muted);
+}
+
+.jas-wa-panel-cta {
+  width: 100%;
+  min-height: 52px;
+  justify-content: center;
+  font-size: 0.9375rem;
+}
+
+/* Secondary WhatsApp action inside the dark practice-information card. */
+.jas-contact-secondary-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 1rem;
+  border-radius: var(--jas-radius-md);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.78125rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jas-contact-secondary-cta svg:first-child { color: #91D1B6; }
+.jas-contact-secondary-cta:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.jas-wa-steps,
+.jas-wa-quick {
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--jas-line);
+}
+.jas-wa-steps-title {
+  margin: 0 0 0.7rem;
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
+  color: var(--jas-ink-faint);
+}
+.jas-wa-steps ol {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jas-wa-steps li {
+  display: flex;
+  gap: 0.65rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
   color: var(--jas-ink-muted);
 }
-.jas-contact input,
-.jas-contact textarea,
-.jas-contact select {
-  width: 100%;
+.jas-wa-step-num {
+  flex: 0 0 auto;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--jas-teal-strong);
+  padding-top: 0.2rem;
+}
+
+.jas-wa-quick ul {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 640px) {
+  .jas-wa-quick ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jas-wa-quick li:last-child { grid-column: span 2; }
+}
+.jas-wa-quick a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   min-height: 46px;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--jas-line-strong);
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--jas-line);
   border-radius: var(--jas-radius-sm);
   background: #fff;
-  color: var(--jas-text);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  color: var(--jas-navy-850);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.jas-contact textarea { min-height: 118px; resize: vertical; }
-.jas-contact input:hover,
-.jas-contact textarea:hover,
-.jas-contact select:hover { border-color: #BFCEC7; }
-.jas-contact input:focus,
-.jas-contact textarea:focus,
-.jas-contact select:focus {
-  outline: none;
-  border-color: var(--jas-teal);
-  box-shadow: 0 0 0 3px rgba(57, 127, 120, 0.14);
-  background: #fff;
+.jas-wa-quick a:hover {
+  border-color: rgba(57, 127, 120, 0.45);
+  box-shadow: var(--jas-shadow-card);
+  transform: translateY(-1px);
 }
-.jas-contact input[aria-invalid="true"],
-.jas-contact textarea[aria-invalid="true"] {
-  border-color: #DC2626;
-  background: #FFFBFB;
+.jas-wa-quick a svg { flex: 0 0 auto; color: var(--jas-ink-faint); transition: color 0.2s ease; }
+.jas-wa-quick a:hover svg { color: var(--jas-teal); }
+
+/* Inline WhatsApp text action used inside cards and list rows. */
+.jas-wa-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--jas-text-small);
+  font-weight: 700;
+  color: var(--jas-teal-strong);
+  transition: color 0.2s ease, gap 0.24s ease;
+}
+.jas-wa-link:hover { color: var(--jas-teal); gap: 0.5rem; }
+
+.jas-wa-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--jas-teal-strong);
+  cursor: pointer;
 }
 
 /* --------------------------------------------------------------------------
@@ -1858,9 +1920,7 @@
   .jas-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jas-footer-brand { grid-column: 1 / -1; }
 
-  .jas-bulk-request,
   .jas-service-inquiry { flex-direction: column; align-items: flex-start; }
-  .jas-bulk-request .jas-bulk-button,
   .jas-service-inquiry .jas-button { width: 100%; }
 }
 
@@ -1875,7 +1935,7 @@
   }
   .jas-hero-bottom span:last-child { display: none; }
   .jas-sales-selector { padding: 1.15rem; }
-  .jas-sales-options button { min-height: 70px; padding: 0.75rem; }
+  .jas-sales-options a { min-height: 70px; padding: 0.75rem; }
   .jas-sales-options strong { font-size: 0.78rem; }
   .jas-service-grid,
   .jas-tools-grid,
@@ -2757,6 +2817,27 @@
   transition: color 0.2s ease;
 }
 .jas-page-hero-phone:hover { color: var(--jas-teal-strong); }
+.jas-page-hero-wa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid rgba(57, 127, 120, 0.35);
+  border-radius: var(--jas-radius-sm);
+  background: rgba(57, 127, 120, 0.08);
+  color: var(--jas-teal-strong);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jas-page-hero-wa:hover {
+  background: rgba(57, 127, 120, 0.14);
+  border-color: rgba(57, 127, 120, 0.5);
+  transform: translateY(-1px);
+}
 .jas-page-hero-facts {
   display: grid;
   gap: 0.55rem;
@@ -3574,7 +3655,7 @@
   border-bottom: 1px solid var(--jas-line-soft);
 }
 .jas-catalogue-items li { border-top: 1px solid var(--jas-line-soft); }
-.jas-catalogue-items button {
+.jas-catalogue-items a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3588,7 +3669,7 @@
   border-radius: var(--jas-radius-xs);
   transition: background-color 0.18s ease, color 0.18s ease;
 }
-.jas-catalogue-items button:hover { background: var(--jas-surface-raised); }
+.jas-catalogue-items a:hover { background: var(--jas-surface-raised); }
 .jas-catalogue-item-copy { display: grid; gap: 0.15rem; min-width: 0; }
 .jas-catalogue-item-copy strong {
   font-size: 0.85rem;
@@ -3601,15 +3682,15 @@
   line-height: 1.5;
   color: var(--jas-ink-muted);
 }
-.jas-catalogue-items button svg {
+.jas-catalogue-items a svg {
   flex: 0 0 auto;
   color: var(--jas-teal);
   opacity: 0;
   transform: translate(-3px, 3px);
   transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.jas-catalogue-items button:hover svg,
-.jas-catalogue-items button:focus-visible svg { opacity: 1; transform: translate(0, 0); }
+.jas-catalogue-items a:hover svg,
+.jas-catalogue-items a:focus-visible svg { opacity: 1; transform: translate(0, 0); }
 .jas-catalogue-empty {
   padding: 2rem 1rem;
   text-align: center;
@@ -3721,7 +3802,7 @@
   .jas-page-hero-actions .jas-button { width: 100%; }
   .jas-start-actions .jas-button { width: 100%; }
   .jas-catalogue-foot-actions { width: 100%; }
-  .jas-catalogue-foot-actions .jas-bulk-button { width: 100%; }
+  .jas-catalogue-foot-actions .jas-button { width: 100%; }
   .jas-plan-amount { font-size: 2rem; }
   .jas-terms-toggle { align-items: flex-start; }
   .jas-terms-toggle-icon { width: 36px; height: 36px; }
@@ -3736,7 +3817,7 @@
   .jas-plan-cta svg,
   .jas-benefit,
   .jas-terms-chevron,
-  .jas-catalogue-items button svg {
+  .jas-catalogue-items a svg {
     transition: none !important;
     transform: none !important;
   }

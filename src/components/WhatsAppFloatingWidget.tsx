@@ -1,14 +1,14 @@
 import React from 'react';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
-import { COMPANY_CONTENT } from '../data/content';
 import { trackClickWhatsApp } from '../lib/analytics';
+import { whatsappLink } from '../lib/whatsapp';
 
 export const WhatsAppFloatingWidget: React.FC = () => (
   <a
-    href={COMPANY_CONTENT.brand.whatsappLink}
+    href={whatsappLink('consultation')}
     target="_blank"
     rel="noopener noreferrer"
-    onClick={() => trackClickWhatsApp()}
+    onClick={() => trackClickWhatsApp('Floating_Widget')}
     className="jas-whatsapp-float hidden md:inline-flex"
     title="Chat directly with Jha Accounting Solutions on WhatsApp"
     aria-label="Chat directly with Jha Accounting Solutions on WhatsApp (opens in a new tab)"

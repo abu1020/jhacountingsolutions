@@ -3,7 +3,6 @@ import { useDialog } from '../hooks/useDialog';
 import {
   Phone,
   MessageSquare,
-  Calendar,
   Calculator,
   ShieldCheck,
   User as UserIcon,
@@ -12,21 +11,21 @@ import {
   MapPin,
   ChevronRight,
   ExternalLink,
-  Layers
+  Layers,
+  Lock
 } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
 import { warmUpClientPortal } from '../config/portal';
-import { trackClickPhone, trackClickWhatsApp, trackClickConsultation } from '../lib/analytics';
+import { trackClickPhone, trackClickWhatsApp } from '../lib/analytics';
+import { WHATSAPP_CTA, whatsappLink } from '../lib/whatsapp';
 
 interface MobileBottomBarProps {
-  onOpenBookingModal: (service?: string) => void;
   onOpenClientPortal?: () => void;
   onOpenAdminPortal?: () => void;
   onNavigateToSection?: (sectionId: string) => void;
 }
 
 export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
-  onOpenBookingModal,
   onOpenClientPortal,
   onOpenAdminPortal,
   onNavigateToSection
@@ -70,10 +69,10 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
 
           {/* 2. WhatsApp Direct */}
           <a
-            href={COMPANY_CONTENT.brand.whatsappLink}
+            href={whatsappLink('general')}
             target="_blank"
-            rel="noreferrer"
-            onClick={() => trackClickWhatsApp()}
+            rel="noopener noreferrer"
+            onClick={() => trackClickWhatsApp('Mobile_Bottom_WhatsApp')}
             className="flex min-h-11 flex-col items-center justify-center gap-1 py-1 text-slate-300 transition-colors hover:text-white active:scale-95"
             title="Chat directly on WhatsApp"
           >
@@ -81,20 +80,20 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             <span className="text-[10px] font-semibold tracking-tight">WhatsApp</span>
           </a>
 
-          {/* 3. Center Elevated Action: Book Consultation */}
+          {/* 3. Center Elevated Action: WhatsApp conversation */}
           <div className="flex items-center justify-center">
-            <button
-              onClick={() => {
-                trackClickConsultation('Mobile_Bottom_Bar');
-                onOpenBookingModal();
-              }}
+            <a
+              href={whatsappLink('consultation')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClickWhatsApp('Mobile_Bottom_Bar')}
               className="flex h-12 w-full max-w-[4.75rem] flex-col items-center justify-center gap-0.5 rounded-xl border border-brand-teal bg-brand-teal text-white transition-colors hover:bg-brand-teal-hover active:scale-95"
-              title="Request a consultation"
-              aria-label="Request a consultation"
+              title={WHATSAPP_CTA.discuss}
+              aria-label={`${WHATSAPP_CTA.discuss} on WhatsApp (opens in a new tab)`}
             >
-              <Calendar className="w-4 h-4" aria-hidden="true" />
-              <span className="text-[9px] font-bold uppercase tracking-wider">Book</span>
-            </button>
+              <MessageSquare className="w-4 h-4" aria-hidden="true" />
+              <span className="text-[9px] font-bold uppercase tracking-wider">Chat</span>
+            </a>
           </div>
 
           {/* 4. GST & Tax Tools Shortcut */}
@@ -107,7 +106,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             <span className="text-[10px] font-semibold tracking-tight">GST tools</span>
           </button>
 
-          {/* 5. Executive Hub / Portals */}
+          {/* 5. Portals */}
           <button
             onClick={() => {
               warmUpClientPortal();
@@ -121,7 +120,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
               <ShieldCheck className="h-4 w-4 text-brand-teal-on-dark" aria-hidden="true" />
               <span className="absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full bg-brand-teal-on-dark" aria-hidden="true" />
             </div>
-            <span className="text-[10px] font-semibold tracking-tight">Portals</span>
+            <span className="text-[10px] font-semibold tracking-tight">Portal</span>
           </button>
 
         </div>
@@ -143,12 +142,12 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             {/* Sheet Handle & Header */}
             <div className="flex items-center justify-between pb-3 border-b border-navy-600">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl border border-white/15 bg-white/10 flex items-center justify-center text-brand-teal-on-dark font-bold text-xs">
-                  JAS
+                <div className="w-8 h-8 rounded-xl border border-white/15 bg-white/10 flex items-center justify-center text-brand-teal-on-dark">
+                  <Lock className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-white font-display">
-                    Executive Portals &amp; Practice Desk
+                    Client &amp; Admin Access
                   </h4>
                   <span className="text-[10px] text-brand-teal-on-dark">
                     Jha Accounting Solutions
@@ -159,7 +158,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
               <button
                 onClick={() => setIsHubOpen(false)}
                 className="rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
-                aria-label="Close Portals Hub"
+                aria-label="Close access options"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -168,7 +167,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             {/* Quick Portals Row */}
             <div className="space-y-2">
               <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300">
-                Security &amp; Software Portals
+                Account access
               </span>
 
               {/* Admin CMS Button */}
@@ -185,13 +184,13 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-white font-display">Executive Admin CMS</span>
+                      <span className="text-xs font-bold text-white font-display">Admin CMS</span>
                       <span className="px-1.5 py-0.2 rounded text-[9px] bg-white/10 text-brand-teal-on-dark font-bold">
-                        Whitelisted
+                        Authorised only
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-300 font-sans block mt-0.5">
-                      Email &amp; password administrator login
+                      Email &amp; password administrator sign-in
                     </span>
                   </div>
                 </div>
@@ -211,9 +210,9 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
                     <UserIcon className="h-5 w-5 text-brand-teal-on-dark" aria-hidden="true" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-white font-display block">Client Service Portal</span>
+                    <span className="text-xs font-bold text-white font-display block">Client portal</span>
                     <span className="text-[10px] text-slate-300 font-sans block mt-0.5">
-                      Opens dedicated client portal website
+                      Opens the dedicated client portal
                     </span>
                   </div>
                 </div>
@@ -224,7 +223,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             {/* Quick Section Shortcuts */}
             <div className="space-y-2 pt-1">
               <span className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-300">
-                Quick Navigation &amp; Checklists
+                Shortcuts
               </span>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
@@ -233,7 +232,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
                   className="flex items-center gap-2 rounded-xl border border-navy-600 bg-navy-900 p-3 text-left text-slate-200 transition-colors hover:bg-navy-800"
                 >
                   <FileText className="w-4 h-4 text-brand-teal-on-dark shrink-0" />
-                  <span className="text-[11px] font-semibold">Docs Checklist</span>
+                  <span className="text-[11px] font-semibold">Documents</span>
                 </button>
 
                 <button
@@ -249,7 +248,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
                   className="flex items-center gap-2 rounded-xl border border-navy-600 bg-navy-900 p-3 text-left text-slate-200 transition-colors hover:bg-navy-800"
                 >
                   <MapPin className="w-4 h-4 text-brand-teal-on-dark shrink-0" />
-                  <span className="text-[11px] font-semibold">India GST Rules</span>
+                  <span className="text-[11px] font-semibold">GST by state</span>
                 </button>
 
                 <button
@@ -257,7 +256,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
                   className="flex items-center gap-2 rounded-xl border border-navy-600 bg-navy-900 p-3 text-left text-slate-200 transition-colors hover:bg-navy-800"
                 >
                   <Layers className="w-4 h-4 text-brand-teal-on-dark shrink-0" />
-                  <span className="text-[11px] font-semibold">4 Practice Areas</span>
+                  <span className="text-[11px] font-semibold">Our services</span>
                 </button>
               </div>
             </div>
@@ -266,7 +265,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
             <div className="p-3 rounded-2xl bg-navy-900 border border-navy-600 flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-brand-teal" />
-                <span className="text-slate-200">Desk: {COMPANY_CONTENT.brand.primaryPhone}</span>
+                <span className="text-slate-200">Practice desk: {COMPANY_CONTENT.brand.primaryPhone}</span>
               </div>
               <a
                 href={`tel:${COMPANY_CONTENT.brand.directMobileRaw}`}

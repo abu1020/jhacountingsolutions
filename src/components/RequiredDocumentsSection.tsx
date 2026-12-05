@@ -26,10 +26,7 @@ import {
 } from '../data/requiredDocumentsData';
 import { ScrollReveal } from './ScrollReveal';
 import { JHA_ACCOUNTING_DATA } from '../data/firmData';
-
-interface RequiredDocumentsSectionProps {
-  onOpenBookingModal: (service?: string) => void;
-}
+import { whatsappLink } from '../lib/whatsapp';
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   ReceiptText,
@@ -40,9 +37,7 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
 
 const STORAGE_KEY = 'jha_docs_readiness_checklist';
 
-export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> = ({
-  onOpenBookingModal
-}) => {
+export const RequiredDocumentsSection: React.FC = () => {
   const [activeCategoryId, setActiveCategoryId] = useState<'gst' | 'itr' | 'tds' | 'bookkeeping'>('gst');
   const [checkedDocIds, setCheckedDocIds] = useState<Set<string>>(() => {
     try {
@@ -133,7 +128,7 @@ export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> =
     });
 
     lines.push('\nContact: Jha Accounting Solutions');
-    lines.push(`Confidential Consultation: ${JHA_ACCOUNTING_DATA.firm.primaryPhone} | ${JHA_ACCOUNTING_DATA.firm.contactEmails.join(" | ")}`);
+    lines.push(`WhatsApp / phone: ${JHA_ACCOUNTING_DATA.firm.primaryPhone} | ${JHA_ACCOUNTING_DATA.firm.contactEmails.join(" | ")}`);
     lines.push(`Desk: https://jhacountingsolution.vercel.app`);
 
     navigator.clipboard.writeText(lines.join('\n')).then(() => {
@@ -173,7 +168,7 @@ export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> =
             </div>
             <p>
               To avoid statutory delay and error-prone reconciliation, review the checklist for GST,
-              income tax, TDS/TCS or bookkeeping before you request a consultation.
+              income tax, TDS/TCS or bookkeeping before you start a WhatsApp conversation.
             </p>
           </div>
         </ScrollReveal>
@@ -451,13 +446,18 @@ export const RequiredDocumentsSection: React.FC<RequiredDocumentsSectionProps> =
                 </div>
               </div>
 
-              <button
-                onClick={() => onOpenBookingModal(activeCategory.serviceBookingName)}
+              <a
+                href={whatsappLink(
+                  'documents',
+                  `Hello, I would like help with the document checklist for ${activeCategory.title}. Please share the details.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-xl bg-brand-teal hover:bg-brand-teal-hover text-white text-xs sm:text-sm font-bold shadow-soft hover:shadow-soft-md transition-all cursor-pointer inline-flex items-center justify-center gap-2 shrink-0 font-display"
               >
-                <span>Book {activeCategory.shortTitle} Consultation</span>
+                <span>Get {activeCategory.shortTitle} assistance on WhatsApp</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
             </div>
 
           </div>

@@ -68,8 +68,8 @@ export const trackClickPhone = (phone: string) => {
   trackEvent('click_phone_number', 'Lead', phone);
 };
 
-export const trackClickWhatsApp = () => {
-  trackEvent('click_whatsapp_button', 'Lead', 'WhatsApp Direct');
+export const trackClickWhatsApp = (source = 'WhatsApp Direct') => {
+  trackEvent('click_whatsapp_button', 'Lead', source);
 };
 
 export const trackFormSubmit = (serviceNeeded: string) => {

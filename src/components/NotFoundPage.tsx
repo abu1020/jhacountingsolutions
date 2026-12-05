@@ -5,13 +5,13 @@ import {
   MessageSquare, ShieldAlert, ReceiptText, BookOpen, ExternalLink
 } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
+import { WHATSAPP_CTA, whatsappLink } from '../lib/whatsapp';
 
 interface NotFoundPageProps {
   attemptedPath?: string;
   onNavigateHome: () => void;
   onNavigateToSection: (sectionId: string) => void;
   onNavigateToBlog: () => void;
-  onOpenBookingModal: (service?: string) => void;
   onOpenClientPortal: () => void;
 }
 
@@ -19,18 +19,27 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   attemptedPath = '',
   onNavigateHome,
   onNavigateToSection,
-  onOpenBookingModal,
   onOpenClientPortal
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
-  const quickLinks = [
+  type QuickLink = {
+    title: string;
+    description: string;
+    category: string;
+    icon: typeof FileText;
+    badge: string;
+    action?: () => void;
+    href?: string;
+  };
+
+  const quickLinks: QuickLink[] = [
     { title: 'GST compliance services', description: 'Periodic GSTR-1 and GSTR-3B returns, GSTR-2B ITC reconciliation and annual returns.', category: 'Services', action: () => onNavigateToSection('services'), icon: FileText, badge: 'Service' },
     { title: 'Income tax return and computation', description: 'Annual return filing under Section 139 and quarterly advance tax computation.', category: 'Services', action: () => onNavigateToSection('services'), icon: Calculator, badge: 'Service' },
     { title: 'TDS/TCS quarterly returns', description: 'Chapter XVII-B verification, Forms 24Q, 26Q, 27Q and 27EQ, and TRACES certificates.', category: 'Services', action: () => onNavigateToSection('services'), icon: ReceiptText, badge: 'Service' },
     { title: 'Bookkeeping and accounting', description: 'Periodic ledger review, trial balance finalisation and financial statements.', category: 'Services', action: () => onNavigateToSection('services'), icon: BookOpen, badge: 'Service' },
     { title: 'Compliance dates & GST calculator', description: 'Reference dates for GST, income tax and TDS, plus a GST amount calculator.', category: 'Compliance', action: () => onNavigateToSection('free-tools'), icon: Calendar, badge: 'Tool' },
-    { title: 'Request a consultation', description: 'Tell us what your business needs and agree a scope before work begins.', category: 'Consultation', action: () => onOpenBookingModal(), icon: PhoneCall, badge: 'Desk' }
+    { title: 'Contact us on WhatsApp', description: 'Tell us what your business needs on WhatsApp and agree a scope before work begins.', category: 'Consultation', href: whatsappLink('consultation'), icon: PhoneCall, badge: 'Desk' }
   ];
 
   const needle = searchQuery.trim().toLowerCase();
@@ -67,9 +76,14 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
           <button onClick={onNavigateHome} className="jas-button jas-button-teal">
             <Home size={16} aria-hidden="true" /> Return to homepage
           </button>
-          <button onClick={() => onOpenBookingModal()} className="jas-notfound-ghost">
-            <PhoneCall size={16} aria-hidden="true" /> Contact the practice · {COMPANY_CONTENT.brand.primaryPhone}
-          </button>
+          <a
+            href={whatsappLink('general')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="jas-notfound-ghost"
+          >
+            <MessageSquare size={16} aria-hidden="true" /> {WHATSAPP_CTA.contact}
+          </a>
         </div>
 
         <div className="jas-notfound-panel">
@@ -96,17 +110,37 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
               {filteredLinks.map(item => {
                 const Icon = item.icon;
                 return (
-                  <button key={item.title} onClick={item.action} className="jas-notfound-link">
-                    <span className="jas-notfound-link-icon"><Icon size={16} aria-hidden="true" /></span>
-                    <span className="jas-notfound-link-text">
-                      <span className="jas-notfound-link-top">
-                        <strong>{item.title}</strong>
-                        <small>{item.badge}</small>
+                  item.href ? (
+                    <a
+                      key={item.title}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="jas-notfound-link"
+                    >
+                      <span className="jas-notfound-link-icon"><Icon size={16} aria-hidden="true" /></span>
+                      <span className="jas-notfound-link-text">
+                        <span className="jas-notfound-link-top">
+                          <strong>{item.title}</strong>
+                          <small>{item.badge}</small>
+                        </span>
+                        <span>{item.description}</span>
                       </span>
-                      <span>{item.description}</span>
-                    </span>
-                    <ArrowRight size={15} aria-hidden="true" className="jas-notfound-link-arrow" />
-                  </button>
+                      <ArrowRight size={15} aria-hidden="true" className="jas-notfound-link-arrow" />
+                    </a>
+                  ) : (
+                    <button key={item.title} onClick={item.action} className="jas-notfound-link">
+                      <span className="jas-notfound-link-icon"><Icon size={16} aria-hidden="true" /></span>
+                      <span className="jas-notfound-link-text">
+                        <span className="jas-notfound-link-top">
+                          <strong>{item.title}</strong>
+                          <small>{item.badge}</small>
+                        </span>
+                        <span>{item.description}</span>
+                      </span>
+                      <ArrowRight size={15} aria-hidden="true" className="jas-notfound-link-arrow" />
+                    </button>
+                  )
                 );
               })}
             </div>
@@ -121,7 +155,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
         <div className="jas-notfound-foot">
           <span>Practice helpline · {COMPANY_CONTENT.brand.primaryPhone} · Mon–Sat, 9:30 AM – 6:30 PM IST</span>
           <div>
-            <a href={COMPANY_CONTENT.brand.whatsappLink} target="_blank" rel="noopener noreferrer">
+            <a href={whatsappLink('general')} target="_blank" rel="noopener noreferrer">
               <MessageSquare size={13} aria-hidden="true" /> WhatsApp
               <ExternalLink size={11} aria-hidden="true" />
             </a>

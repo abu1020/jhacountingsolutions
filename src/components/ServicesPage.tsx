@@ -1,11 +1,9 @@
 import React from 'react';
-import { ArrowDownRight, ArrowUpRight, Clock, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Clock, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
 import {
   CATALOGUE_ITEM_COUNT,
-  CompliancePackage,
   MONTHLY_REFERENCE_PRICE,
-  STARTUP_ENGAGEMENT,
   formatRupees
 } from '../data/services';
 import { PageHero } from './services/PageHero';
@@ -14,10 +12,7 @@ import { CompliancePackagesSection } from './services/CompliancePackagesSection'
 import { PackageTerms } from './services/PackageTerms';
 import { ServiceCatalogue } from './services/ServiceCatalogue';
 import { FinalCtaBanner } from './FinalCtaBanner';
-
-interface Props {
-  onOpenBookingModal: (service?: string) => void;
-}
+import { WHATSAPP_CTA, whatsappLink } from '../lib/whatsapp';
 
 const HERO_STATS = [
   { label: 'Startup package', value: '2 free registrations' },
@@ -31,12 +26,8 @@ const HERO_STATS = [
  * Order is deliberate and matches the brief: startup help first, packages
  * second, terms third, the full catalogue fourth, then the enquiry CTA.
  */
-export const ServicesPage: React.FC<Props> = ({ onOpenBookingModal }) => {
+export const ServicesPage: React.FC = () => {
   const { brand } = COMPANY_CONTENT;
-
-  const handleSelectPackage = (pkg: CompliancePackage) => {
-    onOpenBookingModal(`${pkg.name} package — ${formatRupees(pkg.price)} / ${pkg.periodLabel}`);
-  };
 
   return (
     <div className="jas-services-page">
@@ -53,13 +44,14 @@ export const ServicesPage: React.FC<Props> = ({ onOpenBookingModal }) => {
         stats={HERO_STATS}
         actions={
           <>
-            <button
-              type="button"
+            <a
               className="jas-button jas-button-teal"
-              onClick={() => onOpenBookingModal(STARTUP_ENGAGEMENT)}
+              href={whatsappLink('startup')}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              Start your business <ArrowUpRight size={16} aria-hidden="true" />
-            </button>
+              {WHATSAPP_CTA.start} <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
             <a className="jas-button jas-button-outline" href="#compliance-packages">
               See packages <ArrowDownRight size={16} aria-hidden="true" />
             </a>
@@ -74,6 +66,15 @@ export const ServicesPage: React.FC<Props> = ({ onOpenBookingModal }) => {
             <a className="jas-page-hero-phone" href={`tel:${brand.directMobileRaw}`}>
               <Phone size={16} aria-hidden="true" />
               {brand.primaryPhone}
+            </a>
+            <a
+              className="jas-page-hero-wa"
+              href={whatsappLink('consultation')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={15} aria-hidden="true" />
+              {WHATSAPP_CTA.primary}
             </a>
             <ul className="jas-page-hero-facts">
               <li>
@@ -93,19 +94,15 @@ export const ServicesPage: React.FC<Props> = ({ onOpenBookingModal }) => {
         }
       />
 
-      <StartBusinessSection
-        onOpenBookingModal={onOpenBookingModal}
-        onOpenConsultation={() => onOpenBookingModal()}
-        whatsappLink={brand.whatsappLink}
-      />
+      <StartBusinessSection />
 
-      <CompliancePackagesSection onSelectPackage={handleSelectPackage} />
+      <CompliancePackagesSection />
 
       <PackageTerms />
 
-      <ServiceCatalogue onOpenBookingModal={onOpenBookingModal} />
+      <ServiceCatalogue />
 
-      <FinalCtaBanner onOpenBookingModal={onOpenBookingModal} />
+      <FinalCtaBanner />
     </div>
   );
 };

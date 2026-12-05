@@ -9,7 +9,6 @@ import { HeroSection } from './components/HeroSection';
 import { ServicesSection } from './components/ServicesSection';
 // Modals & floating widgets are interaction-triggered: code-split them out
 // of the initial bundle (fetched on first open / after first paint).
-const ContactConsultationModal = lazy(() => import('./components/ContactConsultationModal').then(m => ({ default: m.ContactConsultationModal })));
 const AdminPortalModal = lazy(() => import('./components/AdminPortalModal').then(m => ({ default: m.AdminPortalModal })));
 const LoginRedirectModal = lazy(() => import('./components/LoginRedirectModal').then(m => ({ default: m.LoginRedirectModal })));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
@@ -63,8 +62,6 @@ const DEFAULT_PAGE_TITLE = 'Jha Accounting Solutions | GST Compliance, Income Ta
 export function App() {
   const [currentView, setCurrentView] = useState<ViewType>('home');
   const [attemptedPath, setAttemptedPath] = useState<string>('');
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const [modalPreselectedService, setModalPreselectedService] = useState<string | undefined>(undefined);
   const [isAdminPortalOpen, setIsAdminPortalOpen] = useState(false);
   const [adminWorkspace, setAdminWorkspace] = useState<'admin' | 'clients'>('admin');
   const [adminPortalError, setAdminPortalError] = useState<string | undefined>(undefined);
@@ -284,11 +281,6 @@ export function App() {
     }
   };
 
-  const handleOpenBookingModal = (service?: string) => {
-    setModalPreselectedService(service);
-    setIsBookingModalOpen(true);
-  };
-
   const handleOpenAdminPortal = () => {
     if (currentUser && !isAuthorizedAdmin(currentUser.email)) {
       setAdminPortalError('Access Denied: This email address is not authorized for Admin CMS access.');
@@ -314,7 +306,6 @@ export function App() {
       <Navbar
         currentView={currentView}
         onNavigate={handleNavigate}
-        onOpenBookingModal={handleOpenBookingModal}
         onOpenAdminPortal={handleOpenAdminPortal}
         onOpenClientPortal={() => setIsLoginRedirectOpen(true)}
       />
@@ -325,24 +316,19 @@ export function App() {
           {currentView === 'home' && (
             <>
               {/* Hero Section */}
-              <HeroSection
-                onOpenBookingModal={handleOpenBookingModal}
-                onExploreServices={() => handleNavigate('home', 'services')}
-              />
+              <HeroSection onExploreServices={() => handleNavigate('home', 'services')} />
 
 
               {/* 4 Approved Services Section */}
-              <ServicesSection
-                onOpenBookingModal={handleOpenBookingModal}
-              />
+              <ServicesSection />
 
               {/* Independent boundaries prevent one slow section delaying the rest. */}
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><TestimonialsCarousel /></Suspense></SectionErrorBoundary>
-              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><VirtualCfoSpotlight onOpenBookingModal={handleOpenBookingModal} /></Suspense></SectionErrorBoundary>
-              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><ContactFormAndOffices onOpenBookingModal={handleOpenBookingModal} /></Suspense></SectionErrorBoundary>
-              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><SupportingTools onOpenBookingModal={handleOpenBookingModal} /></Suspense></SectionErrorBoundary>
-              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><SupportingResources onOpenBookingModal={handleOpenBookingModal} /></Suspense></SectionErrorBoundary>
-              <SectionErrorBoundary><FinalCtaBanner onOpenBookingModal={handleOpenBookingModal} /></SectionErrorBoundary>
+              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><VirtualCfoSpotlight /></Suspense></SectionErrorBoundary>
+              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><ContactFormAndOffices /></Suspense></SectionErrorBoundary>
+              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><SupportingTools /></Suspense></SectionErrorBoundary>
+              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><SupportingResources /></Suspense></SectionErrorBoundary>
+              <SectionErrorBoundary><FinalCtaBanner /></SectionErrorBoundary>
             </>
           )}
 
@@ -354,7 +340,7 @@ export function App() {
               </div>
             }>
               <SectionErrorBoundary>
-                <ServicesPage onOpenBookingModal={handleOpenBookingModal} />
+                <ServicesPage />
               </SectionErrorBoundary>
             </Suspense>
           )}
@@ -366,9 +352,7 @@ export function App() {
                 <Skeleton className="h-64 w-full rounded-2xl" />
               </div>
             }>
-              <BlogInsightsEngine
-                onOpenBookingModal={handleOpenBookingModal}
-              />
+              <BlogInsightsEngine />
             </Suspense>
           )}
 
@@ -396,7 +380,6 @@ export function App() {
                 onNavigateToSection={handleNavigateToSection}
                 onNavigateToBlog={() => handleNavigate('blog')}
                 onOpenClientPortal={() => setIsLoginRedirectOpen(true)}
-                onOpenBookingModal={handleOpenBookingModal}
               />
             </Suspense>
           )}
@@ -406,21 +389,9 @@ export function App() {
       {/* 4-Column Footer */}
       <Footer
         onNavigate={handleNavigate}
-        onOpenBookingModal={handleOpenBookingModal}
         onOpenClientPortal={() => setIsLoginRedirectOpen(true)}
         onOpenAdminPortal={handleOpenAdminPortal}
       />
-
-      {/* Consultation Modal (lazy — mounted only when opened) */}
-      {isBookingModalOpen && (
-        <Suspense fallback={null}>
-          <ContactConsultationModal
-            isOpen={isBookingModalOpen}
-            onClose={() => setIsBookingModalOpen(false)}
-            preselectedService={modalPreselectedService}
-          />
-        </Suspense>
-      )}
 
       {/* Admin CMS (lazy). Denial/domain errors are rendered by the modal's
           own security-notice UI — never window.alert(), and never listing
@@ -457,7 +428,6 @@ export function App() {
       <Suspense fallback={null}>
         <WhatsAppFloatingWidget />
         <MobileBottomBar
-          onOpenBookingModal={handleOpenBookingModal}
           onOpenClientPortal={() => setIsLoginRedirectOpen(true)}
           onOpenAdminPortal={handleOpenAdminPortal}
           onNavigateToSection={handleNavigateToSection}

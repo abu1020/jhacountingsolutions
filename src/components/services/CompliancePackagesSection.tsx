@@ -1,21 +1,13 @@
 import React from 'react';
 import { Info, ShieldCheck } from 'lucide-react';
 import { PackageCard } from './PackageCard';
-import {
-  COMPLIANCE_PACKAGES,
-  CompliancePackage,
-  PACKAGE_SCOPE_NOTES
-} from '../../data/services';
-
-interface Props {
-  onSelectPackage: (pkg: CompliancePackage) => void;
-}
+import { COMPLIANCE_PACKAGES, PACKAGE_SCOPE_NOTES } from '../../data/services';
 
 /**
  * Section 2 — the three GST + Income Tax compliance packages. Savings shown on
  * the cards are derived from the monthly reference price in the data layer.
  */
-export const CompliancePackagesSection: React.FC<Props> = ({ onSelectPackage }) => (
+export const CompliancePackagesSection: React.FC = () => (
   <section
     id="compliance-packages"
     className="jas-plans jas-section"
@@ -41,7 +33,7 @@ export const CompliancePackagesSection: React.FC<Props> = ({ onSelectPackage }) 
 
       <div className="jas-plan-grid">
         {COMPLIANCE_PACKAGES.map(pkg => (
-          <PackageCard key={pkg.id} pkg={pkg} onSelect={onSelectPackage} />
+          <PackageCard key={pkg.id} pkg={pkg} />
         ))}
       </div>
 
