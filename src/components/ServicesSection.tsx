@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Calculator, FileText, BookOpen, Layers, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Calculator, FileText, BookOpen, Layers, Check } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
 import { ScrollReveal } from './ScrollReveal';
 import { WHATSAPP_CTA, whatsappLinkForService } from '../lib/whatsapp';
@@ -32,7 +32,12 @@ const images: Record<string, string> = {
   'bookkeeping-accounting': '/images/service-bookkeeping.webp'
 };
 
-export const ServicesSection: React.FC = () => (
+interface ServicesSectionProps {
+  /** Opens the /services page. The homepage cards stay WhatsApp-first. */
+  onViewAllServices?: () => void;
+}
+
+export const ServicesSection: React.FC<ServicesSectionProps> = ({ onViewAllServices }) => (
   <section id="services" className="jas-services jas-section" aria-labelledby="services-title">
     <div className="jas-wrap">
       <div className="jas-section-heading">
@@ -110,6 +115,17 @@ export const ServicesSection: React.FC = () => (
           source="Services_Section"
         />
       </div>
+
+      {/* The four cards above each open WhatsApp. This is the one route into
+          the full /services page (startup help, packages, catalogue, terms),
+          so a visitor never has to guess that it exists. */}
+      {onViewAllServices && (
+        <p className="jas-services-all">
+          <button type="button" className="jas-button jas-button-outline" onClick={onViewAllServices}>
+            See every service &amp; package <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </p>
+      )}
 
       <p className="jas-service-note">
         <span aria-hidden="true">✳</span>

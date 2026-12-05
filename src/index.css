@@ -535,6 +535,11 @@
 
 .jas-mobile-nav {
   display: none;
+  /* The sheet lives inside the sticky header: cap it to the viewport and let
+     it scroll, so a short phone (320×568) never clips the last control. */
+  max-height: calc(100dvh - 66px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.5rem var(--jas-gutter) 1.25rem;
   background: #fff;
   border-top: 1px solid var(--jas-line-soft);
@@ -1960,7 +1965,6 @@
 /* Single-line font-family contract for the tools panel (kept for tooling
    assertions that read the stylesheet as text). */
 .jas-free-tools{font-family:var(--jas-font)}
-
 
 /* --------------------------------------------------------------------------
 
@@ -4307,3 +4311,298 @@
 
 /* Long package names must wrap inside the enquiry picker, not clip. */
 .jas-modal-package-row strong { overflow-wrap: anywhere; }
+
+/* --------------------------------------------------------------------------
+   22. MISSING-RULE REPAIRS (Task E)
+   --------------------------------------------------------------------------
+   A structural audit of every public component found `jas-*` classes used in
+   markup with no rule in this stylesheet. The most serious was the client
+   portal hand-off (`.jas-portal-*`): the overlay had no positioning at all, so
+   the "leaving this website" card rendered inline at the bottom of the page
+   while the 3-second redirect ran unnoticed. The rules below restore those
+   surfaces using the existing tokens — no new palette, no new type ramp.
+   -------------------------------------------------------------------------- */
+
+/* --- 22a. Shared portal surfaces (used by the sign-in gate) ------------- */
+
+.jas-portal-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  background: var(--jas-navy-850);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.jas-portal-brand-mark span { color: var(--jas-teal-on-dark); }
+
+.jas-portal-eyebrow {
+  margin: 0;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--jas-teal-strong);
+}
+
+.jas-portal-actions { display: grid; gap: 0.6rem; }
+
+.jas-portal-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.15rem;
+  border-radius: var(--jas-radius-sm);
+  background: var(--jas-navy-850);
+  color: #fff;
+  font-size: var(--jas-text-small);
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.jas-portal-primary:hover { background: var(--jas-teal); transform: translateY(-1px); }
+
+.jas-portal-cancel {
+  justify-self: center;
+  min-height: 40px;
+  padding: 0.4rem 0.75rem;
+  background: transparent;
+  color: var(--jas-ink-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.jas-portal-cancel:hover { color: var(--jas-navy-850); }
+/* --- 22b. Hero grid + heading text never overflow ------------------------ */
+.jas-sales-hero { align-items: start; }
+.jas-sales-hero > * { min-width: 0; }
+.jas-hero h1,
+.jas-sales-selector h2 { overflow-wrap: anywhere; }
+
+/* --- 22c. Social hand-off copy ------------------------------------------- */
+.jas-social-title {
+  margin: 0.5rem 0 0.35rem;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--jas-navy-850);
+}
+.jas-social-description {
+  margin: 0;
+  color: var(--jas-ink-muted);
+  font-size: var(--jas-text-small);
+  line-height: 1.55;
+}
+
+/* --- 22d. Start-a-business steps block ----------------------------------- */
+.jas-steps-block { margin-top: clamp(1.75rem, 4vw, 3rem); }
+.jas-steps-block .jas-subhead { margin-top: 0; }
+.jas-start-copy { min-width: 0; }
+
+/* --- 22e. Package comparison pill on the single-month plan --------------- */
+.jas-plan-save--quiet {
+  background: transparent;
+  border-color: var(--jas-line-strong);
+  color: var(--jas-ink-muted);
+}
+.jas-plan-compare--single { justify-content: space-between; }
+/* Long package inclusions wrap inside the card rather than clipping. */
+.jas-plan-inclusions li { overflow-wrap: anywhere; }
+
+/* --- 22f. Blog reader / CTA buttons that must span the column ------------ */
+.jas-button-block { width: 100%; justify-content: center; }
+
+/* --- 22g. Toolbars and segmented controls wrap instead of overflowing ---- */
+.jas-blog-toolbar > * { min-width: 0; }
+.jas-seg { max-width: 100%; }
+.jas-article-meta > * { min-width: 0; }
+.jas-article-card h2 { overflow-wrap: anywhere; }
+
+/* Anchored sections clear the sticky header at every breakpoint. */
+#main-content { scroll-margin-top: 88px; }
+@media (max-width: 900px) { #main-content { scroll-margin-top: 74px; } }
+
+/* --- 22h. Client portal sign-in gate (/client-portal) -------------------- */
+.jas-portal-gate {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(57, 127, 120, 0.16), transparent 52%),
+    var(--jas-ivory);
+}
+.jas-portal-gate-card {
+  width: min(100%, 29rem);
+  padding: clamp(1.25rem, 3.5vw, 2rem);
+  border: 1px solid var(--jas-line);
+  border-radius: var(--jas-radius-lg);
+  background: #fff;
+  box-shadow: var(--jas-shadow-float);
+}
+.jas-portal-gate-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.1rem;
+  min-height: 34px;
+  color: var(--jas-ink-muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.jas-portal-gate-back:hover { color: var(--jas-teal-strong); }
+.jas-portal-gate-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--jas-navy-850);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  margin-bottom: 1.35rem;
+}
+.jas-portal-gate-brand small {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.5rem;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: var(--jas-ink-muted);
+}
+.jas-portal-gate-title {
+  margin: 0.45rem 0 0.6rem;
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 1.9rem);
+  line-height: 1.14;
+  letter-spacing: -0.028em;
+  font-weight: 700;
+  color: var(--jas-navy-850);
+  overflow-wrap: anywhere;
+}
+.jas-portal-gate-title em { font-style: normal; color: var(--jas-teal-strong); }
+.jas-portal-gate-lede {
+  margin: 0 0 1.25rem;
+  font-size: var(--jas-text-small);
+  line-height: 1.65;
+  color: var(--jas-ink-muted);
+}
+.jas-portal-gate-form { display: grid; gap: 0.4rem; }
+.jas-portal-gate-form label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--jas-ink-faint);
+  margin-top: 0.35rem;
+}
+.jas-portal-gate-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--jas-line-strong);
+  border-radius: var(--jas-radius-sm);
+  background: var(--jas-surface-raised);
+  color: var(--jas-navy-850);
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.jas-portal-gate-form input:focus {
+  outline: none;
+  border-color: var(--jas-teal);
+  box-shadow: 0 0 0 3px rgba(57, 127, 120, 0.16);
+}
+.jas-portal-gate-form input[aria-invalid='true'] { border-color: #C4614F; }
+.jas-portal-gate-password { position: relative; display: grid; }
+.jas-portal-gate-password input { padding-right: 4.25rem; }
+.jas-portal-gate-password button {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 34px;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--jas-line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--jas-ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.jas-portal-gate-password button:hover { color: var(--jas-navy-850); background: var(--jas-sage-light); }
+.jas-portal-gate-form .jas-portal-primary { margin-top: 0.9rem; }
+.jas-portal-gate-form .jas-portal-primary:disabled { opacity: 0.7; cursor: progress; }
+.jas-portal-gate-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0.7rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(164, 62, 45, 0.35);
+  border-radius: var(--jas-radius-sm);
+  background: rgba(164, 62, 45, 0.07);
+  color: #8C3223;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.jas-portal-gate-error svg { flex: 0 0 auto; margin-top: 0.1rem; }
+.jas-portal-gate-hint { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--jas-ink-muted); text-align: center; }
+.jas-portal-gate-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 1.15rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--jas-line-soft);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--jas-ink-muted);
+}
+.jas-portal-gate-note svg { flex: 0 0 auto; margin-top: 0.15rem; color: var(--jas-teal); }
+.jas-portal-gate-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--jas-ink-faint);
+}
+.jas-portal-gate-foot svg { flex: 0 0 auto; margin-top: 0.15rem; }
+.jas-portal-gate .jas-portal-actions { margin-top: 1.25rem; }
+.jas-portal-external {
+  margin: 1rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--jas-ink-muted);
+}
+.jas-portal-external a {
+  color: var(--jas-teal-strong);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* Route out of the homepage service cards into the full /services page. */
+.jas-services-all {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+}
+
+/* The startup inclusion list is an in-page anchor target. */
+#start-business-inclusions { scroll-margin-top: 96px; }
+@media (max-width: 900px) { #start-business-inclusions { scroll-margin-top: 84px; } }

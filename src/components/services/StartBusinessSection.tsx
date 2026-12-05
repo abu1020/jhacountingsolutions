@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ArrowDownRight,
   ArrowUpRight,
   BadgeCheck,
   BookOpenCheck,
@@ -51,13 +52,11 @@ export const StartBusinessSection: React.FC = () => (
           </p>
 
           <div className="jas-start-actions">
-            <a
-              className="jas-button jas-button-teal"
-              href={whatsappLink('startup')}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Start your business <ArrowUpRight size={16} aria-hidden="true" />
+            {/* "Start your business" reads as "show me the offer", so it moves
+                to the eligibility/benefits block on this same page. The
+                WhatsApp action follows immediately below it. */}
+            <a className="jas-button jas-button-teal" href="#start-business-inclusions">
+              Start your business <ArrowDownRight size={16} aria-hidden="true" />
             </a>
             <a
               className="jas-button jas-button-outline"
@@ -132,7 +131,7 @@ export const StartBusinessSection: React.FC = () => (
         </ul>
       </div>
 
-      <h3 className="jas-subhead">
+      <h3 className="jas-subhead" id="start-business-inclusions">
         <span>What’s included</span>
         Seven inclusions, two of them free for eligible startup engagements.
       </h3>
