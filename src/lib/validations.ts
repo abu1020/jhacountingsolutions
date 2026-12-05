@@ -1,6 +1,17 @@
 import { z } from 'zod';
+import { SERVICE_INTEREST_VALUES } from '../data/services';
 
-export const approvedServicesEnum = z.enum([
+/**
+ * Every service or package a visitor can raise an enquiry about. The list is
+ * generated from the services catalogue, so the Services page and the enquiry
+ * form can never drift apart (an offered package is always a valid value).
+ */
+export const approvedServicesEnum = z.enum(
+  SERVICE_INTEREST_VALUES as unknown as [string, ...string[]]
+);
+
+/** The four core practice areas shown on the home page. */
+export const coreServicesEnum = z.enum([
   'GST Compliance Services',
   'Income Tax Return and Computation',
   'TDS/TCS Quarterly Returns',
@@ -101,12 +112,13 @@ export const consultationModalSchema = z.object({
 
   serviceNeeded: approvedServicesEnum,
 
+  // The consultation form asks for a short description of requirements, so
+  // this is required (the home-page contact form keeps its optional message).
   message: z
     .string()
     .trim()
+    .min(10, { message: 'Please describe your requirements in at least 10 characters.' })
     .max(1000, { message: 'Specific notes cannot exceed 1000 characters.' })
-    .optional()
-    .or(z.literal(''))
 });
 
 export type ConsultationModalData = z.infer<typeof consultationModalSchema>;

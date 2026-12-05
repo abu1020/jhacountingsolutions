@@ -5,6 +5,12 @@ import {
   MessageSquare, RotateCcw, ArrowUpRight
 } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
+import {
+  COMPLIANCE_PACKAGES,
+  STARTUP_ENGAGEMENT,
+  formatRupees,
+  packageEnquiryLabel
+} from '../data/services';
 import { ScrollReveal } from './ScrollReveal';
 import { LoadingButton } from './LoadingButton';
 import { getSubmitCooldownRemaining, markSubmitCompleted } from '../lib/resilience';
@@ -39,11 +45,22 @@ const SuccessMark: React.FC = () => (
   </div>
 );
 
+/**
+ * The shortlist for the home-page form: the four core services, the startup
+ * engagement and the three packages. The full catalogue lives on /services.
+ */
 const CONTACT_SERVICE_OPTIONS: DropdownOption[] = [
   { value: 'GST Compliance Services', label: 'GST Compliance Services', description: 'GSTR-1, 3B, 2B ITC audit & reconciliation', badge: 'GST' },
   { value: 'Income Tax Return and Computation', label: 'Income Tax Return and Computation', description: 'Corporate, LLP & individual tax filing', badge: 'ITR' },
   { value: 'TDS/TCS Quarterly Returns', label: 'TDS/TCS Quarterly Returns', description: 'Quarterly forms 24Q, 26Q & TRACES certificates', badge: 'TDS' },
-  { value: 'Bookkeeping and Accounting', label: 'Bookkeeping and Accounting', description: 'Ledgers, reconciliations & statutory reporting', badge: 'Accounts' }
+  { value: 'Bookkeeping and Accounting', label: 'Bookkeeping and Accounting', description: 'Ledgers, reconciliations & statutory reporting', badge: 'Accounts' },
+  { value: STARTUP_ENGAGEMENT, label: 'Business Startup Package', description: 'Registrations, setup and first-year guidance', badge: 'New' },
+  ...COMPLIANCE_PACKAGES.map(pkg => ({
+    value: packageEnquiryLabel(pkg),
+    label: `${pkg.name} package`,
+    description: pkg.summary,
+    badge: `${formatRupees(pkg.price)}/${pkg.periodLabel.toLowerCase()}`
+  }))
 ];
 
 const FIELD_ORDER = ['name', 'company', 'phone', 'email', 'serviceNeeded', 'message'] as const;

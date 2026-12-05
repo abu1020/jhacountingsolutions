@@ -6,7 +6,7 @@ import { BrandLogoMark } from './BrandLogoMark';
 
 interface Props {
   currentView: string;
-  onNavigate: (view: 'home'|'blog'|'analytics'|'404', sectionId?: string) => void;
+  onNavigate: (view: 'home'|'blog'|'services'|'analytics'|'404', sectionId?: string) => void;
   onOpenBookingModal: (service?: string) => void;
   onOpenAdminPortal?: () => void;
   onOpenClientPortal?: () => void;
@@ -14,8 +14,12 @@ interface Props {
 
 type NavItem = { label: string; section: string };
 
+/**
+ * Home-page anchors. "Services" is deliberately not in this list: it is a
+ * routed page (/services) rendered separately in both nav variants so it can
+ * carry aria-current="page" and never compete with the home scroll-spy.
+ */
 const PRIMARY_NAV: NavItem[] = [
-  { label: 'Services', section: 'services' },
   { label: 'Why us', section: 'about' },
   { label: 'Our approach', section: 'process' },
   { label: 'Free tools', section: 'free-tools' },
@@ -84,10 +88,12 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenBooking
     return () => observer.disconnect();
   }, [currentView]);
 
-  const go = (section?: string, view: 'home' | 'blog' = 'home') => {
+  const go = (section?: string, view: 'home' | 'blog' | 'services' = 'home') => {
     setOpen(false);
     onNavigate(view, section);
   };
+
+  const onServices = currentView === 'services';
 
   const warmPortal = () => { warmUpClientPortal(); };
 
@@ -100,23 +106,27 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenBooking
         </button>
 
         <nav className="jas-desktop-nav" aria-label="Main navigation">
-          {PRIMARY_NAV.slice(0, 2).map(item => (
-            <button
-              key={item.section}
-              onClick={() => go(item.section)}
-              className={activeSection === item.section ? 'is-active' : undefined}
-              aria-current={activeSection === item.section ? 'location' : undefined}
-            >
-              {item.label}
-            </button>
-          ))}
+          <button
+            onClick={() => go(undefined, 'services')}
+            className={onServices ? 'is-active' : undefined}
+            aria-current={onServices ? 'page' : undefined}
+          >
+            Services
+          </button>
+          <button
+            onClick={() => go('about')}
+            className={activeSection === 'about' && !onServices ? 'is-active' : undefined}
+            aria-current={activeSection === 'about' && !onServices ? 'location' : undefined}
+          >
+            Why us
+          </button>
           <BulkRequestLink className="jas-bulk-nav" label="Bulk clients" />
-          {PRIMARY_NAV.slice(2, 5).map(item => (
+          {PRIMARY_NAV.slice(1).map(item => (
             <button
               key={item.section}
               onClick={() => go(item.section)}
-              className={activeSection === item.section ? 'is-active' : undefined}
-              aria-current={activeSection === item.section ? 'location' : undefined}
+              className={!onServices && activeSection === item.section ? 'is-active' : undefined}
+              aria-current={!onServices && activeSection === item.section ? 'location' : undefined}
             >
               {item.label}
             </button>
@@ -153,8 +163,20 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenBooking
 
       {open && (
         <nav id="mobile-menu" className="jas-mobile-nav" aria-label="Mobile navigation">
+          <button
+            onClick={() => go(undefined, 'services')}
+            aria-current={onServices ? 'page' : undefined}
+          >
+            Services
+          </button>
           {PRIMARY_NAV.map(item => (
-            <button key={item.section} onClick={() => go(item.section)}>{item.label}</button>
+            <button
+              key={item.section}
+              onClick={() => go(item.section)}
+              aria-current={!onServices && activeSection === item.section ? 'location' : undefined}
+            >
+              {item.label}
+            </button>
           ))}
           <button onClick={() => go('blog', 'blog')}>Insights</button>
           <BulkRequestLink className="jas-bulk-mobile" label="Bulk clients" onClick={() => setOpen(false)} />

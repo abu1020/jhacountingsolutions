@@ -211,7 +211,8 @@ async function startServer() {
   const buildDate = new Date().toISOString().split('T')[0];
   const sitemapPaths: { path: string; changefreq: string; priority: string }[] = [
     { path: '/', changefreq: 'weekly', priority: '1.0' },
-    { path: '/#services', changefreq: 'monthly', priority: '0.9' },
+    { path: '/services', changefreq: 'monthly', priority: '0.9' },
+    { path: '/#services', changefreq: 'monthly', priority: '0.8' },
     { path: '/#process', changefreq: 'monthly', priority: '0.8' },
     { path: '/#about', changefreq: 'monthly', priority: '0.8' },
     { path: '/#industries', changefreq: 'monthly', priority: '0.7' },

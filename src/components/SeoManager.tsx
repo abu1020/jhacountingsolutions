@@ -33,6 +33,13 @@ export const VIEW_SEO_CONFIGS: Record<string, SeoConfig> = {
     canonicalPath: '/blog',
     ogType: 'article'
   },
+  services: {
+    title: 'Services & Compliance Packages | Jha Accounting Solutions',
+    description: 'Startup registration support, GST and income tax compliance packages from ₹2,499/month, and individual GST, TDS, income tax and bookkeeping services.',
+    keywords: 'GST registration, business startup package, GST income tax compliance package, GSTR-1 GSTR-3B filing, TDS TCS returns, bookkeeping India, Jha Accounting Solutions services',
+    canonicalPath: '/services',
+    ogType: 'website'
+  },
   analytics: {
     title: 'Practice Analytics & Compliance Metrics | Jha Accounting',
     description: 'Internal statutory filing tracker monitoring periodic GSTR-1, GSTR-3B, TDS/TCS returns, Section 139 ITR timelines, and financial statement progress.',
