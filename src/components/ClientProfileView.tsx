@@ -36,28 +36,31 @@ export const ClientProfileView: React.FC<ClientProfileViewProps> = ({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
     const updatedData = {
       ...profile,
+      email: currentUser.email || profile?.email || '',
       companyName,
       phone,
       gstStateCount,
-      businessType,
-      updatedAt: new Date().toISOString()
+      businessType
     };
 
     try {
       await saveUserProfile(currentUser.uid, updatedData);
-      onProfileUpdate(updatedData);
+      onProfileUpdate({ ...updatedData, updatedAt: new Date().toISOString() });
       setIsSuccess(true);
       setTimeout(() => setIsSuccess(false), 2000);
     } catch (err) {
       console.error('Failed to update profile:', err);
+      setSubmitError('Could not save corporate profile changes. Please check your connection and try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -68,6 +71,11 @@ export const ClientProfileView: React.FC<ClientProfileViewProps> = ({
       <h4 className="text-sm font-bold text-white font-display border-b border-navy-500 pb-2">
         Corporate Entity &amp; Contact Details
       </h4>
+      {submitError && (
+        <p role="alert" className="text-xs text-rose-300 bg-rose-950/40 border border-rose-500/40 rounded-xl p-3">
+          {submitError}
+        </p>
+      )}
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">

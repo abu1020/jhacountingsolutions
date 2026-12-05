@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { User } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { saveUserProfile } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
 import { LoadingButton } from '../components/LoadingButton';
 import { User as UserIcon, Building, Phone, Mail, CheckCircle2, ShieldAlert } from 'lucide-react';
@@ -24,17 +22,12 @@ export const ClientProfilePage: React.FC = () => {
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      const userRef = doc(db, 'users', user.uid);
-      await setDoc(
-        userRef,
-        {
-          name,
-          phone,
-          company,
-          updatedAt: new Date().toISOString()
-        },
-        { merge: true }
-      );
+      await saveUserProfile(user.uid, {
+        email: user.email || userProfile?.email || '',
+        name: name.trim(),
+        phone: phone.trim(),
+        company: company.trim()
+      });
 
       await refreshUserProfile();
       setIsSuccess(true);

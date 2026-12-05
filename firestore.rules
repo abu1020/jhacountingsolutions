@@ -2,6 +2,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
     function isSignedIn() {
       return request.auth != null;
     }
@@ -10,11 +23,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Interim admin gate: verified Google sign-in with one of the two
-    // partner emails. Works today without server-side provisioning.
-    // TODO(P0-followup): replace with a Firebase Auth `admin` custom claim
-    // (set via Admin SDK) and use `request.auth.token.admin == true` so the
-    // allow-list no longer has to ship in rules/client code.
+    // Bootstrapped partner administrators (verified email required).
     function isAdmin() {
       return isSignedIn()
         && request.auth.token.email != null
@@ -24,89 +33,173 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
     function isValidEmail(value) {
-      return value is string && value.size() <= 100 && value.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+      return value is string && value.size() > 0 && value.size() <= 100 && value.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
     }
 
-    // Optional fields are bounded too: public writes are untrusted.
     function optionalString(data, key, maxLength) {
       return !(key in data) || (data[key] is string && data[key].size() <= maxLength);
     }
-    function validProfile(data) {
-      return data.uid == request.auth.uid
-        && data.email is string && data.email.size() <= 100
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['fullName', 'email', 'phone', 'service'])
+        && data.keys().hasOnly(['fullName', 'company', 'email', 'phone', 'service', 'city', 'message', 'userId', 'createdAt'])
+        && data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 100
+        && isValidEmail(data.email)
+        && data.phone is string && data.phone.size() > 0 && data.phone.size() <= 30
+        && data['service'] is string && data['service'].size() > 0 && data['service'].size() <= 120
+        && optionalString(data, 'company', 120)
+        && optionalString(data, 'city', 120)
+        && optionalString(data, 'message', 2000)
+        && (!('userId' in data) || (
+          data.userId is string
+          && data.userId.size() <= 128
+          && (isSignedIn() ? data.userId == request.auth.uid : data.userId == 'anonymous')
+        ))
+        && optionalString(data, 'createdAt', 40);
+    }
+
+    function isValidScopeAssessment(data) {
+      return data.keys().hasAll(['contactName', 'contactEmail', 'contactPhone', 'selectedService'])
+        && data.keys().hasOnly(['contactName', 'companyName', 'contactEmail', 'contactPhone', 'selectedService', 'entityType', 'annualTurnover', 'preferredCity', 'notes', 'userId', 'createdAt'])
+        && data.contactName is string && data.contactName.size() > 0 && data.contactName.size() <= 100
+        && isValidEmail(data.contactEmail)
+        && data.contactPhone is string && data.contactPhone.size() > 0 && data.contactPhone.size() <= 30
+        && data.selectedService is string && data.selectedService.size() > 0 && data.selectedService.size() <= 120
+        && optionalString(data, 'companyName', 120)
+        && optionalString(data, 'entityType', 120)
+        && optionalString(data, 'annualTurnover', 120)
+        && optionalString(data, 'preferredCity', 120)
+        && optionalString(data, 'notes', 2000)
+        && (!('userId' in data) || (
+          data.userId is string
+          && data.userId.size() <= 128
+          && (isSignedIn() ? data.userId == request.auth.uid : data.userId == 'anonymous')
+        ))
+        && optionalString(data, 'createdAt', 40);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.uid is string
+        && data.uid == userId
+        && (data.uid == request.auth.uid || isAdmin())
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 100
         && optionalString(data, 'name', 100)
         && optionalString(data, 'displayName', 100)
         && optionalString(data, 'phone', 30)
         && optionalString(data, 'company', 120)
+        && optionalString(data, 'companyName', 120)
+        && optionalString(data, 'businessType', 120)
+        && optionalString(data, 'gstStateCount', 40)
         && optionalString(data, 'notes', 2000)
         && optionalString(data, 'desiredService', 120)
         && optionalString(data, 'photoURL', 2048)
+        && optionalString(data, 'plan', 60)
         && optionalString(data, 'createdAt', 40)
         && optionalString(data, 'updatedAt', 40)
-        && (!('requirements' in data) || (data.requirements is list && data.requirements.size() <= 20))
+        && (!('requirements' in data) || (
+          data.requirements is list
+          && data.requirements.size() <= 20
+          && (data.requirements.size() == 0 || data.requirements[0] is string)
+        ))
+        && (!('unlockedSoftware' in data) || (
+          data.unlockedSoftware is list
+          && data.unlockedSoftware.size() <= 25
+          && (data.unlockedSoftware.size() == 0 || data.unlockedSoftware[0] is string)
+        ))
         && (!('onboardingComplete' in data) || data.onboardingComplete is bool)
         && (!('onboardingCompleted' in data) || data.onboardingCompleted is bool);
     }
 
-    match /{document=**} { allow read, write: if false; }
+    function isValidAccessRequestCreate(data) {
+      return data.keys().hasAll(['uid', 'softwareId', 'softwareName', 'status'])
+        && data.keys().hasOnly(['uid', 'email', 'softwareId', 'softwareName', 'createdAt', 'status'])
+        && data.uid == request.auth.uid
+        && data.status == 'pending'
+        && data.softwareId is string && data.softwareId.size() > 0 && data.softwareId.size() <= 120
+        && data.softwareName is string && data.softwareName.size() > 0 && data.softwareName.size() <= 120
+        && optionalString(data, 'email', 100)
+        && optionalString(data, 'createdAt', 40);
+    }
+
+    function isValidAccessRequestUpdate(data) {
+      return data.status in ['pending', 'approved', 'rejected']
+        && data.uid == existing().uid
+        && data.softwareId == existing().softwareId
+        && data.softwareName == existing().softwareName
+        && optionalString(data, 'reviewedAt', 40);
+    }
+
+    function isValidCrmMeta(data) {
+      return data.keys().hasAll(['status', 'priority', 'tags', 'notes', 'updatedAt'])
+        && data.keys().hasOnly(['recordKey', 'status', 'priority', 'owner', 'tags', 'notes', 'followUpDate', 'lastContactedAt', 'updatedAt'])
+        && data.status in ['new', 'contacted', 'qualified', 'quoted', 'negotiation', 'onboarded', 'lost']
+        && data.priority in ['low', 'medium', 'high', 'urgent']
+        && data.tags is list && data.tags.size() <= 50 && (data.tags.size() == 0 || data.tags[0] is string)
+        && data.notes is list && data.notes.size() <= 200 && (data.notes.size() == 0 || data.notes[0] is map)
+        && data.updatedAt is string && data.updatedAt.size() <= 40
+        && optionalString(data, 'recordKey', 160)
+        && optionalString(data, 'owner', 100)
+        && optionalString(data, 'followUpDate', 20)
+        && optionalString(data, 'lastContactedAt', 40);
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
 
     match /inquiries/{inquiryId} {
-      allow create: if request.resource.data.keys().hasOnly(['fullName', 'company', 'email', 'phone', 'service', 'city', 'message', 'userId', 'createdAt'])
-        && request.resource.data.fullName is string && request.resource.data.fullName.size() > 0 && request.resource.data.fullName.size() <= 100
-        && isValidEmail(request.resource.data.email)
-        && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
-        && request.resource.data.service is string && request.resource.data.service.size() <= 120
-        && optionalString(request.resource.data, 'company', 120)
-        && optionalString(request.resource.data, 'city', 120)
-        && optionalString(request.resource.data, 'message', 2000)
-        && optionalString(request.resource.data, 'userId', 128)
-        && optionalString(request.resource.data, 'createdAt', 40);
-      allow read, update, delete: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming());
+      allow get, update, delete: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
     }
 
     match /scopeAssessments/{assessmentId} {
-      allow create: if request.resource.data.keys().hasOnly(['contactName', 'companyName', 'contactEmail', 'contactPhone', 'selectedService', 'entityType', 'annualTurnover', 'preferredCity', 'notes', 'userId', 'createdAt'])
-        && request.resource.data.contactName is string && request.resource.data.contactName.size() > 0 && request.resource.data.contactName.size() <= 100
-        && isValidEmail(request.resource.data.contactEmail)
-        && request.resource.data.contactPhone is string && request.resource.data.contactPhone.size() <= 30
-        && optionalString(request.resource.data, 'companyName', 120)
-        && optionalString(request.resource.data, 'selectedService', 120)
-        && optionalString(request.resource.data, 'entityType', 120)
-        && optionalString(request.resource.data, 'annualTurnover', 120)
-        && optionalString(request.resource.data, 'preferredCity', 120)
-        && optionalString(request.resource.data, 'notes', 2000)
-        && optionalString(request.resource.data, 'userId', 128)
-        && optionalString(request.resource.data, 'createdAt', 40);
-      allow read, update, delete: if isAdmin();
+      allow create: if isValidId(assessmentId) && isValidScopeAssessment(incoming());
+      allow get, update, delete: if isValidId(assessmentId) && isAdmin();
+      allow list: if isAdmin();
     }
 
     match /users/{userId} {
       allow read: if isAdmin() || isOwner(userId);
       // Entitlements and roles are never client-controlled. Existing documents
-      // may retain those fields but owners cannot add, change or remove them.
-      allow create: if isOwner(userId) && validProfile(request.resource.data)
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'displayName', 'phone', 'company', 'notes', 'desiredService', 'photoURL', 'createdAt', 'updatedAt', 'requirements', 'onboardingComplete', 'onboardingCompleted']);
-      allow update: if isOwner(userId) && validProfile(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'name', 'displayName', 'phone', 'company', 'notes', 'desiredService', 'photoURL', 'createdAt', 'updatedAt', 'requirements', 'onboardingComplete', 'onboardingCompleted']);
-      allow delete: if isAdmin();
+      // may retain those fields on owner updates, while verified admins can
+      // synchronize software unlocks and plan tiers.
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().keys().hasOnly(['uid', 'email', 'name', 'displayName', 'phone', 'company', 'companyName', 'businessType', 'gstStateCount', 'notes', 'desiredService', 'photoURL', 'createdAt', 'updatedAt', 'requirements', 'onboardingComplete', 'onboardingCompleted']);
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && (
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'name', 'displayName', 'phone', 'company', 'companyName', 'businessType', 'gstStateCount', 'notes', 'desiredService', 'photoURL', 'createdAt', 'updatedAt', 'requirements', 'onboardingComplete', 'onboardingCompleted']))
+          ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'unlockedSoftware', 'notes', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
     }
 
     match /accessRequests/{requestId} {
       allow create: if isSignedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'email', 'softwareId', 'softwareName', 'createdAt', 'status'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'pending'
-        && request.resource.data.softwareId is string && request.resource.data.softwareId.size() <= 120
-        && request.resource.data.softwareName is string && request.resource.data.softwareName.size() <= 120
-        && optionalString(request.resource.data, 'email', 100)
-        && optionalString(request.resource.data, 'createdAt', 40);
-      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if isAdmin();
+        && isValidId(requestId)
+        && isValidAccessRequestCreate(incoming());
+      allow get: if isValidId(requestId) && (isAdmin() || (isSignedIn() && existing().uid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && existing().uid == request.auth.uid);
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidAccessRequestUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedAt']);
+      allow delete: if isValidId(requestId) && isAdmin();
     }
-    match /crmMeta/{metaId} { allow read, write: if isAdmin(); }
+
+    match /crmMeta/{metaId} {
+      allow get, delete: if isValidId(metaId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isValidId(metaId) && isAdmin() && isValidCrmMeta(incoming());
+    }
   }
 }

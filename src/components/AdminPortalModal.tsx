@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import {
   auth,
+  dispatchAuthSync,
   signInAdminWithEmailPassword,
   sendAdminVerificationEmail,
   logOutUser
@@ -170,7 +171,9 @@ export const AdminPortalModal: React.FC<AdminPortalModalProps> = ({ isOpen, onCl
       await currentUser.getIdToken(true);
       const refreshed = auth.currentUser;
       const verified = Boolean(refreshed?.emailVerified);
+      if (refreshed) setCurrentUser(refreshed);
       setEmailVerified(verified);
+      dispatchAuthSync();
       if (!verified) {
         setAuthError('Email is not verified yet. Please click the verification link sent to your inbox, then try again.');
       }

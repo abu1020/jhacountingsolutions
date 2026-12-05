@@ -4,12 +4,22 @@ import {
   UnifiedRecord,
   CrmMeta,
   LeadStatus,
+  Priority,
+  LEAD_STATUSES,
+  PRIORITIES,
   defaultCrmMeta,
   assessmentEntityType,
   assessmentTurnover
 } from '../types/admin';
-import type { ClientUserRecord, AccessRequestRecord } from './firebase';
-import { db } from './firebase';
+import {
+  db,
+  confirmServerSync,
+  handleFirestoreError,
+  OperationType,
+  type ClientUserRecord,
+  type AccessRequestRecord
+} from './firebase';
+import { retryWithBackoff } from './resilience';
 
 /**
  * CRM engine for the Admin Workspace.
@@ -17,10 +27,9 @@ import { db } from './firebase';
  * 1. `buildUnifiedRecords` flattens the four Firestore collections into
  *    one row shape the table / pipeline board / drawer all render.
  * 2. The meta store persists pipeline status, priority, tags, notes and
- *    follow-ups. LocalStorage is the instant, always-available layer
- *    (works in passcode mode); when a Google admin is signed in, every
- *    change also syncs to the `crmMeta` Firestore collection and cloud
- *    values win on load by `updatedAt`.
+ *    follow-ups. LocalStorage is the instant layer; when a verified admin
+ *    is signed in, bidirectional reconciliation syncs `localStorage` and
+ *    Firestore `crmMeta` in real time via `onSnapshot` + `waitForPendingWrites`.
  */
 
 const LOCAL_META_KEY = 'jas-crm-meta-v1';
@@ -123,6 +132,7 @@ export function buildUnifiedRecords(input: {
       city: '',
       createdAt: r.createdAt || '',
       requestStatus: r.status || 'pending',
+      softwareId: r.softwareId,
       softwareName: r.softwareName,
       clientUid: r.uid,
       details: [
@@ -167,16 +177,131 @@ function writeLocal(storageKey: string, map: MetaMap): void {
   }
 }
 
+export interface MetaSyncState {
+  syncedToCloud: boolean;
+  pendingWrites: boolean;
+}
+
 export interface MetaStore {
   load: () => Promise<MetaMap>;
-  save: (key: string, meta: CrmMeta) => Promise<boolean>; // true if cloud-synced
+  save: (key: string, meta: CrmMeta) => Promise<boolean>; // true if confirmed synced to cloud
+  syncLocalToCloud: () => Promise<boolean>;
+  subscribe: (
+    onUpdate: (map: MetaMap, state: MetaSyncState) => void,
+    onError?: (err: unknown) => void
+  ) => () => void;
   syncedToCloud: boolean;
+}
+
+function toMetaDocId(key: string): string {
+  return key.replace(/[^a-zA-Z0-9_-]/g, '__').slice(0, 128);
+}
+
+function normalizeStatus(status: unknown): LeadStatus {
+  return LEAD_STATUSES.includes(status as LeadStatus) ? (status as LeadStatus) : 'new';
+}
+
+function normalizePriority(priority: unknown): Priority {
+  return PRIORITIES.includes(priority as Priority) ? (priority as Priority) : 'medium';
+}
+
+function serializeMetaForCloud(key: string, meta: CrmMeta) {
+  const payload: Record<string, unknown> = {
+    recordKey: key.slice(0, 160),
+    status: normalizeStatus(meta.status),
+    priority: normalizePriority(meta.priority),
+    tags: Array.isArray(meta.tags) ? meta.tags.slice(0, 50).map(t => String(t).slice(0, 80)) : [],
+    notes: Array.isArray(meta.notes)
+      ? meta.notes.slice(0, 200).map((n, idx) => ({
+          id: String(n?.id || `note-${idx}`).slice(0, 64),
+          text: String(n?.text || '').slice(0, 1000),
+          author: String(n?.author || 'Admin').slice(0, 100),
+          createdAt: String(n?.createdAt || new Date().toISOString()).slice(0, 40)
+        }))
+      : [],
+    updatedAt: (meta.updatedAt || new Date().toISOString()).slice(0, 40)
+  };
+  if (typeof meta.owner === 'string') payload.owner = meta.owner.slice(0, 100);
+  if (typeof meta.followUpDate === 'string') payload.followUpDate = meta.followUpDate.slice(0, 20);
+  if (typeof meta.lastContactedAt === 'string') payload.lastContactedAt = meta.lastContactedAt.slice(0, 40);
+  return payload;
+}
+
+/**
+ * Bidirectional timestamp-based reconciliation between browser `localStorage`
+ * and Firestore `crmMeta`. Cloud wins on ties or newer `updatedAt`; local-only
+ * or strictly newer local edits are queued to push back to Firestore so no
+ * offline/transiently failed CRM update is left stranded.
+ */
+export function reconcileMetaMaps(
+  local: MetaMap,
+  cloud: MetaMap
+): { merged: MetaMap; toPushToCloud: Array<{ key: string; meta: CrmMeta }> } {
+  const merged: MetaMap = {};
+  const toPushToCloud: Array<{ key: string; meta: CrmMeta }> = [];
+  const allKeys = new Set([...Object.keys(local), ...Object.keys(cloud)]);
+
+  for (const key of allKeys) {
+    const localMeta = local[key];
+    const cloudMeta = cloud[key];
+
+    if (cloudMeta && !localMeta) {
+      merged[key] = cloudMeta;
+    } else if (localMeta && !cloudMeta) {
+      merged[key] = localMeta;
+      toPushToCloud.push({ key, meta: localMeta });
+    } else if (cloudMeta && localMeta) {
+      const cloudTs = cloudMeta.updatedAt || '';
+      const localTs = localMeta.updatedAt || '';
+      if (cloudTs >= localTs) {
+        merged[key] = cloudMeta;
+      } else {
+        merged[key] = localMeta;
+        toPushToCloud.push({ key, meta: localMeta });
+      }
+    }
+  }
+
+  return { merged, toPushToCloud };
 }
 
 export function createMetaStore(isSignedIn: boolean, demoMode: boolean): MetaStore {
   const storageKey = demoMode ? DEMO_META_KEY : LOCAL_META_KEY;
 
   let cloudAvailable = false;
+  const pushingKeys = new Set<string>();
+
+  const pushEntries = async (entries: Array<{ key: string; meta: CrmMeta }>): Promise<boolean> => {
+    if (entries.length === 0) return true;
+    const { doc, setDoc } = await import('firebase/firestore');
+    const results = await Promise.allSettled(
+      entries.map(async ({ key, meta }) => {
+        if (pushingKeys.has(key)) return;
+        pushingKeys.add(key);
+        try {
+          await retryWithBackoff(() =>
+            setDoc(doc(db, 'crmMeta', toMetaDocId(key)), serializeMetaForCloud(key, meta))
+          );
+        } finally {
+          pushingKeys.delete(key);
+        }
+      })
+    );
+    const allSaved = results.every(r => r.status === 'fulfilled');
+    const serverConfirmed = await confirmServerSync();
+    return allSaved && serverConfirmed;
+  };
+
+  const extractCloudMap = (docs: Array<{ id: string; data: () => unknown }>): MetaMap => {
+    const cloudMap: MetaMap = {};
+    for (const docSnap of docs) {
+      const cloud = docSnap.data() as CrmMeta & { recordKey?: string };
+      const key = cloud.recordKey || docSnap.id.replace(/__/g, ':');
+      cloudMap[key] = cloud;
+    }
+    return cloudMap;
+  };
+
   return {
     get syncedToCloud() { return cloudAvailable; },
 
@@ -186,21 +311,18 @@ export function createMetaStore(isSignedIn: boolean, demoMode: boolean): MetaSto
       try {
         const { getDocs, collection } = await import('firebase/firestore');
         const snap = await getDocs(collection(db, 'crmMeta'));
-        const merged: MetaMap = { ...local };
-        snap.forEach(docSnap => {
-          const cloud = docSnap.data() as CrmMeta & { recordKey?: string };
-          const key = cloud.recordKey || docSnap.id.replace(/__/, ':');
-          const existing = merged[key];
-          if (!existing || (cloud.updatedAt || '') >= (existing.updatedAt || '')) {
-            merged[key] = cloud;
-          }
-        });
+        const cloudMap = extractCloudMap(snap.docs);
+        const { merged, toPushToCloud } = reconcileMetaMaps(local, cloudMap);
         writeLocal(storageKey, merged);
-        cloudAvailable = true;
+
+        const pushedOk = await pushEntries(toPushToCloud);
+        const serverSynced = !snap.metadata.fromCache && pushedOk;
+        cloudAvailable = serverSynced || (toPushToCloud.length === 0 && typeof navigator !== 'undefined' && navigator.onLine);
         return merged;
-      } catch {
+      } catch (err) {
         cloudAvailable = false;
-        return local; // Offline / rules not yet deployed — local layer keeps working.
+        console.error('CRM cloud meta load failed (falling back to local storage):', err);
+        return local;
       }
     },
 
@@ -212,14 +334,89 @@ export function createMetaStore(isSignedIn: boolean, demoMode: boolean): MetaSto
       if (!isSignedIn || demoMode) return false;
       try {
         const { doc, setDoc } = await import('firebase/firestore');
-        // Firestore doc ids cannot contain ':' safely in paths — encode once.
-        await setDoc(doc(db, 'crmMeta', key.replace(/:/, '__')), { ...meta, recordKey: key });
-        cloudAvailable = true;
-        return true;
-      } catch {
+        await retryWithBackoff(() =>
+          setDoc(doc(db, 'crmMeta', toMetaDocId(key)), serializeMetaForCloud(key, meta))
+        );
+        const serverConfirmed = await confirmServerSync();
+        cloudAvailable = serverConfirmed;
+        return serverConfirmed;
+      } catch (err) {
         cloudAvailable = false;
+        console.error('CRM cloud meta save failed:', err);
         return false;
       }
+    },
+
+    syncLocalToCloud: async () => {
+      if (!isSignedIn || demoMode) return false;
+      try {
+        const local = readLocal(storageKey);
+        const { getDocsFromServer, collection } = await import('firebase/firestore');
+        const snap = await getDocsFromServer(collection(db, 'crmMeta'));
+        const cloudMap = extractCloudMap(snap.docs);
+        const { merged, toPushToCloud } = reconcileMetaMaps(local, cloudMap);
+        writeLocal(storageKey, merged);
+        const pushedOk = await pushEntries(toPushToCloud);
+        cloudAvailable = pushedOk;
+        return pushedOk;
+      } catch (err) {
+        cloudAvailable = false;
+        console.error('CRM cloud reconciliation failed:', err);
+        return false;
+      }
+    },
+
+    subscribe: (onUpdate, onError) => {
+      if (!isSignedIn || demoMode) {
+        onUpdate(readLocal(storageKey), { syncedToCloud: false, pendingWrites: false });
+        return () => {};
+      }
+
+      let active = true;
+      let unsubscribe: (() => void) | null = null;
+
+      void import('firebase/firestore').then(({ collection, onSnapshot }) => {
+        if (!active) return;
+        unsubscribe = onSnapshot(
+          collection(db, 'crmMeta'),
+          { includeMetadataChanges: true },
+          (snap) => {
+            if (!active) return;
+            const local = readLocal(storageKey);
+            const cloudMap = extractCloudMap(snap.docs);
+            const { merged, toPushToCloud } = reconcileMetaMaps(local, cloudMap);
+            writeLocal(storageKey, merged);
+
+            const synced = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
+            cloudAvailable = synced;
+            onUpdate(merged, {
+              syncedToCloud: synced,
+              pendingWrites: snap.metadata.hasPendingWrites
+            });
+
+            if (toPushToCloud.length > 0 && !snap.metadata.fromCache) {
+              void pushEntries(toPushToCloud).then((ok) => {
+                if (active && ok) {
+                  cloudAvailable = true;
+                }
+              });
+            }
+          },
+          (error) => {
+            cloudAvailable = false;
+            try {
+              handleFirestoreError(error, OperationType.LIST, 'crmMeta');
+            } catch (structuredErr) {
+              if (onError) onError(structuredErr);
+            }
+          }
+        );
+      });
+
+      return () => {
+        active = false;
+        if (unsubscribe) unsubscribe();
+      };
     }
   };
 }

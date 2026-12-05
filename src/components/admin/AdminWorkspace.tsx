@@ -14,9 +14,11 @@ import {
 } from '../../lib/crm';
 import {
   getAllClientUsers, getAccessRequests, updateAccessRequestStatus,
-  type ClientUserRecord, type AccessRequestRecord
+  getInquiries, getScopeAssessments,
+  subscribeAllClientUsers, subscribeInquiries, subscribeScopeAssessments, subscribeAccessRequests,
+  confirmServerSync,
+  type ClientUserRecord, type AccessRequestRecord, type SnapshotSyncMeta
 } from '../../lib/firebase';
-import { getInquiries, getScopeAssessments } from '../../lib/firebase';
 import { getDemoCrmData } from '../../data/demoCrm';
 import { OverviewView } from './OverviewView';
 import { RecordsTable } from './RecordsTable';
@@ -68,8 +70,11 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({ currentUser, aut
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [cloudSynced, setCloudSynced] = useState(false);
+  const [syncPending, setSyncPending] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   const searchRef = useRef<HTMLInputElement>(null);
   const toastTimer = useRef<number | undefined>(undefined);
+  const syncStatesRef = useRef<Record<string, SnapshotSyncMeta>>({});
 
   const signedIn = !!currentUser;
   const authorName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'Admin';
@@ -81,14 +86,44 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({ currentUser, aut
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   };
 
+  const evaluateAggregateSync = () => {
+    const entries = Object.values(syncStatesRef.current);
+    if (entries.length === 0) return;
+    const anyPending = entries.some(m => m.hasPendingWrites);
+    const anyServer = entries.some(m => !m.fromCache);
+    setSyncPending(anyPending);
+    setCloudSynced(isOnline && anyServer && !anyPending);
+  };
+
   const fetchAll = async () => {
+    if (demoMode) return;
     setIsLoading(true);
     setLoadError(false);
     try {
-      const [users, inquiries, assessments, accessRequests] = await Promise.all([
-        getAllClientUsers(), getInquiries(), getScopeAssessments(), getAccessRequests()
+      const results = await Promise.allSettled([
+        getAllClientUsers(),
+        getInquiries(),
+        getScopeAssessments(),
+        getAccessRequests()
       ]);
-      setRaw({ users, inquiries, assessments, accessRequests });
+      const [usersRes, inquiriesRes, assessmentsRes, accessRes] = results;
+      const anyFailed = results.some(r => r.status === 'rejected');
+      if (anyFailed) {
+        setLoadError(true);
+      }
+      setRaw(prev => ({
+        users: usersRes.status === 'fulfilled' ? usersRes.value : prev.users,
+        inquiries: inquiriesRes.status === 'fulfilled' ? inquiriesRes.value : prev.inquiries,
+        assessments: assessmentsRes.status === 'fulfilled' ? assessmentsRes.value : prev.assessments,
+        accessRequests: accessRes.status === 'fulfilled' ? accessRes.value : prev.accessRequests
+      }));
+      if (signedIn && !demoMode) {
+        const loadedMeta = await metaStore.load();
+        setMetaMap(loadedMeta);
+        const reconciled = await metaStore.syncLocalToCloud();
+        setCloudSynced(reconciled || metaStore.syncedToCloud);
+        setSyncPending(false);
+      }
     } catch (err) {
       console.error('Admin workspace fetch error:', err);
       setLoadError(true);
@@ -97,8 +132,6 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({ currentUser, aut
     }
   };
 
-  useEffect(() => { fetchAll(); }, []);
-
   // Lock body scroll while the workspace owns the screen.
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -106,23 +139,125 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({ currentUser, aut
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  // Load CRM meta (seed demo bucket on first demo entry).
+  // Track browser connectivity & reconcile pending offline edits on reconnect.
   useEffect(() => {
-    let cancelled = false;
-    metaStore.load().then(loaded => {
-      if (cancelled) return;
-      if (demoMode && Object.keys(loaded).length === 0) {
-        const { meta } = getDemoCrmData();
-        setMetaMap(meta);
-        Object.entries(meta).forEach(([key, m]) => { metaStore.save(key, m); });
-      } else {
-        setMetaMap(loaded);
+    const handleOnline = async () => {
+      setIsOnline(true);
+      if (!signedIn || demoMode) return;
+      setSyncPending(true);
+      const [crmOk, writesOk] = await Promise.all([
+        metaStore.syncLocalToCloud(),
+        confirmServerSync()
+      ]);
+      setSyncPending(false);
+      setCloudSynced(crmOk && writesOk);
+      if (crmOk && writesOk) {
+        showToast('Connection restored — database changes synced to cloud.');
       }
-      setCloudSynced(metaStore.syncedToCloud);
-    });
-    return () => { cancelled = true; };
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+      setCloudSynced(false);
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [signedIn, demoMode, metaStore]);
+
+  // Real-time bidirectional sync for verified admin sessions; local seed in demo mode.
+  useEffect(() => {
+    if (demoMode) {
+      setIsLoading(false);
+      setLoadError(false);
+      setCloudSynced(false);
+      setSyncPending(false);
+      void metaStore.load().then(loaded => {
+        if (Object.keys(loaded).length === 0) {
+          const { meta } = getDemoCrmData();
+          setMetaMap(meta);
+          Object.entries(meta).forEach(([key, m]) => { void metaStore.save(key, m); });
+        } else {
+          setMetaMap(loaded);
+        }
+      });
+      return () => {};
+    }
+
+    if (!signedIn) {
+      setIsLoading(false);
+      setCloudSynced(false);
+      return () => {};
+    }
+
+    let active = true;
+    setIsLoading(true);
+    setLoadError(false);
+    syncStatesRef.current = {};
+
+    const markReady = (collectionKey: string, meta: SnapshotSyncMeta) => {
+      if (!active) return;
+      syncStatesRef.current[collectionKey] = meta;
+      setLoadError(false);
+      setIsLoading(false);
+      evaluateAggregateSync();
+    };
+
+    const handleSubError = (err: unknown) => {
+      if (!active) return;
+      console.error('Admin real-time sync error:', err);
+      setLoadError(true);
+      setCloudSynced(false);
+      setIsLoading(false);
+    };
+
+    const unsubUsers = subscribeAllClientUsers((users, meta) => {
+      if (!active) return;
+      setRaw(prev => ({ ...prev, users }));
+      markReady('users', meta);
+    }, handleSubError);
+
+    const unsubInquiries = subscribeInquiries((inquiries, meta) => {
+      if (!active) return;
+      setRaw(prev => ({ ...prev, inquiries }));
+      markReady('inquiries', meta);
+    }, handleSubError);
+
+    const unsubAssessments = subscribeScopeAssessments((assessments, meta) => {
+      if (!active) return;
+      setRaw(prev => ({ ...prev, assessments }));
+      markReady('scopeAssessments', meta);
+    }, handleSubError);
+
+    const unsubAccess = subscribeAccessRequests((accessRequests, meta) => {
+      if (!active) return;
+      setRaw(prev => ({ ...prev, accessRequests }));
+      setAccessOverrides({});
+      markReady('accessRequests', meta);
+    }, handleSubError);
+
+    const unsubMeta = metaStore.subscribe((mergedMeta, metaState) => {
+      if (!active) return;
+      setMetaMap(mergedMeta);
+      syncStatesRef.current.crmMeta = {
+        fromCache: !metaState.syncedToCloud,
+        hasPendingWrites: metaState.pendingWrites
+      };
+      evaluateAggregateSync();
+    }, handleSubError);
+
+    return () => {
+      active = false;
+      unsubUsers();
+      unsubInquiries();
+      unsubAssessments();
+      unsubAccess();
+      unsubMeta();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoMode, signedIn]);
+  }, [demoMode, signedIn, metaStore]);
 
   const demoData = useMemo(() => getDemoCrmData(), []);
   const realRecords = useMemo(() => buildUnifiedRecords(raw), [raw]);
@@ -145,24 +280,36 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({ currentUser, aut
   }), [records, metaMap]);
 
   const updateMeta = (key: string, patch: Partial<CrmMeta>) => {
-    setMetaMap(prev => {
-      const record = records.find(r => r.key === key);
-      const current = record ? getMeta(prev, record) : (prev[key] ?? { status: 'new', priority: 'medium', tags: [], notes: [], updatedAt: '' } as CrmMeta);
-      const next: CrmMeta = { ...current, ...patch, updatedAt: new Date().toISOString() };
-      metaStore.save(key, next).then(synced => {
-        if (!demoMode) {
-          setCloudSynced(synced);
-          if (!synced) showToast('Could not sync this change. It may be available only in this browser; reconnect and retry.');
-        }
-      });
-      return { ...prev, [key]: next };
+    const record = records.find(r => r.key === key);
+    const current = metaMap[key] ?? (record ? getMeta(metaMap, record) : { status: 'new', priority: 'medium', tags: [], notes: [], updatedAt: '' } as CrmMeta);
+    const next: CrmMeta = { ...current, ...patch, updatedAt: new Date().toISOString() };
+    setMetaMap(prev => ({ ...prev, [key]: next }));
+    if (!demoMode) setSyncPending(true);
+    metaStore.save(key, next).then(synced => {
+      if (!demoMode) {
+        setSyncPending(false);
+        setCloudSynced(synced);
+        if (!synced) showToast('Saved locally — cloud sync pending. Reconnect and press Refresh if needed.');
+      }
     });
   };
 
   const reviewAccess = async (record: UnifiedRecord, decision: 'approved' | 'rejected') => {
     if (!demoMode && signedIn) {
-      const ok = await updateAccessRequestStatus(record.id, decision);
-      if (!ok) { showToast('Could not save the decision. Please retry.'); return; }
+      setSyncPending(true);
+      try {
+        await updateAccessRequestStatus(record.id, decision, {
+          uid: record.clientUid,
+          softwareId: record.softwareId
+        });
+        setSyncPending(false);
+        setCloudSynced(true);
+      } catch (err) {
+        setSyncPending(false);
+        console.error('Failed to update access request status:', err);
+        showToast('Could not save the decision. Please retry.');
+        return;
+      }
     }
     setAccessOverrides(prev => ({ ...prev, [record.key]: decision }));
     const meta = getMeta(metaMap, record);
@@ -173,7 +320,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({ currentUser, aut
         ...meta.notes
       ]
     });
-    showToast(demoMode ? `Request ${decision} (demo)` : `Request ${decision} in Firestore`);
+    showToast(demoMode ? `Request ${decision} (demo)` : `Request ${decision} & synced`);
   };
 
   // Keyboard: '/' or ⌘K focuses search; Escape closes drawer.
@@ -232,17 +379,29 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({ currentUser, aut
 
   const sidebarFooter = (
     <div className="space-y-3">
-      <div className={`rounded-2xl border p-3.5 ${cloudSynced && !demoMode ? 'border-corporate-emerald/30 bg-corporate-emerald/[0.06]' : 'border-navy-600 bg-navy-800/70'}`}>
+      <div className={`rounded-2xl border p-3.5 ${cloudSynced && !demoMode && isOnline ? 'border-corporate-emerald/30 bg-corporate-emerald/[0.06]' : 'border-navy-600 bg-navy-800/70'}`}>
         <p className="flex items-center gap-2 text-[11px] font-mono font-bold text-white">
-          {cloudSynced && !demoMode ? <CloudUpload className="w-3.5 h-3.5 text-corporate-emerald" aria-hidden="true" /> : <HardDrive className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />}
-          {demoMode ? 'Demo workspace' : cloudSynced ? 'Cloud connection available' : 'Cloud sync unavailable'}
+          {cloudSynced && !demoMode && isOnline ? <CloudUpload className="w-3.5 h-3.5 text-corporate-emerald" aria-hidden="true" /> : <HardDrive className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />}
+          {demoMode
+            ? 'Demo workspace'
+            : !isOnline
+              ? 'Offline — saved locally'
+              : syncPending
+                ? 'Syncing changes…'
+                : cloudSynced
+                  ? 'Live cloud sync active'
+                  : 'Cloud sync unavailable'}
         </p>
         <p className="text-[10px] text-slate-400 leading-relaxed mt-1">
           {demoMode
             ? 'Sample clients for evaluation. Edits stay in this browser.'
-            : cloudSynced
-              ? 'Recent CRM connection succeeded. Individual changes still need confirmation.'
-              : 'CRM cloud access could not be confirmed. Changes may not be backed up; check your connection and access.'}
+            : !isOnline
+              ? 'Network offline. Changes are stored locally and will automatically sync when reconnected.'
+              : syncPending
+                ? 'Confirming pending updates with the Firestore database.'
+                : cloudSynced
+                  ? 'Real-time database and CRM synchronization active.'
+                  : 'CRM cloud access could not be confirmed. Changes are stored locally until synced.'}
         </p>
         <button type="button" role="switch" aria-checked={demoMode} onClick={() => setDemoMode(d => !d)}
           className="mt-3 w-full flex items-center justify-between rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 cursor-pointer">

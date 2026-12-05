@@ -439,3 +439,77 @@ test('removed personal name does not appear in website source or metadata', asyn
   visit('src'); visit('public');
   assert.ok(!readFileSync('index.html', 'utf8').toLowerCase().includes(name));
 });
+
+test('backend server, Firebase SDK, storage, blueprint and rules stay synchronized and hardened', async () => {
+  const { readFileSync } = await import('node:fs');
+  const blueprint = JSON.parse(readFileSync('firebase-blueprint.json', 'utf8'));
+  for (const col of ['/inquiries/{inquiryId}', '/scopeAssessments/{assessmentId}', '/users/{userId}', '/accessRequests/{requestId}', '/crmMeta/{metaId}']) {
+    assert.ok(blueprint.firestore[col], `Missing blueprint collection ${col}`);
+  }
+  const rules = readFileSync('firestore.rules', 'utf8');
+  for (const fn of ['isValidId', 'isValidInquiry', 'isValidScopeAssessment', 'isValidUserProfile', 'isValidAccessRequestCreate', 'isValidCrmMeta']) {
+    assert.match(rules, new RegExp(`function ${fn}\\(`));
+  }
+  assert.match(rules, /match \/test\/\{docId\}/);
+
+  const firebaseLib = readFileSync('src/lib/firebase.ts', 'utf8');
+  assert.match(firebaseLib, /experimentalAutoDetectLongPolling:\s*true/);
+  assert.match(firebaseLib, /ignoreUndefinedProperties:\s*true/);
+  assert.match(firebaseLib, /getFirebaseStorage/);
+  assert.match(firebaseLib, /testFirestoreConnection\(\)/);
+  assert.match(firebaseLib, /JSON\.stringify\(errInfo\)/);
+
+  const serverCode = readFileSync('server.ts', 'utf8');
+  assert.match(serverCode, /\/api\/health/);
+  assert.match(serverCode, /distDir \+ path\.sep/);
+  assert.match(serverCode, /https:\/\/\*\.firebasestorage\.app/);
+});
+
+test('databases sync bidirectionally via CRM reconciliation, real-time listeners, and entitlement rules', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { reconcileMetaMaps } = await import('../src/lib/crm.ts');
+
+  const base = { priority: 'medium' as const, tags: [], notes: [] };
+  const local = {
+    'inquiry:1': { ...base, status: 'qualified' as const, updatedAt: '2026-04-02T10:00:00.000Z' },
+    'inquiry:2': { ...base, status: 'new' as const, updatedAt: '2026-04-01T10:00:00.000Z' },
+    'inquiry:localOnly': { ...base, status: 'contacted' as const, updatedAt: '2026-04-02T09:00:00.000Z' }
+  };
+  const cloud = {
+    'inquiry:1': { ...base, status: 'contacted' as const, updatedAt: '2026-04-01T12:00:00.000Z' },
+    'inquiry:2': { ...base, status: 'quoted' as const, updatedAt: '2026-04-02T11:00:00.000Z' },
+    'inquiry:cloudOnly': { ...base, status: 'onboarded' as const, updatedAt: '2026-04-02T12:00:00.000Z' }
+  };
+
+  const { merged, toPushToCloud } = reconcileMetaMaps(local, cloud);
+  assert.equal(merged['inquiry:1'].status, 'qualified');
+  assert.equal(merged['inquiry:2'].status, 'quoted');
+  assert.equal(merged['inquiry:localOnly'].status, 'contacted');
+  assert.equal(merged['inquiry:cloudOnly'].status, 'onboarded');
+  assert.deepEqual(
+    toPushToCloud.map(item => item.key).sort(),
+    ['inquiry:1', 'inquiry:localOnly']
+  );
+
+  const firebaseLib = readFileSync('src/lib/firebase.ts', 'utf8');
+  assert.match(firebaseLib, /waitForPendingWrites/);
+  assert.match(firebaseLib, /subscribeAllClientUsers/);
+  assert.match(firebaseLib, /subscribeInquiries/);
+  assert.match(firebaseLib, /subscribeScopeAssessments/);
+  assert.match(firebaseLib, /subscribeAccessRequests/);
+  assert.match(firebaseLib, /createAccessRequest/);
+
+  const workspace = readFileSync('src/components/admin/AdminWorkspace.tsx', 'utf8');
+  assert.match(workspace, /subscribeAllClientUsers/);
+  assert.match(workspace, /metaStore\.subscribe/);
+  assert.match(workspace, /syncLocalToCloud/);
+
+  const authCtx = readFileSync('src/context/AuthContext.tsx', 'utf8');
+  assert.match(authCtx, /jas:auth-sync/);
+  assert.doesNotMatch(authCtx, /onSnapshot\s*\(|import\s*\([^)]*onSnapshot/);
+
+  const rules = readFileSync('firestore.rules', 'utf8');
+  assert.match(rules, /unlockedSoftware/);
+  assert.match(rules, /affectedKeys\(\)\.hasOnly\(\['plan', 'unlockedSoftware', 'notes', 'updatedAt'\]\)/);
+});
+

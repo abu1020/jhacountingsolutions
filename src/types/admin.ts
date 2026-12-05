@@ -200,6 +200,7 @@ export interface UnifiedRecord {
   onboardingComplete?: boolean;
   /** Access requests only. */
   requestStatus?: string;
+  softwareId?: string;
   softwareName?: string;
   clientUid?: string;
   isDemo?: boolean;

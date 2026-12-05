@@ -109,7 +109,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
     }
 
+    const handleAuthSync = () => {
+      if (!subscribedRef.current) {
+        void ensureAuthSubscribed();
+      } else {
+        void import('../firebase').then(({ auth }) => {
+          setUser(auth.currentUser);
+        });
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('jas:auth-sync', handleAuthSync);
+    }
+
     return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('jas:auth-sync', handleAuthSync);
+      }
       if (authUnsubRef.current) {
         authUnsubRef.current();
         authUnsubRef.current = null;

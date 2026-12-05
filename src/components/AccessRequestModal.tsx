@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { X, Lock, CheckCircle2, MessageSquare, ShieldCheck, ShieldAlert, ArrowRight } from 'lucide-react';
-import { collection, addDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { createAccessRequest } from '../lib/firebase';
 import { SoftwareItem } from '../config/softwareConfig';
 import { LoadingButton } from './LoadingButton';
 import { trackClickWhatsApp } from '../lib/analytics';
@@ -33,13 +32,11 @@ export const AccessRequestModal: React.FC<AccessRequestModalProps> = ({
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      await addDoc(collection(db, 'accessRequests'), {
+      await createAccessRequest({
         uid: userId,
         email: userEmail,
         softwareId: software.id,
-        softwareName: software.name,
-        createdAt: new Date().toISOString(),
-        status: 'pending'
+        softwareName: software.name
       });
 
       setIsSubmitted(true);

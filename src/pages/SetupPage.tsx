@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck, ShieldAlert, Check, Sparkles } from 'lucide-react';
-import { doc, setDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { saveUserProfile } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
 import { LoadingButton } from '../components/LoadingButton';
 
@@ -85,20 +84,17 @@ export const SetupPage: React.FC = () => {
     try {
       const cleanPhone = phone.startsWith('+91') ? phone : `+91 ${phone.replace(/[^0-9]/g, '')}`;
 
-      const profileData = {
-        uid: user.uid,
-        name,
-        email,
+      const nowIso = new Date().toISOString();
+      await saveUserProfile(user.uid, {
+        name: name.trim(),
+        email: email.trim(),
         phone: cleanPhone,
-        company,
+        company: company.trim(),
         requirements: selectedReqs,
-        notes,
-        createdAt: new Date().toISOString(),
+        notes: notes.trim(),
+        ...(userProfile?.createdAt ? {} : { createdAt: nowIso }),
         onboardingComplete: true
-      };
-
-      const userRef = doc(db, 'users', user.uid);
-      await setDoc(userRef, profileData, { merge: true });
+      });
 
       setIsSuccess(true);
       await refreshUserProfile();
