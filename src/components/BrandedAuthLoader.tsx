@@ -5,15 +5,15 @@ export const BrandedAuthLoader: React.FC = () => {
   return (
     <div className="fixed inset-0 z-[10000] bg-navy-950 text-white flex flex-col items-center justify-center p-6 select-none">
       <div className="flex flex-col items-center text-center space-y-6 max-w-sm mx-auto">
-        <div className="w-20 h-20 rounded-2xl bg-brand-teal/20 border border-brand-teal/40 flex items-center justify-center text-brand-teal font-extrabold font-mono text-2xl shadow-soft animate-pulse">
+        <div className="w-20 h-20 rounded-2xl bg-brand-teal/20 border border-brand-teal/40 flex items-center justify-center text-brand-teal-on-dark font-bold text-xl shadow-soft">
           JAS
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-xl font-extrabold text-white font-display">
+          <h2 className="text-lg font-bold text-white">
             Authenticating Client Session...
           </h2>
-          <p className="text-xs font-mono text-emerald-400 font-medium">
+          <p className="text-xs font-semibold text-brand-teal-on-dark">
             Jha Accounting Solutions
           </p>
         </div>

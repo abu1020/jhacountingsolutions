@@ -400,7 +400,7 @@ test('X and Instagram links use the requested profiles and animated, cancellable
   assert.match(component, /event\.key === 'Escape'/);
   assert.match(component, /Stay on this website/);
   assert.match(css, /jas-social-plane-flight/);
-  assert.match(css, /prefers-reduced-motion:reduce\).*jas-social-transition/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce\)[^{]*\{[^}]*jas-social-transition/);
 });
 
 test('both official contact addresses appear in contact surfaces and structured data', async () => {

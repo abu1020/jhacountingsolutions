@@ -21,7 +21,7 @@
   --jas-surface: #ffffff;
   --jas-surface-soft: #EEF2EF;
   --jas-text: #24323A;
-  --jas-text-muted: #687780;
+  --jas-text-muted: #5C6D70;  /* AA: 5.4:1 on white, 5.1:1 on ivory */
   --jas-border: #E3E9E5;
   --jas-surface-dark: var(--jas-navy-950);
   --jas-panel-dark: var(--jas-navy-850);

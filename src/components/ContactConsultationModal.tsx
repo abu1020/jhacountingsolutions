@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, Send, MessageSquare, ShieldCheck, AlertCircle, Sparkles } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
@@ -57,7 +57,8 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
     if (parsed.success) setFormData(prev => ({ ...prev, serviceNeeded: parsed.data }));
   }, [preselectedService]);
 
-  useDialog(isOpen, onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(isOpen, onClose, dialogRef);
 
   if (!isOpen) return null;
 
@@ -178,28 +179,28 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
       <div className="fixed inset-0 bg-navy-850/70 backdrop-blur-md transition-opacity" onClick={onClose} />
 
-      <div role="dialog" aria-modal="true" aria-label="Request a consultation" className="relative bg-white text-slate-800 rounded-3xl shadow-2xl border border-slate-200/90 w-full max-w-xl overflow-hidden z-10 my-auto animate-in zoom-in-95 duration-200">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Request a consultation" tabIndex={-1} className="relative bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden z-10 my-auto">
         
-        {/* Header (CSS Selector 2) */}
-        <div className="p-5 sm:p-6 bg-gradient-to-b from-brand-surface to-white border-b border-slate-200/80 flex items-center justify-between">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-sage-light border border-brand-teal/25 text-brand-teal text-[10px] font-mono font-bold uppercase tracking-wider">
-              <ShieldCheck className="w-3.5 h-3.5 text-brand-teal" />
-              <span>Statutory Consultation Desk</span>
-            </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-navy-850 tracking-tight font-display">
-              Request a Consultation
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-white p-5 sm:p-6">
+          <div>
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-brand-teal/25 bg-brand-sage-light px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-teal-strong">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Consultation desk
+            </p>
+            <h3 className="mt-2 text-lg font-bold tracking-tight text-navy-850 sm:text-xl">
+              Request a consultation
             </h3>
-            <p className="text-xs text-slate-500 font-sans">
-              Direct contact with our team
+            <p className="mt-0.5 text-[12.5px] text-slate-500">
+              Direct contact with our team — scope agreed before work begins.
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-navy-850 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer shrink-0 ml-3"
+            className="shrink-0 rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-navy-850"
             aria-label="Close consultation modal"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -216,27 +217,16 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
                 className="text-center space-y-5 py-4 bg-emerald-50/70 border border-brand-teal/30 rounded-2xl p-6 sm:p-8 shadow-2xs"
               >
                 {/* Subtle Animated Checkmark with Pulsing Aura */}
-                <div className="relative mx-auto w-16 h-16 flex items-center justify-center">
-                  <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: [1, 1.35, 1.45], opacity: [0.6, 0.2, 0] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
-                    className="absolute inset-0 rounded-2xl bg-brand-teal/25 pointer-events-none"
-                  />
-                  <motion.div
-                    initial={{ scale: 0, rotate: -25 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 22, delay: 0.08 }}
-                    className="w-16 h-16 bg-gradient-to-tr from-brand-teal-hover to-brand-teal text-white rounded-2xl flex items-center justify-center shadow-soft relative z-10"
+                <div className="relative mx-auto flex h-16 w-16 items-center justify-center">
+                  <span className="absolute inset-0 rounded-full bg-brand-teal/10" aria-hidden="true" />
+                  <motion.span
+                    initial={{ scale: 0.86, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative z-10 grid h-12 w-12 place-items-center rounded-full bg-brand-teal text-white"
                   >
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.22, type: 'spring', stiffness: 400, damping: 24 }}
-                    >
-                      <CheckCircle2 className="w-9 h-9 stroke-[2.2]" />
-                    </motion.div>
-                  </motion.div>
+                    <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+                  </motion.span>
                 </div>
 
                 {/* Staggered Heading & Context */}
@@ -246,7 +236,7 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
                   transition={{ delay: 0.18, duration: 0.3 }}
                   className="space-y-2"
                 >
-                  <h4 className="text-xl sm:text-2xl font-extrabold text-navy-850 font-display">
+                  <h4 className="text-lg font-bold text-navy-850 sm:text-xl">
                     Consultation Request Received
                   </h4>
 
@@ -291,7 +281,7 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
                     href={brand.whatsappLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="px-5 py-2.5 bg-gradient-to-r from-brand-teal to-brand-teal-hover hover:from-brand-teal-hover hover:to-brand-teal-strong text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-soft active:scale-[0.98]"
+                    className="jas-button jas-button-teal text-xs font-bold"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Connect on WhatsApp</span>
@@ -462,7 +452,7 @@ export const ContactConsultationModal: React.FC<ContactConsultationModalProps> =
                   type="submit"
                   isLoading={isSubmitting}
                   isSuccess={isSubmitted}
-                  className="w-full py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider bg-gradient-to-r from-brand-teal to-brand-teal-hover hover:from-brand-teal-hover hover:to-brand-teal-strong text-white rounded-xl shadow-soft hover:shadow-soft-md transition-all active:scale-[0.98]"
+                  className="jas-button jas-button-teal w-full min-h-[50px] text-[13px] font-bold uppercase tracking-[0.08em]"
                 >
                   <span>Submit Consultation Request</span>
                   <Send className="w-4 h-4 ml-1.5" />

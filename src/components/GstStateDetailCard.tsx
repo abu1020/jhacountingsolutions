@@ -64,7 +64,7 @@ export const GstStateDetailCard: React.FC<GstStateDetailCardProps> = ({
               Region: {state.region}
             </span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-extrabold text-white font-display mt-1">
+          <h3 className="text-xl sm:text-2xl font-bold text-white font-display mt-1">
             {titlePrefix}{state.name} GST Compliance Profile
           </h3>
         </div>
@@ -113,7 +113,7 @@ export const GstStateDetailCard: React.FC<GstStateDetailCardProps> = ({
 
       {/* Sector Rules & Audit Directives */}
       <div className="space-y-3 pt-2">
-        <h4 className="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+        <h4 className="text-xs font-mono font-bold text-brand-teal-on-dark uppercase tracking-wider flex items-center gap-1.5">
           <Scale className="w-4 h-4" aria-hidden="true" />
           <span>Key Compliance Nuances</span>
         </h4>
