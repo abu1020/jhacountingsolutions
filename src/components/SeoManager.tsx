@@ -49,15 +49,6 @@ export const VIEW_SEO_CONFIGS: Record<string, SeoConfig> = {
     canonicalPath: '/analytics',
     ogType: 'website'
   },
-  // The in-repo client portal is a private, sign-in-only surface: it is kept
-  // out of search results and never claims the homepage canonical.
-  portal: {
-    title: 'Client Portal Sign-In | Jha Accounting Solutions',
-    description: 'Private client workspace for Jha Accounting Solutions. Sign in with the account issued by the practice to review your compliance details.',
-    canonicalPath: '/client-portal',
-    ogType: 'website',
-    noIndex: true
-  },
   '404': {
     title: '404 Page Not Found | Jha Accounting Solutions',
     description: 'Page not found. Return to Jha Accounting Solutions for GST compliance, Section 139 Income Tax filing, quarterly TDS/TCS returns, and corporate bookkeeping.',
