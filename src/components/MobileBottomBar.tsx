@@ -10,12 +10,10 @@ import {
   FileText,
   MapPin,
   ChevronRight,
-  ExternalLink,
   Layers,
   Lock
 } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
-import { warmUpClientPortal } from '../config/portal';
 import { trackClickPhone, trackClickWhatsApp } from '../lib/analytics';
 import { WHATSAPP_CTA, whatsappLink } from '../lib/whatsapp';
 
@@ -108,10 +106,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
 
           {/* 5. Portals */}
           <button
-            onClick={() => {
-              warmUpClientPortal();
-              setIsHubOpen(true);
-            }}
+            onClick={() => setIsHubOpen(true)}
             className="flex min-h-11 flex-col items-center justify-center gap-1 py-1 text-slate-300 transition-colors hover:text-white active:scale-95"
             title="Client and admin portals"
             aria-expanded={isHubOpen}
@@ -212,11 +207,11 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
                   <div>
                     <span className="text-xs font-bold text-white font-display block">Client portal</span>
                     <span className="text-[10px] text-slate-300 font-sans block mt-0.5">
-                      Opens the dedicated client portal
+                      Sign in to your workspace
                     </span>
                   </div>
                 </div>
-                <ExternalLink className="h-4 w-4 text-slate-300" aria-hidden="true" />
+                <ChevronRight className="h-4 w-4 text-slate-300" aria-hidden="true" />
               </button>
             </div>
 

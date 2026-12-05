@@ -84,12 +84,12 @@ export const StatsBar: React.FC = () => {
                   <h3 className="text-sm sm:text-base lg:text-lg font-bold text-white font-display tracking-tight leading-snug">
                     {item.title}
                   </h3>
-                  <span className="text-[11px] sm:text-xs font-mono text-slate-300 block truncate">
+                  <span className="text-[11px] sm:text-xs font-mono text-slate-300 block">
                     {item.label}
                   </span>
                 </div>
 
-                <p className="text-[11px] sm:text-xs text-slate-400 leading-snug mt-1 font-sans hidden xs:block">
+                <p className="text-[11px] sm:text-xs text-slate-400 leading-snug mt-1 font-sans hidden sm:block">
                   {item.subtitle}
                 </p>
               </motion.li>

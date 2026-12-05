@@ -7,6 +7,8 @@ export interface SeoConfig {
   canonicalPath?: string;
   ogType?: string;
   ogImage?: string;
+  /** Keep the route out of search indexes (private workspaces, error pages). */
+  noIndex?: boolean;
 }
 
 const BASE_URL = 'https://jhaaccounting.com';
@@ -47,18 +49,21 @@ export const VIEW_SEO_CONFIGS: Record<string, SeoConfig> = {
     canonicalPath: '/analytics',
     ogType: 'website'
   },
-  dashboard: {
-    title: 'Client Compliance Portal | Jha Accounting Solutions',
-    description: 'Client access portal to track periodic GST returns, GSTR-2B ITC matching, advance tax payment schedules, TDS/TCS records, and trial balance files.',
-    keywords: 'client accounting portal, GST filing status, advance tax tracker, TDS return files, bookkeeping records',
-    canonicalPath: '/dashboard',
-    ogType: 'website'
+  // The in-repo client portal is a private, sign-in-only surface: it is kept
+  // out of search results and never claims the homepage canonical.
+  portal: {
+    title: 'Client Portal Sign-In | Jha Accounting Solutions',
+    description: 'Private client workspace for Jha Accounting Solutions. Sign in with the account issued by the practice to review your compliance details.',
+    canonicalPath: '/client-portal',
+    ogType: 'website',
+    noIndex: true
   },
   '404': {
     title: '404 Page Not Found | Jha Accounting Solutions',
     description: 'Page not found. Return to Jha Accounting Solutions for GST compliance, Section 139 Income Tax filing, quarterly TDS/TCS returns, and corporate bookkeeping.',
     canonicalPath: '/404',
-    ogType: 'website'
+    ogType: 'website',
+    noIndex: true
   }
 };
 
@@ -137,6 +142,19 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ currentView, pathname })
       tag.setAttribute('content', content);
     };
 
+    // Private or error routes must not be indexed.
+    let robots = document.querySelector('meta[name="robots"]');
+    if (config.noIndex) {
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.setAttribute('name', 'robots');
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute('content', 'noindex, nofollow');
+    } else if (robots) {
+      robots.remove();
+    }
+
     updateTwitterMeta('twitter:card', 'summary_large_image');
     updateTwitterMeta('twitter:title', config.title);
     updateTwitterMeta('twitter:description', config.description);
@@ -144,9 +162,13 @@ export const SeoManager: React.FC<SeoManagerProps> = ({ currentView, pathname })
 
     // 7. Canonical location — a hash-scrolled home page must not claim a
     // different canonical than "/", and blog article paths keep their own URL.
+    // Any real routed path keeps its own canonical (so /services, /blog/<slug>
+    // and the private portal never claim to be the homepage). A hash-scrolled
+    // homepage still canonicalises to "/".
+    const cleanPath = window.location.pathname.replace(/\/+$/, '');
     const canonicalHref =
-      window.location.pathname.startsWith('/blog')
-        ? `${BASE_URL}${window.location.pathname.replace(/\/+$/, '') || '/blog'}`
+      cleanPath && cleanPath !== '/home' && !window.location.hash
+        ? `${BASE_URL}${cleanPath}`
         : canonicalUrl;
     linkCanonical.setAttribute('href', canonicalHref);
     updateOgMeta('og:url', canonicalHref);

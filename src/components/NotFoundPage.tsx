@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { CLIENT_PORTAL_URL } from '../config/portal';
 import {
   Home, Search, ArrowRight, FileText, Calendar, Calculator, PhoneCall,
   MessageSquare, ShieldAlert, ReceiptText, BookOpen, ExternalLink
@@ -159,8 +158,10 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
               <MessageSquare size={13} aria-hidden="true" /> WhatsApp
               <ExternalLink size={11} aria-hidden="true" />
             </a>
+            {/* Same-origin workspace: the router handles it, so no reload and
+                no external-link affordance. */}
             <a
-              href={CLIENT_PORTAL_URL}
+              href="/client-portal"
               onClick={event => {
                 if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                   event.preventDefault();
@@ -168,7 +169,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
                 }
               }}
             >
-              Client portal <ExternalLink size={11} aria-hidden="true" />
+              Client portal
             </a>
           </div>
         </div>

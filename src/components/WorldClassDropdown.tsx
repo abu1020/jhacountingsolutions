@@ -388,11 +388,14 @@ export const WorldClassDropdown: React.FC<WorldClassDropdownProps> = ({
                       onMouseEnter={() => setHighlightedIndex(idx)}
                       className={getOptionClasses(opt, isHighlighted)}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0 truncate">
+                      {/* Option copy wraps instead of truncating: a clipped
+                          label in a picker is unrecoverable, while a taller
+                          row is harmless in a scrollable list. */}
+                      <div className="flex items-start gap-2.5 min-w-0">
                         {opt.icon && <span className="shrink-0">{opt.icon}</span>}
-                        <div className="truncate">
-                          <div className="flex items-center gap-2 truncate">
-                            <span className="truncate">{opt.label}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start gap-2">
+                            <span className="min-w-0 break-words">{opt.label}</span>
                             {opt.badge && (
                               <span
                                 className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 ${
@@ -407,7 +410,7 @@ export const WorldClassDropdown: React.FC<WorldClassDropdownProps> = ({
                           </div>
                           {opt.description && (
                             <p
-                              className={`text-[11px] truncate leading-tight mt-0.5 font-normal ${
+                              className={`text-[11px] leading-snug mt-0.5 font-normal break-words ${
                                 variant === 'dark' ? 'text-slate-400' : 'text-slate-500'
                               }`}
                             >

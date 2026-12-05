@@ -34,16 +34,30 @@ function ScrollToSelected({ selected }: { selected: Resource }) {
   return null;
 }
 
+/** Resource panels that are also reachable as home-page anchors. */
+const HASH_TARGETS = new Set<string>(['industries', 'gst-map', 'required-documents', 'documents', 'faq']);
+
 export function SupportingResources() {
   const [selected, setSelected] = useState<Resource | null>(fromHash);
 
   useEffect(() => {
     const onHash = () => {
-      const resource = fromHash();
-      if (resource) setSelected(resource);
+      // Opening another anchor (or the footer's links) must not leave a stale
+      // panel open, so every hash change re-evaluates the panel exactly once.
+      setSelected(fromHash());
+    };
+    const onAnchor = () => {
+      const id = window.location.hash.slice(1).toLowerCase();
+      if (HASH_TARGETS.has(id)) setSelected(fromHash());
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    // A footer/section link that targets an already-selected hash only fires
+    // `jas:anchor`, so the panel still opens where a hashchange cannot.
+    window.addEventListener('jas:anchor', onAnchor);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('jas:anchor', onAnchor);
+    };
   }, []);
 
   return (

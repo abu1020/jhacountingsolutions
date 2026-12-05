@@ -12,7 +12,14 @@ const REQUIREMENT_OPTIONS = [
   'Accounting Software (OSFlex ERP)'
 ];
 
-export const SetupPage: React.FC = () => {
+interface SetupPageProps {
+  /** Called once the profile is saved — the caller routes to the dashboard. */
+  onComplete?: () => void;
+  /** Return to the public website. */
+  onLeave?: () => void;
+}
+
+export const SetupPage: React.FC<SetupPageProps> = ({ onComplete, onLeave }) => {
   const { user, userProfile, refreshUserProfile } = useAuth();
   const [step, setStep] = useState<1 | 2>(1);
 
@@ -100,7 +107,11 @@ export const SetupPage: React.FC = () => {
       await refreshUserProfile();
 
       setTimeout(() => {
-        window.location.hash = 'dashboard';
+        if (onComplete) {
+          onComplete();
+        } else {
+          window.location.assign('/client-portal');
+        }
       }, 1200);
     } catch (err) {
       console.error('Error saving onboarding data:', err);
@@ -125,8 +136,11 @@ export const SetupPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              window.location.hash = '';
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              if (onLeave) {
+                onLeave();
+                return;
+              }
+              window.location.assign('/');
             }}
             className="inline-flex items-center gap-1.5 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer"
           >

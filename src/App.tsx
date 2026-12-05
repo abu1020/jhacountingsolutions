@@ -10,13 +10,13 @@ import { ServicesSection } from './components/ServicesSection';
 // Modals & floating widgets are interaction-triggered: code-split them out
 // of the initial bundle (fetched on first open / after first paint).
 const AdminPortalModal = lazy(() => import('./components/AdminPortalModal').then(m => ({ default: m.AdminPortalModal })));
-const LoginRedirectModal = lazy(() => import('./components/LoginRedirectModal').then(m => ({ default: m.LoginRedirectModal })));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 const WhatsAppFloatingWidget = lazy(() => import('./components/WhatsAppFloatingWidget').then(m => ({ default: m.WhatsAppFloatingWidget })));
 const MobileBottomBar = lazy(() => import('./components/MobileBottomBar').then(m => ({ default: m.MobileBottomBar })));
 import { Footer } from './components/Footer';
 import { PageTransition } from './components/PageTransition';
 import { Skeleton } from './components/SkeletonLoader';
+import { BrandedAuthLoader } from './components/BrandedAuthLoader';
 import { SeoManager } from './components/SeoManager';
 import { FinalCtaBanner } from './components/FinalCtaBanner';
 import { BackToTopButton } from './components/BackToTopButton';
@@ -33,16 +33,23 @@ const AnalyticsDashboard = lazy(() =>
   import('./components/AnalyticsDashboard').then(m => ({ default: m.AnalyticsDashboard }))
 );
 const ServicesPage = lazy(() => import('./components/ServicesPage').then(m => ({ default: m.ServicesPage })));
+// The client portal (and its Firebase auth surface) is only fetched when the
+// visitor actually opens /client-portal, so the public landing page stays static.
+const ClientPortalPage = lazy(() =>
+  import('./pages/ClientPortalPage').then(m => ({ default: m.ClientPortalPage }))
+);
+import { isPortalPath } from './lib/portalRoutes';
 const VirtualCfoSpotlight = lazy(() => import('./components/VirtualCfoSpotlight').then(m => ({ default: m.VirtualCfoSpotlight })));
 const TestimonialsCarousel = lazy(() => import('./components/TestimonialsCarousel').then(m => ({ default: m.TestimonialsCarousel })));
 const SupportingTools = lazy(() => import('./components/SupportingTools').then(m => ({ default: m.SupportingTools })));
 const ContactFormAndOffices = lazy(() => import('./components/ContactFormAndOffices').then(m => ({ default: m.ContactFormAndOffices })));
 const SupportingResources = lazy(() => import('./components/SupportingResources').then(m => ({ default: m.SupportingResources })));
 
-type ViewType = 'home' | 'blog' | 'services' | 'analytics' | '404';
+type ViewType = 'home' | 'blog' | 'services' | 'analytics' | 'portal' | '404';
 
 // Registered home page section anchor IDs
 const KNOWN_SECTIONS = new Set([
+  'home',
   'services',
   'process',
   'industries',
@@ -69,13 +76,18 @@ export function App() {
   const [isAdminPortalOpen, setIsAdminPortalOpen] = useState(false);
   const [adminWorkspace, setAdminWorkspace] = useState<'admin' | 'clients'>('admin');
   const [adminPortalError, setAdminPortalError] = useState<string | undefined>(undefined);
-  const [isLoginRedirectOpen, setIsLoginRedirectOpen] = useState(false);
   // Reuse the existing provider's auth subscription instead of opening another listener.
   const { user: currentUser } = useAuth();
 
   const pendingScroll = useRef<(() => void) | null>(null);
   const scrollToSection = useCallback((id: string) => {
     pendingScroll.current?.();
+    // "home" is the top of the document, not an element with an id, so it must
+    // never wait on the MutationObserver for a section that will not mount.
+    if (id === 'home' || id === '') {
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
     const target = id === 'documents' ? 'required-documents' : id;
     let observer: MutationObserver | undefined;
     let timer: number | undefined;
@@ -123,11 +135,12 @@ export function App() {
         document.title = 'Practice Analytics | Jha Accounting Solutions';
         return;
       }
+      // Legacy hash entry points for the portal now resolve to the real
+      // in-repo workspace instead of handing the visitor to another domain.
       if (hash === 'dashboard' || hash.startsWith('dashboard') || hash === 'client-portal' || hash === 'setup' || hash.startsWith('setup')) {
-        setCurrentView('home');
+        setCurrentView('portal');
         setAttemptedPath('');
-        setIsLoginRedirectOpen(true);
-        document.title = DEFAULT_PAGE_TITLE;
+        document.title = 'Client Portal | Jha Accounting Solutions';
         return;
       }
       if (hash === 'bulk-clients') {
@@ -172,11 +185,10 @@ export function App() {
       document.title = 'Practice Analytics | Jha Accounting Solutions';
       return;
     }
-    if (pathname === '/dashboard' || pathname.startsWith('/dashboard') || pathname === '/client-portal' || pathname === '/setup' || pathname.startsWith('/setup')) {
-      setCurrentView('home');
+    if (isPortalPath(pathname)) {
+      setCurrentView('portal');
       setAttemptedPath('');
-      setIsLoginRedirectOpen(true);
-      document.title = DEFAULT_PAGE_TITLE;
+      document.title = 'Client Portal | Jha Accounting Solutions';
       return;
     }
     if (pathname === '/bulk-clients' || pathname === '/clients') {
@@ -217,6 +229,22 @@ export function App() {
     };
   }, [evaluateRoute]);
 
+  /** Opens the in-repo client portal as a normal route (refresh-safe). */
+  const handleOpenClientPortal = () => {
+    if (!isPortalPath(window.location.pathname)) {
+      window.history.pushState(null, '', '/client-portal');
+    }
+    // A visitor who signed in earlier still has a Firebase session in storage.
+    // This route was not the entry point, so ask the provider to restore it
+    // before the gate decides whether to show the form or the workspace.
+    window.dispatchEvent(new Event('jas:auth-sync'));
+    setCurrentPath('/client-portal');
+    setCurrentView('portal');
+    setAttemptedPath('');
+    setAdminWorkspace('admin');
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
   const handleNavigateHome = () => {
     if (window.location.pathname !== '/' && window.location.pathname !== '/home') {
       window.history.pushState(null, '', '/');
@@ -231,8 +259,9 @@ export function App() {
     if (window.location.pathname !== '/' && window.location.pathname !== '/home') {
       window.history.pushState(null, '', `/#${sectionId}`);
     } else if (window.location.hash === `#${sectionId}`) {
-      // Reopen a supporting resource even when its hash is already selected.
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      // The hash is already selected, so no `hashchange` fires. Tell the
+      // anchoring sections directly: they re-open their panel and re-scroll.
+      window.dispatchEvent(new CustomEvent('jas:anchor', { detail: { id: sectionId } }));
     } else {
       window.location.hash = sectionId;
     }
@@ -285,6 +314,11 @@ export function App() {
     }
   };
 
+  // The portal is a full-viewport workspace: the marketing header, footer and
+  // mobile dock are not rendered over it, so a signed-in client cannot scroll
+  // into public chrome and the workspace keeps one scroll container.
+  const isPortalView = currentView === 'portal';
+
   const handleOpenAdminPortal = () => {
     if (currentUser && !isAuthorizedAdmin(currentUser.email)) {
       setAdminPortalError('Access Denied: This email address is not authorized for Admin CMS access.');
@@ -306,13 +340,15 @@ export function App() {
           Compliance Dates, Admin CMS → Compliance Dates). No forced splash,
           countdown banner or scroll-progress decoration on the public site. */}
 
-      {/* Header Navbar */}
-      <Navbar
-        currentView={currentView}
-        onNavigate={handleNavigate}
-        onOpenAdminPortal={handleOpenAdminPortal}
-        onOpenClientPortal={() => setIsLoginRedirectOpen(true)}
-      />
+      {/* Header Navbar — not rendered over the full-screen portal workspace. */}
+      {!isPortalView && (
+        <Navbar
+          currentView={currentView}
+          onNavigate={handleNavigate}
+          onOpenAdminPortal={handleOpenAdminPortal}
+          onOpenClientPortal={handleOpenClientPortal}
+        />
+      )}
 
       {/* Main View Body with Smooth Page Transition */}
       <main id="main-content" className="flex-grow" tabIndex={-1}>
@@ -324,7 +360,7 @@ export function App() {
 
 
               {/* 4 Approved Services Section */}
-              <ServicesSection />
+              <ServicesSection onViewAllServices={() => handleNavigate('services')} />
 
               {/* Independent boundaries prevent one slow section delaying the rest. */}
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><TestimonialsCarousel /></Suspense></SectionErrorBoundary>
@@ -372,6 +408,12 @@ export function App() {
             </Suspense>
           )}
 
+          {currentView === 'portal' && (
+            <Suspense fallback={<BrandedAuthLoader />}>
+              <ClientPortalPage onLeave={handleNavigateHome} />
+            </Suspense>
+          )}
+
           {currentView === 'analytics' && (
             <Suspense fallback={
               <div className="max-w-[1200px] mx-auto p-12 space-y-4">
@@ -379,7 +421,7 @@ export function App() {
                 <Skeleton className="h-64 w-full rounded-2xl" />
               </div>
             }>
-              <AnalyticsDashboard />
+              <AnalyticsDashboard onReturn={handleNavigateHome} />
             </Suspense>
           )}
 
@@ -395,7 +437,7 @@ export function App() {
                 onNavigateHome={handleNavigateHome}
                 onNavigateToSection={handleNavigateToSection}
                 onNavigateToBlog={() => handleNavigate('blog')}
-                onOpenClientPortal={() => setIsLoginRedirectOpen(true)}
+                onOpenClientPortal={handleOpenClientPortal}
               />
             </Suspense>
           )}
@@ -403,11 +445,11 @@ export function App() {
       </main>
 
       {/* 4-Column Footer */}
-      <Footer
+      {!isPortalView && <Footer
         onNavigate={handleNavigate}
-        onOpenClientPortal={() => setIsLoginRedirectOpen(true)}
+        onOpenClientPortal={handleOpenClientPortal}
         onOpenAdminPortal={handleOpenAdminPortal}
-      />
+      />}
 
       {/* Admin CMS (lazy). Denial/domain errors are rendered by the modal's
           own security-notice UI — never window.alert(), and never listing
@@ -427,27 +469,17 @@ export function App() {
         </Suspense>
       )}
 
-      {/* Client Login Redirect (lazy) */}
-      {isLoginRedirectOpen && (
-        <Suspense fallback={null}>
-          <LoginRedirectModal
-            isOpen={isLoginRedirectOpen}
-            onClose={() => setIsLoginRedirectOpen(false)}
-          />
-        </Suspense>
-      )}
-
-      {/* Floating Back-to-Top Button */}
-      <BackToTopButton />
+      {/* Floating Back-to-Top Button — not shown over the portal workspace. */}
+      {!isPortalView && <BackToTopButton />}
 
       {/* Non-critical floating UI (lazy chunks, fetched after first paint) */}
       <Suspense fallback={null}>
-        <WhatsAppFloatingWidget />
-        <MobileBottomBar
-          onOpenClientPortal={() => setIsLoginRedirectOpen(true)}
+        {!isPortalView && <WhatsAppFloatingWidget />}
+        {!isPortalView && <MobileBottomBar
+          onOpenClientPortal={handleOpenClientPortal}
           onOpenAdminPortal={handleOpenAdminPortal}
           onNavigateToSection={handleNavigateToSection}
-        />
+        />}
       </Suspense>
 
     </div>
