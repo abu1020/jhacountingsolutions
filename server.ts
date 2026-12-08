@@ -261,6 +261,19 @@ async function startServer() {
 
   // Mount Vite middleware in non-production, high-concurrency RAM cache in production
   if (!isProduction) {
+    // Return a real 404 for missing/deleted source modules so dynamic imports fail
+    // with a status error rather than falling through to SPA index.html (HTML MIME).
+    app.use((req, res, next) => {
+      if ((req.method === 'GET' || req.method === 'HEAD') && /^\/src\/.*\.(tsx?|jsx?|mjs|css)$/i.test(req.path)) {
+        const srcRoot = path.resolve(__dirname, 'src');
+        const candidate = path.resolve(__dirname, req.path.replace(/^\/+/, ''));
+        if (!candidate.startsWith(srcRoot + path.sep) || !fs.existsSync(candidate)) {
+          res.status(404).type('text/plain; charset=utf-8').send('Module not found');
+          return;
+        }
+      }
+      next();
+    });
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -323,6 +336,11 @@ async function startServer() {
     });
 
     app.get('*', (req, res) => {
+      // Never serve index.html for missing JS/CSS/font/image asset requests (stale chunks)
+      if (/\.(js|mjs|ts|tsx|jsx|css|map|json|webp|png|jpg|jpeg|svg|woff2|ico)$/i.test(req.path)) {
+        res.status(404).type('text/plain; charset=utf-8').send('Asset not found');
+        return;
+      }
       if (indexEntry) {
         sendCachedPayload(req, res, indexEntry.payload, indexEntry.compressible);
       } else {

@@ -356,67 +356,73 @@ export function App() {
           )}
 
           {currentView === 'services' && (
-            <Suspense fallback={
-              <div className="max-w-[1200px] mx-auto p-12 space-y-4">
-                <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-64 w-full rounded-2xl" />
-              </div>
-            }>
-              <SectionErrorBoundary>
+            <SectionErrorBoundary>
+              <Suspense fallback={
+                <div className="max-w-[1200px] mx-auto p-12 space-y-4">
+                  <Skeleton className="h-8 w-64" />
+                  <Skeleton className="h-64 w-full rounded-2xl" />
+                </div>
+              }>
                 <ServicesPage />
-              </SectionErrorBoundary>
-            </Suspense>
+              </Suspense>
+            </SectionErrorBoundary>
           )}
 
           {currentView === 'blog' && (
-            <Suspense fallback={
-              <div className="max-w-[1200px] mx-auto p-12 space-y-4">
-                <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-64 w-full rounded-2xl" />
-              </div>
-            }>
-              <BlogInsightsEngine
-                pathname={currentPath}
-                onNavigate={(path) => {
-                  window.history.pushState(null, '', path);
-                  setCurrentPath(path);
-                  setCurrentView('blog');
-                  setAttemptedPath('');
-                  window.scrollTo({
-                    top: 0,
-                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-                  });
-                }}
-              />
-            </Suspense>
+            <SectionErrorBoundary>
+              <Suspense fallback={
+                <div className="max-w-[1200px] mx-auto p-12 space-y-4">
+                  <Skeleton className="h-8 w-64" />
+                  <Skeleton className="h-64 w-full rounded-2xl" />
+                </div>
+              }>
+                <BlogInsightsEngine
+                  pathname={currentPath}
+                  onNavigate={(path) => {
+                    window.history.pushState(null, '', path);
+                    setCurrentPath(path);
+                    setCurrentView('blog');
+                    setAttemptedPath('');
+                    window.scrollTo({
+                      top: 0,
+                      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                    });
+                  }}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
           )}
 
           {currentView === 'analytics' && (
-            <Suspense fallback={
-              <div className="max-w-[1200px] mx-auto p-12 space-y-4">
-                <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-64 w-full rounded-2xl" />
-              </div>
-            }>
-              <AnalyticsDashboard onReturn={handleNavigateHome} />
-            </Suspense>
+            <SectionErrorBoundary>
+              <Suspense fallback={
+                <div className="max-w-[1200px] mx-auto p-12 space-y-4">
+                  <Skeleton className="h-8 w-64" />
+                  <Skeleton className="h-64 w-full rounded-2xl" />
+                </div>
+              }>
+                <AnalyticsDashboard onReturn={handleNavigateHome} />
+              </Suspense>
+            </SectionErrorBoundary>
           )}
 
           {currentView === '404' && (
-            <Suspense fallback={
-              <div className="max-w-[1200px] mx-auto p-12 space-y-4">
-                <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-64 w-full rounded-2xl" />
-              </div>
-            }>
-              <NotFoundPage
-                attemptedPath={attemptedPath}
-                onNavigateHome={handleNavigateHome}
-                onNavigateToSection={handleNavigateToSection}
-                onNavigateToBlog={() => handleNavigate('blog')}
-                onOpenClientPortal={handleOpenClientPortal}
-              />
-            </Suspense>
+            <SectionErrorBoundary>
+              <Suspense fallback={
+                <div className="max-w-[1200px] mx-auto p-12 space-y-4">
+                  <Skeleton className="h-8 w-64" />
+                  <Skeleton className="h-64 w-full rounded-2xl" />
+                </div>
+              }>
+                <NotFoundPage
+                  attemptedPath={attemptedPath}
+                  onNavigateHome={handleNavigateHome}
+                  onNavigateToSection={handleNavigateToSection}
+                  onNavigateToBlog={() => handleNavigate('blog')}
+                  onOpenClientPortal={handleOpenClientPortal}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
           )}
         </PageTransition>
       </main>
@@ -430,30 +436,34 @@ export function App() {
 
       {/* Guided hand-off to the separate client portal deployment (lazy) */}
       {isLoginRedirectOpen && (
-        <Suspense fallback={null}>
-          <LoginRedirectModal
-            isOpen={isLoginRedirectOpen}
-            onClose={() => setIsLoginRedirectOpen(false)}
-          />
-        </Suspense>
+        <SectionErrorBoundary>
+          <Suspense fallback={null}>
+            <LoginRedirectModal
+              isOpen={isLoginRedirectOpen}
+              onClose={() => setIsLoginRedirectOpen(false)}
+            />
+          </Suspense>
+        </SectionErrorBoundary>
       )}
 
       {/* Admin CMS (lazy). Denial/domain errors are rendered by the modal's
           own security-notice UI — never window.alert(), and never listing
           the authorized admin accounts in public copy. */}
       {isAdminPortalOpen && (
-        <Suspense fallback={null}>
-          <AdminPortalModal
-            isOpen={isAdminPortalOpen}
-            initialError={adminPortalError}
-            workspace={adminWorkspace}
-            onClose={() => {
-              if (adminWorkspace === 'clients') { window.history.replaceState(null, '', '/'); setCurrentView('home'); }
-              setIsAdminPortalOpen(false);
-              setAdminPortalError(undefined);
-            }}
-          />
-        </Suspense>
+        <SectionErrorBoundary>
+          <Suspense fallback={null}>
+            <AdminPortalModal
+              isOpen={isAdminPortalOpen}
+              initialError={adminPortalError}
+              workspace={adminWorkspace}
+              onClose={() => {
+                if (adminWorkspace === 'clients') { window.history.replaceState(null, '', '/'); setCurrentView('home'); }
+                setIsAdminPortalOpen(false);
+                setAdminPortalError(undefined);
+              }}
+            />
+          </Suspense>
+        </SectionErrorBoundary>
       )}
 
       {/* Floating Back-to-Top Button */}

@@ -1,11 +1,15 @@
 import React from 'react';
 import { CONTACT_EMAILS } from '../data/content';
+import { recoverFromChunkError } from '../lib/resilience';
 
 /** A failed lazy section should not take the rest of the website offline. */
 export class SectionErrorBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch() { console.error('A website section could not be loaded.'); }
+  componentDidCatch(error: Error) {
+    if (recoverFromChunkError(error)) return;
+    console.error('A website section could not be loaded.');
+  }
   render() {
     if (!this.state.failed) return this.props.children;
     return <section role="alert" className="jas-wrap py-10 text-navy-850">

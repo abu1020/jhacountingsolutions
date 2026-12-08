@@ -1,82 +1,120 @@
-/**
- * High-concurrency client resilience helpers.
- * - retryWithBackoff: smooth exponential backoff with random jitter to prevent
- *   thundering-herd retry spikes when thousands of visitors are active at once.
- * - checkSubmitCooldown: prevents accidental double/burst form submissions.
- */
+export const CHUNK_RELOAD_GUARD_KEY = 'jas_chunk_reload';
 
-const RETRYABLE_ERROR_CODES = new Set([
+const CHUNK_ERROR_PATTERN =
+  /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .* failed|ChunkLoadError|Unable to preload CSS/i;
+
+export interface RetryOptions {
+  maxAttempts?: number;
+  baseDelayMs?: number;
+  maxDelayMs?: number;
+}
+
+const TRANSIENT_ERROR_CODES = new Set([
   'unavailable',
   'deadline-exceeded',
   'resource-exhausted',
   'aborted',
   'internal',
-  'auth/network-request-failed'
+  'unknown',
+  'network-request-failed'
 ]);
 
-function isRetryableError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const code = String((err as { code?: unknown }).code || '').toLowerCase();
-  const message = String((err as { message?: unknown }).message || '').toLowerCase();
-  if (RETRYABLE_ERROR_CODES.has(code)) return true;
-  if (
+function isTransientError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const err = error as { code?: unknown; status?: unknown; message?: unknown };
+  const code = typeof err.code === 'string' ? err.code.toLowerCase() : '';
+  if (TRANSIENT_ERROR_CODES.has(code)) return true;
+  if (typeof err.status === 'number' && (err.status === 429 || err.status >= 500)) return true;
+  const message = typeof err.message === 'string' ? err.message.toLowerCase() : '';
+  return (
     message.includes('network') ||
-    message.includes('offline') ||
-    message.includes('unavailable') ||
     message.includes('timeout') ||
+    message.includes('unavailable') ||
+    message.includes('too many requests') ||
     message.includes('failed to fetch')
-  ) {
-    return true;
-  }
-  return false;
+  );
 }
 
+/**
+ * Retries transient async operations (e.g. Firestore / network writes during
+ * traffic spikes) with bounded exponential backoff + jitter.
+ */
 export async function retryWithBackoff<T>(
   operation: () => Promise<T>,
-  options: { maxAttempts?: number; baseDelayMs?: number; maxDelayMs?: number } = {}
+  options: RetryOptions = {}
 ): Promise<T> {
-  const maxAttempts = options.maxAttempts ?? 3;
-  const baseDelayMs = options.baseDelayMs ?? 350;
-  const maxDelayMs = options.maxDelayMs ?? 3000;
+  const maxAttempts = Math.max(1, options.maxAttempts ?? 3);
+  const baseDelayMs = Math.max(1, options.baseDelayMs ?? 150);
+  const maxDelayMs = Math.max(baseDelayMs, options.maxDelayMs ?? 2500);
 
   let lastError: unknown;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
       return await operation();
-    } catch (err) {
-      lastError = err;
-      if (attempt >= maxAttempts || !isRetryableError(err)) {
-        throw err;
+    } catch (error) {
+      lastError = error;
+      if (attempt >= maxAttempts || !isTransientError(error)) {
+        throw error;
       }
-      const expDelay = Math.min(maxDelayMs, baseDelayMs * Math.pow(2, attempt - 1));
-      const jitter = Math.round(Math.random() * 180);
-      await new Promise((resolve) => setTimeout(resolve, expDelay + jitter));
+      const exponential = Math.min(maxDelayMs, baseDelayMs * 2 ** (attempt - 1));
+      const jitter = Math.floor(Math.random() * Math.max(1, Math.floor(exponential * 0.25)));
+      await new Promise((resolve) => setTimeout(resolve, exponential + jitter));
     }
   }
   throw lastError;
 }
 
-const lastSubmissionByKey = new Map<string, number>();
-
-/**
- * Returns remaining cooldown milliseconds (> 0) if the action is still within
- * its cooldown window, or 0 if allowed.
- */
-export function getSubmitCooldownRemaining(key: string, cooldownMs = 12_000): number {
-  const now = Date.now();
-  const prev = lastSubmissionByKey.get(key) ?? 0;
-  const elapsed = now - prev;
-  if (elapsed < cooldownMs) {
-    return cooldownMs - elapsed;
-  }
-  return 0;
-}
+const submitCooldownTimestamps = new Map<string, number>();
 
 export function markSubmitCompleted(key: string): void {
-  lastSubmissionByKey.set(key, Date.now());
-  // Keep map strictly bounded
-  if (lastSubmissionByKey.size > 32) {
-    const oldestKey = lastSubmissionByKey.keys().next().value;
-    if (oldestKey) lastSubmissionByKey.delete(oldestKey);
+  submitCooldownTimestamps.set(key, Date.now());
+}
+
+export function getSubmitCooldownRemaining(key: string, cooldownMs = 5000): number {
+  const last = submitCooldownTimestamps.get(key);
+  if (last === undefined) return 0;
+  const elapsed = Date.now() - last;
+  return elapsed >= cooldownMs ? 0 : cooldownMs - elapsed;
+}
+
+export function isChunkLoadError(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? `${error.name} ${error.message}`
+      : typeof error === 'string'
+        ? error
+        : typeof error === 'object' && error !== null && 'message' in error
+          ? String((error as { message?: unknown }).message ?? '')
+          : '';
+  return CHUNK_ERROR_PATTERN.test(message);
+}
+
+/**
+ * After a deployment or server update, an already-open tab can hold references
+ * to deleted or renamed lazy modules. Reload once per tab session so the user
+ * automatically receives the updated module graph instead of a broken view.
+ */
+export function recoverFromChunkError(error: unknown): boolean {
+  if (typeof window === 'undefined' || !isChunkLoadError(error)) {
+    return false;
+  }
+  try {
+    if (window.sessionStorage.getItem(CHUNK_RELOAD_GUARD_KEY) === '1') {
+      return false;
+    }
+    window.sessionStorage.setItem(CHUNK_RELOAD_GUARD_KEY, '1');
+    window.location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearChunkReloadGuard(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(CHUNK_RELOAD_GUARD_KEY);
+  } catch {
+    // Ignore storage access errors in restricted browsing modes.
   }
 }

@@ -1061,3 +1061,40 @@ test('the homepage can reach the /services page and the startup section', async 
   assert.match(start, /href="#start-business-inclusions"/);
   assert.match(start, /id="start-business-inclusions"/);
 });
+
+test('stale dynamic import recovery, route isolation, and missing-module 404 handling are wired', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { isChunkLoadError, recoverFromChunkError } = await import('../src/lib/resilience.ts');
+
+  assert.equal(
+    isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: https://example.com/src/components/ContactConsultationModal.tsx')),
+    true
+  );
+  assert.equal(isChunkLoadError(new Error('Importing a module script failed')), true);
+  assert.equal(isChunkLoadError(new Error('ChunkLoadError: Loading chunk 4 failed.')), true);
+  assert.equal(isChunkLoadError(new Error('Validation error')), false);
+  assert.equal(recoverFromChunkError(new Error('Failed to fetch dynamically imported module')), false);
+
+  const mainSrc = readFileSync('src/main.tsx', 'utf8');
+  const ebSrc = readFileSync('src/components/ErrorBoundary.tsx', 'utf8');
+  const sebSrc = readFileSync('src/components/SectionErrorBoundary.tsx', 'utf8');
+  const appSrc = readFileSync('src/App.tsx', 'utf8');
+  const serverSrc = readFileSync('server.ts', 'utf8');
+
+  assert.match(mainSrc, /vite:preloadError/);
+  assert.match(ebSrc, /recoverFromChunkError/);
+  assert.match(sebSrc, /recoverFromChunkError/);
+
+  // Secondary lazy views are wrapped inside SectionErrorBoundary
+  for (const view of ['ServicesPage', 'BlogInsightsEngine', 'AnalyticsDashboard', 'NotFoundPage']) {
+    const idx = appSrc.indexOf(`<${view}`);
+    assert.ok(idx > 0, `${view} mounted in App.tsx`);
+    const before = appSrc.slice(Math.max(0, idx - 350), idx);
+    assert.match(before, /<SectionErrorBoundary>/, `${view} isolated by SectionErrorBoundary`);
+  }
+
+  // Server never serves SPA HTML for missing module or asset requests
+  assert.match(serverSrc, /Module not found/);
+  assert.match(serverSrc, /Asset not found/);
+});
+
