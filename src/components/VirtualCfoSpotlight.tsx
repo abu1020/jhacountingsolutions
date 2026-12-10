@@ -15,7 +15,7 @@ export const VirtualCfoSpotlight: React.FC = () => (
     <div className="jas-wrap">
       <div className="jas-process-intro">
         <div>
-          <p className="jas-kicker light"><span>03</span> How we work</p>
+          <p className="jas-kicker light"><span>04</span> How we work</p>
           <h2 id="process-title">
             A clear path
             <br />

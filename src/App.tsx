@@ -38,6 +38,7 @@ const TestimonialsCarousel = lazy(() => import('./components/TestimonialsCarouse
 const SupportingTools = lazy(() => import('./components/SupportingTools').then(m => ({ default: m.SupportingTools })));
 const ContactFormAndOffices = lazy(() => import('./components/ContactFormAndOffices').then(m => ({ default: m.ContactFormAndOffices })));
 const SupportingResources = lazy(() => import('./components/SupportingResources').then(m => ({ default: m.SupportingResources })));
+const HomePlansSection = lazy(() => import('./components/HomePlansSection').then(m => ({ default: m.HomePlansSection })));
 
 type ViewType = 'home' | 'blog' | 'services' | 'analytics' | '404';
 
@@ -53,7 +54,10 @@ const KNOWN_SECTIONS = new Set([
   'free-tools',
   'contact',
   'faq',
-  'about'
+  'about',
+  'pricing',
+  'plans',
+  'resources'
   // Services-page anchors (#compliance-packages, #all-services, …) resolve on
   // the /services route itself, so they are deliberately not home anchors.
 ]);
@@ -83,7 +87,8 @@ export function App() {
       window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       return;
     }
-    const target = id === 'documents' ? 'required-documents' : id;
+    const targetMap: Record<string,string> = { documents: 'required-documents', plans: 'pricing', 'regulatory-notes': 'resources' };
+    const target = targetMap[id] || id;
     let observer: MutationObserver | undefined;
     let timer: number | undefined;
     const cleanup = () => { observer?.disconnect(); if (timer) window.clearTimeout(timer); pendingScroll.current = null; };
@@ -341,12 +346,12 @@ export function App() {
               {/* Hero Section */}
               <HeroSection onExploreServices={() => handleNavigate('home', 'services')} />
 
-
-              {/* 4 Approved Services Section */}
+              {/* Services highlight */}
               <ServicesSection onViewAllServices={() => handleNavigate('services')} />
 
               {/* Independent boundaries prevent one slow section delaying the rest. */}
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><TestimonialsCarousel /></Suspense></SectionErrorBoundary>
+              <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><HomePlansSection onViewAllServices={() => handleNavigate('services')} /></Suspense></SectionErrorBoundary>
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><VirtualCfoSpotlight /></Suspense></SectionErrorBoundary>
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><ContactFormAndOffices /></Suspense></SectionErrorBoundary>
               <SectionErrorBoundary><Suspense fallback={<Skeleton className="h-64 w-full" />}><SupportingTools /></Suspense></SectionErrorBoundary>

@@ -1,21 +1,12 @@
 import React from 'react';
-import { ArrowDown, ArrowUpRight, Check, Phone } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { COMPANY_CONTENT } from '../data/content';
-import { trackClickPhone } from '../lib/analytics';
-import { WHATSAPP_CTA, whatsappLinkForService } from '../lib/whatsapp';
+import { WHATSAPP_CTA } from '../lib/whatsapp';
 import { WhatsAppButton } from './WhatsAppCta';
 
 interface Props {
   onExploreServices: () => void;
 }
-
-const serviceLabels: Record<string, { label: string; detail: string }> = {
-  'gst-compliance': { label: 'GST compliance', detail: 'Returns & reconciliation' },
-  'income-tax': { label: 'Income tax', detail: 'Returns & computation' },
-  'tds-tcs': { label: 'TDS / TCS', detail: 'Quarterly returns' },
-  'bookkeeping-accounting': { label: 'Bookkeeping', detail: 'Records & accounts' }
-};
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -27,114 +18,130 @@ export const HeroSection: React.FC<Props> = ({ onExploreServices }) => {
       : {
           initial: { opacity: 0, y: 16 },
           animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.55, delay, ease: EASE }
+          transition: { duration: 0.6, delay, ease: EASE }
         };
 
   return (
-    <section className="jas-hero" aria-labelledby="hero-title">
-      <div className="jas-wrap jas-hero-grid jas-sales-hero">
-        <div className="jas-hero-copy">
-          <motion.p {...enter(0.04)} className="jas-eyebrow">
-            <span className="jas-dot" aria-hidden="true" />
-            Accounting &amp; tax support
-            <span className="jas-eyebrow-line" aria-hidden="true" />
-            India
-          </motion.p>
+    <>
+      <section className="jas-hero" aria-labelledby="hero-title">
+        <div className="jas-wrap jas-hero-grid">
+          <div className="jas-hero-copy">
+            <motion.p {...enter(0.04)} className="jas-eyebrow">
+              <span className="jas-eyebrow-line" aria-hidden="true" />
+              Financial clarity for what’s next
+            </motion.p>
 
-          <motion.h1 id="hero-title" {...enter(0.1)}>
-            Your tax and accounts,
-            <br />
-            <em>in clearer hands.</em>
-          </motion.h1>
+            <motion.h1 id="hero-title" {...enter(0.1)}>
+              Accounting, taxation &amp; compliance—<em>handled with care.</em>
+            </motion.h1>
 
-          <motion.p {...enter(0.16)}>
-            From GST and income tax to TDS and bookkeeping, get practical support for the work your
-            business needs done — with a scope agreed before any work begins.
-          </motion.p>
+            <motion.p {...enter(0.16)}>
+              Professional GST, income tax, TDS and bookkeeping support that helps your business
+              stay organised, meet its obligations and move forward with confidence.
+            </motion.p>
 
-          <motion.div {...enter(0.22)} className="jas-hero-actions">
-            <WhatsAppButton
-              variant="dark"
-              intent="consultation"
-              label={WHATSAPP_CTA.discuss}
-              source="Hero"
-            />
-            <a
-              className="jas-text-button"
-              href={`tel:${COMPANY_CONTENT.brand.directMobileRaw}`}
-              onClick={() => trackClickPhone('Hero_Call')}
-            >
-              <Phone size={15} aria-hidden="true" /> Call {COMPANY_CONTENT.brand.primaryPhone}
-            </a>
+            <motion.div {...enter(0.22)} className="jas-hero-actions">
+              <WhatsAppButton
+                variant="primary"
+                intent="consultation"
+                label="Get started"
+                source="Hero"
+              />
+              <button type="button" className="jas-button jas-button-outline" onClick={onExploreServices}>
+                Explore services <ArrowDown size={16} aria-hidden="true" />
+              </button>
+            </motion.div>
+
+            <motion.div {...enter(0.28)} className="jas-hero-note">
+              <span className="jas-note-icon" aria-hidden="true"><Check size={12} /></span>
+              <p>
+                <strong style={{ color: 'var(--jas-charcoal)', fontWeight: 700 }}>Thoughtful support for the details behind your business.</strong>
+                <br />
+                Online &amp; remote across India · Scope and deliverables agreed before work begins.
+              </p>
+            </motion.div>
+          </div>
+
+          <motion.div {...enter(0.14)} className="jas-hero-visual" aria-label="Jha Accounting Solutions — a clearer point of view">
+            <div className="jas-hero-visual-grid" aria-hidden="true" />
+            <div className="jas-hero-visual-ring ring-a" aria-hidden="true" />
+            <div className="jas-hero-visual-ring ring-b" aria-hidden="true" />
+            <div className="jas-hero-visual-frame" aria-hidden="true" />
+
+            <div className="jas-hero-visual-top">
+              <div className="jas-hero-visual-caption">
+                <span>FIG. 01</span>
+                <b>A clearer<br />point of view.</b>
+              </div>
+              <div className="jas-hero-stamp" aria-hidden="true">
+                <strong>JAS</strong>
+                <i />
+                <small>ORDER IN THE<br />DETAILS</small>
+              </div>
+            </div>
+
+            <ul className="jas-hero-visual-list" aria-label="Key service areas">
+              <li>
+                <span>01</span>
+                <div>
+                  <strong>GST &amp; tax</strong>
+                  <small>Registrations, returns and reconciliations</small>
+                </div>
+              </li>
+              <li>
+                <span>02</span>
+                <div>
+                  <strong>Books &amp; records</strong>
+                  <small>Accurate ledgers and clear reporting</small>
+                </div>
+              </li>
+              <li>
+                <span>03</span>
+                <div>
+                  <strong>Business compliance</strong>
+                  <small>Practical support, made personal</small>
+                </div>
+              </li>
+            </ul>
+
+            <div className="jas-hero-visual-bottom">
+              <span className="coord">ACROSS INDIA&nbsp;&nbsp;/&nbsp;&nbsp;REMOTE PRACTICE</span>
+              <span className="mark" aria-hidden="true">J.</span>
+            </div>
           </motion.div>
-
-          <motion.p {...enter(0.28)} className="jas-hero-note">
-            <span className="jas-note-icon" aria-hidden="true"><Check size={12} /></span>
-            <span>
-              Online &amp; remote support across India
-              <span aria-hidden="true"> · </span>
-              Scope and deliverables agreed before work begins
-            </span>
-          </motion.p>
         </div>
 
-        <motion.div
-          {...enter(0.14)}
-          className="jas-sales-selector"
-          role="group"
-          aria-labelledby="hero-services-title"
-        >
-          <div className="jas-sales-selector-top">
-            <span>Let’s get started</span>
-            <span>JHA / 04 services</span>
+        <div className="jas-hero-bottom">
+          <span>01 <i style={{ fontStyle: 'normal', color: 'var(--jas-gold)', padding: '0 6px' }}>—</i> PRACTICAL FINANCIAL PARTNERSHIP</span>
+          <a href="#services" onClick={(e) => { e.preventDefault(); onExploreServices(); }}>
+            SCROLL TO EXPLORE <b aria-hidden="true">↓</b>
+          </a>
+        </div>
+      </section>
+
+      <section className="jas-proof-strip" aria-label="Practice focus">
+        <div className="jas-proof-inner">
+          <div className="jas-proof-intro">
+            A considered approach<br /><em>to the numbers.</em>
           </div>
-
-          <div className="jas-sales-selector-heading">
-            <div>
-              <span>Support for your business</span>
-              <h2 id="hero-services-title">
-                What can we help
-                <br />
-                <em>you with?</em>
-              </h2>
-            </div>
-            <span className="jas-sales-mark" aria-hidden="true">J<span>.</span></span>
+          <div className="jas-proof-item">
+            <span>01</span>
+            <b>GST &amp; tax</b>
+            <small>Clear compliance support</small>
           </div>
-
-          <p>Choose a service to start a WhatsApp conversation.</p>
-
-          <div className="jas-sales-options">
-            {COMPANY_CONTENT.services.map(service => {
-              const label = serviceLabels[service.id];
-              return (
-                <a
-                  key={service.id}
-                  href={whatsappLinkForService(service.title)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${service.title} — chat on WhatsApp (opens in a new tab)`}
-                >
-                  <span>
-                    <strong>{label.label}</strong>
-                    <small>{label.detail}</small>
-                  </span>
-                  <ArrowUpRight size={17} aria-hidden="true" />
-                </a>
-              );
-            })}
+          <div className="jas-proof-item">
+            <span>02</span>
+            <b>Books &amp; records</b>
+            <small>Consistent financial order</small>
           </div>
-
-          <button type="button" className="jas-sales-all" onClick={onExploreServices}>
-            See all services <ArrowDown size={15} aria-hidden="true" />
-          </button>
-        </motion.div>
-      </div>
-
-      <div className="jas-hero-bottom jas-wrap">
-        <span>Built around your business</span>
-        <span className="jas-bottom-line" aria-hidden="true" />
-        <span>GST · Income tax · TDS / TCS · Bookkeeping</span>
-      </div>
-    </section>
+          <div className="jas-proof-item">
+            <span>03</span>
+            <b>Business compliance</b>
+            <small>Practical help, made personal</small>
+          </div>
+          <div className="jas-proof-side">INDIA <i>·</i> REMOTE</div>
+        </div>
+      </section>
+    </>
   );
 };

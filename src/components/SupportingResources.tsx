@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, FileText, Landmark, Scale, X } from 'lucide-react';
 
 const Industries = lazy(() => import('./IndustriesAndOutsourcing').then(m => ({ default: m.IndustriesAndOutsourcing })));
 const Map = lazy(() => import('./IndiaGstMap').then(m => ({ default: m.IndiaGstMap })));
@@ -9,10 +9,18 @@ const Faq = lazy(() => import('./FaqAccordion').then(m => ({ default: m.FaqAccor
 type Resource = 'industries' | 'gst-map' | 'required-documents' | 'faq';
 
 const choices: { id: Resource; label: string }[] = [
-  { id: 'industries', label: 'Industries we support' },
-  { id: 'gst-map', label: 'GST state information' },
   { id: 'required-documents', label: 'Document checklist' },
+  { id: 'gst-map', label: 'GST state information' },
+  { id: 'industries', label: 'Industries we support' },
   { id: 'faq', label: 'Frequently asked questions' }
+];
+
+const notes = [
+  { title: 'Tax updates', desc: 'Income tax and compliance changes that matter to businesses.', href: '/blog/tax-updates', icon: Scale },
+  { title: 'GST updates', desc: 'GST return, reconciliation and rule updates in plain language.', href: '/blog', icon: Landmark },
+  { title: 'Startup compliance', desc: 'Registration and early-stage compliance guidance for new businesses.', href: '/blog/startup-compliance', icon: FileText },
+  { title: 'Bookkeeping guides', desc: 'Practical bookkeeping habits and record-keeping basics.', href: '/blog/bookkeeping-guides', icon: BookOpen },
+  { title: 'Case studies', desc: 'Real-world examples of compliance and accounting support.', href: '/blog/case-studies', icon: FileText }
 ];
 
 function fromHash(): Resource | null {
@@ -34,25 +42,18 @@ function ScrollToSelected({ selected }: { selected: Resource }) {
   return null;
 }
 
-/** Resource panels that are also reachable as home-page anchors. */
-const HASH_TARGETS = new Set<string>(['industries', 'gst-map', 'required-documents', 'documents', 'faq']);
+const HASH_TARGETS = new Set<string>(['industries', 'gst-map', 'required-documents', 'documents', 'faq', 'resources']);
 
 export function SupportingResources() {
   const [selected, setSelected] = useState<Resource | null>(fromHash);
 
   useEffect(() => {
-    const onHash = () => {
-      // Opening another anchor (or the footer's links) must not leave a stale
-      // panel open, so every hash change re-evaluates the panel exactly once.
-      setSelected(fromHash());
-    };
+    const onHash = () => { setSelected(fromHash()); };
     const onAnchor = () => {
       const id = window.location.hash.slice(1).toLowerCase();
       if (HASH_TARGETS.has(id)) setSelected(fromHash());
     };
     window.addEventListener('hashchange', onHash);
-    // A footer/section link that targets an already-selected hash only fires
-    // `jas:anchor`, so the panel still opens where a hashchange cannot.
     window.addEventListener('jas:anchor', onAnchor);
     return () => {
       window.removeEventListener('hashchange', onHash);
@@ -60,15 +61,39 @@ export function SupportingResources() {
     };
   }, []);
 
+  const goBlog = (href: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.history.pushState(null, '', href);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+
   return (
-    <section className="jas-resources" aria-labelledby="resources-title">
+    <section id="resources" className="jas-resources" aria-labelledby="resources-title">
       <div className="jas-wrap">
         <div className="jas-resources-heading">
           <div>
-            <p className="jas-kicker"><span>05</span> Additional resources</p>
-            <h2 id="resources-title">Need a little more detail?</h2>
+            <p className="jas-kicker"><span>05</span> Regulatory notes &amp; resources</p>
+            <h2 id="resources-title">Useful guidance, <em>when you need it.</em></h2>
           </div>
-          <p>Explore these supporting resources when you need them.</p>
+          <p>Practical updates, checklists and reference tools to help you stay informed and prepared.</p>
+        </div>
+
+        <div className="jas-resource-links" style={{ marginBottom: '0.5rem' }}>
+          {notes.map(({ title, href, icon: Icon }) => (
+            <a
+              key={title}
+              href={href}
+              onClick={goBlog(href)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none' }}
+            >
+              <Icon size={15} aria-hidden="true" style={{ color: 'var(--jas-gold-deep)' }} />
+              <span>{title}</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          ))}
+          <a href="/blog" onClick={goBlog('/blog')} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none', fontWeight: 700 }}>
+            View all insights <ArrowRight size={14} aria-hidden="true" />
+          </a>
         </div>
 
         <div className="jas-resource-links">
