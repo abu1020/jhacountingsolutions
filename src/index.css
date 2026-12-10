@@ -1,57 +1,82 @@
+
 @import "tailwindcss";
 
 /* ==========================================================================
    JHA ACCOUNTING SOLUTIONS — PUBLIC DESIGN SYSTEM
+   Master reference: rishijha.vercel.app (forest / gold / ivory editorial)
    --------------------------------------------------------------------------
-   Brand palette is unchanged (navy #172B3A · teal #397F78 · sage #EEF2EF ·
-   ivory #F7F8F6). This layer replaces the earlier ad-hoc editorial CSS with a
-   single, documented, responsive system used by every public surface:
-
-     tokens  → layout → header → hero → sections → cards → process
-             → support → contact → footer → utilities → motion → responsive
+   Same family, different identity. Forest + gold + ivory, Manrope headings,
+   Inter body, warm editorial layouts, numbered sections, fine rules.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   1. DESIGN TOKENS
-   Only neutral surfaces/borders/shadows were added. No brand hue changed.
-   -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* 1. DESIGN TOKENS                                                            */
+/* -------------------------------------------------------------------------- */
 :root {
-  /* Type scale — one fluid ramp shared by every section heading. */
-  --jas-text-display: clamp(2.35rem, 1.55rem + 3.1vw, 3.85rem);
-  --jas-text-h2: clamp(1.95rem, 1.42rem + 1.9vw, 2.9rem);
-  --jas-text-h3: clamp(1.12rem, 1.02rem + 0.38vw, 1.35rem);
+  --jas-forest: #142B35;
+  --jas-charcoal: #263B3C;
+  --jas-gold: #D5A66F;
+  --jas-gold-soft: #E1B982;
+  --jas-gold-deep: #B37E4B;
+  --jas-copper: #A97849;
+  --jas-ivory: #F5F2EB;
+  --jas-paper: #FBFAF6;
+  --jas-white: #FFFFFF;
+  --jas-sage: #A7B7AA;
+  --jas-sage-deep: #71867B;
+  --jas-ink: #1A3035;
+  --jas-muted: #687773;
+  --jas-line: #DFE3DD;
+  --jas-line-soft: #E8EBE6;
+  --jas-line-strong: #C9D2CC;
+
+  /* Type */
+  --jas-font: 'Inter', Arial, sans-serif;
+  --jas-font-head: 'Manrope', Arial, sans-serif;
+  --jas-text-display: clamp(2.6rem, 1.7rem + 3.2vw, 4.9rem);
+  --jas-text-h2: clamp(2.1rem, 1.5rem + 2.1vw, 3.6rem);
+  --jas-text-h3: clamp(1.15rem, 1.05rem + 0.4vw, 1.45rem);
   --jas-text-lead: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
-  --jas-text-body: 0.9375rem;      /* 15px — comfortable on all viewports */
-  --jas-text-small: 0.8125rem;     /* 13px */
-  --jas-text-micro: 0.6875rem;     /* 11px — uppercase eyebrows only */
+  --jas-text-body: 1rem;
+  --jas-text-small: 0.8125rem;
+  --jas-text-micro: 0.6875rem;
 
-  /* Spacing rhythm */
-  --jas-section-y: clamp(3.75rem, 2.6rem + 4.4vw, 6.5rem);
-  --jas-gutter: clamp(1.25rem, 0.55rem + 2.9vw, 2.5rem);
-  --jas-container: 76rem;          /* 1216px content width */
+  /* Layout */
+  --jas-section-y: clamp(4.5rem, 3rem + 4.5vw, 7.25rem);
+  --jas-gutter: clamp(1.25rem, 0.65rem + 2.8vw, 3.25rem);
+  --jas-container: 76rem;
 
-  /* Neutral additions (no brand hue changed) */
-  --jas-line: #E3E9E5;
-  --jas-line-soft: #EDF1EE;
-  --jas-line-strong: #D2DCD6;
-  --jas-surface-raised: #FBFCFA;
-  --jas-ink: var(--jas-navy-850);
-  --jas-ink-muted: #5C6D70;
-  --jas-ink-faint: #5F6E6C;   /* 5.3:1 on white, 4.7:1 on sage — AA for small text */
-  --jas-teal-on-dark: #91D1B6;      /* brand teal tint readable on navy */
-  --jas-ink-on-dark: #EDF5EF;
-  --jas-ink-on-dark-muted: #B7CCC1;
-  --jas-hairline-dark: rgba(255, 255, 255, 0.12);
+  /* Compatibility aliases used by existing components */
+  --jas-navy-950: #0F2027;
+  --jas-navy-900: #142B35;
+  --jas-navy-850: #142B35;
+  --jas-navy-800: #1D353E;
+  --jas-navy-700: #263B3C;
+  --jas-navy-600: #3A5658;
+  --jas-navy-500: #567270;
+  --jas-teal: #D5A66F;
+  --jas-teal-hover: #C28E52;
+  --jas-teal-strong: #A97849;
+  --jas-teal-on-dark: #E8C99B;
+  --jas-surface: #FFFFFF;
+  --jas-surface-soft: #F5F2EB;
+  --jas-text: #1A3035;
+  --jas-text-muted: #687773;
+  --jas-border: #DFE3DD;
+  --jas-ink-muted: #687773;
+  --jas-ink-faint: #7A8782;
+  --jas-ink-on-dark: #F5F2EB;
+  --jas-ink-on-dark-muted: #C4D0C8;
+  --jas-hairline-dark: rgba(255,255,255,0.16);
 
-  /* Radii & elevation — restrained, financial-services calm */
-  --jas-radius-xs: 6px;
-  --jas-radius-sm: 10px;
-  --jas-radius: 14px;
-  --jas-radius-lg: 20px;
-  --jas-shadow-xs: 0 1px 2px rgba(23, 43, 58, 0.05);
-  --jas-shadow-card: 0 1px 2px rgba(23, 43, 58, 0.04), 0 10px 28px -14px rgba(23, 43, 58, 0.16);
-  --jas-shadow-card-hover: 0 2px 4px rgba(23, 43, 58, 0.05), 0 22px 44px -20px rgba(23, 43, 58, 0.24);
-  --jas-shadow-float: 0 30px 70px -34px rgba(23, 43, 58, 0.34);
+  --jas-radius-xs: 4px;
+  --jas-radius-sm: 8px;
+  --jas-radius: 12px;
+  --jas-radius-lg: 18px;
+  --jas-shadow-xs: 0 1px 2px rgba(20,43,53,0.05);
+  --jas-shadow-card: 0 8px 24px rgba(20,43,53,0.06);
+  --jas-shadow-card-hover: 0 18px 40px rgba(20,43,53,0.12);
+  --jas-shadow-float: 0 24px 60px rgba(20,43,53,0.22);
 }
 
 @theme {
@@ -60,15 +85,13 @@
   --color-corporate-navy-dark: var(--jas-navy-900);
   --color-corporate-emerald: var(--jas-teal);
   --color-corporate-emerald-hover: var(--jas-teal-hover);
-  --color-corporate-emerald-light: var(--jas-sage-light);
+  --color-corporate-emerald-light: #F7F1E8;
   --color-corporate-gray: var(--jas-surface-soft);
   --color-corporate-white: #FFFFFF;
-
   --color-navy: var(--jas-navy-850);
   --color-navy-dark: var(--jas-navy-900);
   --color-navy-surface: var(--jas-navy-850);
   --color-navy-border: var(--jas-navy-600);
-
   --color-navy-950: var(--jas-navy-950);
   --color-navy-900: var(--jas-navy-900);
   --color-navy-850: var(--jas-navy-850);
@@ -76,48 +99,35 @@
   --color-navy-700: var(--jas-navy-700);
   --color-navy-600: var(--jas-navy-600);
   --color-navy-500: var(--jas-navy-500);
-
   --color-brand-teal: var(--jas-teal);
   --color-brand-teal-hover: var(--jas-teal-hover);
   --color-brand-teal-strong: var(--jas-teal-strong);
   --color-brand-teal-on-dark: var(--jas-teal-on-dark);
   --color-brand-ivory: var(--jas-ivory);
   --color-brand-surface: var(--jas-surface-soft);
-  --color-brand-sage-light: var(--jas-sage-light);
+  --color-brand-sage-light: #EEF1EC;
   --color-brand-border: var(--jas-border);
-
-  --color-status-filed: var(--jas-teal-hover);
+  --color-status-filed: #3D8B6E;
   --color-status-pending: #D97706;
   --color-status-overdue: #E11D48;
   --color-status-info: #0284C7;
-
   --font-sans: var(--jas-font);
-  --font-serif: var(--jas-font);
-  --font-display: var(--jas-font);
-  --font-mono: var(--jas-font);
-
-  --shadow-soft-sm: var(--jas-shadow-sm);
+  --font-serif: var(--jas-font-head);
+  --font-display: var(--jas-font-head);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-soft-sm: var(--jas-shadow-xs);
   --shadow-soft: var(--jas-shadow-card);
-  --shadow-soft-md: 0 10px 25px -3px rgba(11, 31, 58, 0.07), 0 4px 10px -2px rgba(11, 31, 58, 0.03);
-  --shadow-soft-lg: 0 20px 35px -5px rgba(11, 31, 58, 0.09), 0 10px 15px -3px rgba(11, 31, 58, 0.04);
-
+  --shadow-soft-md: 0 10px 25px -3px rgba(20,43,53,.07), 0 4px 10px -2px rgba(20,43,53,.03);
+  --shadow-soft-lg: 0 20px 35px -5px rgba(20,43,53,.09), 0 10px 15px -3px rgba(20,43,53,.04);
   --animate-shimmer: shimmer 1.5s infinite;
   --animate-indeterminate: indeterminate 1.2s ease-in-out infinite;
-
-  @keyframes shimmer {
-    100% { transform: translateX(100%); }
-  }
-
+  @keyframes shimmer { 100% { transform: translateX(100%); } }
   @keyframes indeterminate {
     0% { transform: translateX(-110%) scaleX(0.6); }
     55% { transform: translateX(90%) scaleX(1); }
     100% { transform: translateX(310%) scaleX(0.6); }
   }
-
-  @keyframes scan {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(600%); }
-  }
+  @keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(600%); } }
 }
 
 :root {
@@ -127,9 +137,9 @@
   --bg-light-gray: var(--jas-surface-soft);
 }
 
-/* --------------------------------------------------------------------------
-   2. BASE
-   -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* 2. BASE                                                                     */
+/* -------------------------------------------------------------------------- */
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -139,51 +149,30 @@
     overflow-x: hidden;
     max-width: 100%;
     font-family: var(--jas-font);
+    background: var(--jas-ivory);
   }
-
   body {
-    background-color: var(--jas-surface);
+    background-color: var(--jas-ivory);
     color: var(--jas-text);
     font-family: var(--jas-font);
-    font-size: var(--jas-text-body);
+    font-size: 17px;
     line-height: 1.7;
-    letter-spacing: 0.004em;
+    letter-spacing: 0.002em;
     font-variant-numeric: tabular-nums;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
     overflow-x: hidden;
     max-width: 100%;
   }
-
-  #root {
-    overflow-x: hidden;
-    max-width: 100%;
-  }
-
+  #root { overflow-x: hidden; max-width: 100%; }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--jas-font);
-    color: var(--jas-navy-850);
-    letter-spacing: -0.018em;
+    font-family: var(--jas-font-head);
+    color: var(--jas-forest);
+    letter-spacing: -0.04em;
     text-wrap: balance;
-    font-weight: 700;
+    font-weight: 600;
   }
-
   p { text-wrap: pretty; }
-
-  a, button, input, select, textarea {
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* One visible, consistent keyboard-focus signal app-wide. */
-  :focus-visible {
-    outline: 2px solid var(--color-corporate-emerald);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  /* Respect reduced-motion for all CSS-driven motion (Framer Motion is
-     handled separately via MotionConfig in main.tsx). */
+  a, button, input, select, textarea { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  :focus-visible { outline: 3px solid var(--jas-gold); outline-offset: 4px; border-radius: 2px; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after {
@@ -194,1778 +183,1421 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   3. LAYOUT PRIMITIVES
-   -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* 3. LAYOUT PRIMITIVES                                                        */
+/* -------------------------------------------------------------------------- */
 .jas-wrap {
   width: min(100% - (var(--jas-gutter) * 2), var(--jas-container));
   margin-inline: auto;
 }
-
 .jas-section {
   padding-block: var(--jas-section-y);
-  scroll-margin-top: 88px;
+  scroll-margin-top: 96px;
   position: relative;
 }
-
 .jas-band-white { background: #FFFFFF; }
-.jas-band-soft { background: var(--jas-ivory); }
-.jas-band-sage { background: var(--jas-sage-light); }
-.jas-band-navy { background: var(--jas-navy-850); color: var(--jas-ink-on-dark); }
+.jas-band-soft { background: var(--jas-paper); }
+.jas-band-sage { background: var(--jas-ivory); }
+.jas-band-navy { background: var(--jas-forest); color: var(--jas-ink-on-dark); }
 
-/* Hairline separator between light sections — replaces heavy borders. */
-.jas-section + .jas-section.jas-band-white { border-top: 1px solid var(--jas-line-soft); }
-
-/* Eyebrow / kicker ---------------------------------------------------------- */
+/* Eyebrow / kicker */
 .jas-eyebrow,
 .jas-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0;
-  font-size: var(--jas-text-micro);
-  font-weight: 700;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--jas-teal-strong);
+  color: #657570;
+  font-family: var(--jas-font-head);
 }
-
 .jas-kicker > span:first-child {
-  color: var(--jas-teal);
+  color: var(--jas-gold-deep);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
+  min-width: 1.2em;
 }
-
-.jas-kicker.light { color: var(--jas-ink-on-dark-muted); }
-.jas-kicker.light > span:first-child { color: #91c8ad; }
-
+.jas-kicker.light { color: #C6D0C8; }
+.jas-kicker.light > span:first-child { color: var(--jas-gold); }
 .jas-dot {
-  width: 6px;
-  height: 6px;
+  width: 6px; height: 6px;
   border-radius: 50%;
-  background: var(--jas-teal);
-  box-shadow: 0 0 0 4px rgba(57, 127, 120, 0.14);
+  background: var(--jas-gold);
+  display: inline-block;
   flex: 0 0 auto;
 }
-
-.jas-eyebrow-line {
-  width: 28px;
-  height: 1px;
-  background: var(--jas-line-strong);
+.jas-eyebrow-line,
+.jas-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: var(--jas-gold);
+  display: inline-block;
   flex: 0 0 auto;
 }
+.jas-eyebrow .jas-eyebrow-line { order: 0; }
+.jas-eyebrow .jas-dot { order: -1; }
 
-/* Headings ---------------------------------------------------------------- */
 .jas-section h2,
 .jas-footer h2,
 .jas-contact-heading h2,
-.jas-mid-cta h2 {
+.jas-mid-cta h2,
+.jas-page-hero h1 {
+  font-family: var(--jas-font-head);
   font-size: var(--jas-text-h2);
-  line-height: 1.14;
-  letter-spacing: -0.028em;
-  font-weight: 700;
-  margin: 1.1rem 0 0;
-  color: inherit;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  margin-top: 1.1rem;
+  color: var(--jas-forest);
 }
-
 .jas-section h2 em,
 .jas-footer h2 em,
 .jas-contact-heading h2 em,
-.jas-mid-cta h2 em {
+.jas-mid-cta h2 em,
+.jas-page-hero h1 em,
+.jas-resources h2 em {
   font-style: normal;
-  color: var(--jas-teal);
+  color: var(--jas-gold-deep);
+}
+.jas-resources h2 {
+  font-family: var(--jas-font-head);
+  font-size: var(--jas-text-h2);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  margin-top: 1.1rem;
+  color: var(--jas-forest);
 }
 
-/* Section header: title left, supporting copy right — collapses gracefully. */
 .jas-section-heading,
 .jas-resources-heading,
 .jas-contact-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.72fr);
+  gap: clamp(1.5rem, 3vw, 4rem);
   align-items: end;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
 }
-
 .jas-section-heading > p,
 .jas-resources-heading > p,
 .jas-contact-heading > p {
-  margin: 0;
-  max-width: 32ch;
-  color: var(--jas-ink-muted);
-  font-size: var(--jas-text-small);
-  line-height: 1.75;
+  color: #5E706D;
+  font-size: 1.02rem;
+  line-height: 1.85;
+  max-width: 34rem;
   justify-self: end;
+  padding-left: 1.5rem;
+  border-left: 1px solid #BCC6BF;
 }
-
 .jas-resources-heading h2 { font-size: var(--jas-text-h2); }
 
-/* --------------------------------------------------------------------------
-   4. BUTTONS & LINKS
-   -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* 4. BUTTONS & LINKS                                                          */
+/* -------------------------------------------------------------------------- */
 .jas-button,
 .jas-nav-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
-  min-height: 46px;
-  padding: 0.7rem 1.35rem;
-  border-radius: var(--jas-radius-sm);
-  font-size: var(--jas-text-small);
-  font-weight: 650;
+  gap: 0.9rem;
+  min-height: 52px;
+  padding: 0.8rem 1.4rem;
+  border: 1px solid transparent;
+  font-family: var(--jas-font-head);
+  font-size: 0.92rem;
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: 0.005em;
-  cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.22s ease,
-              color 0.22s ease,
-              transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.22s ease;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .22s ease, color .22s ease, border-color .22s ease,
+              transform .22s ease, box-shadow .22s ease;
 }
-
-.jas-button svg,
-.jas-nav-cta svg { flex: 0 0 auto; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-
-.jas-button:active,
-.jas-nav-cta:active { transform: translateY(0) scale(0.985); }
+.jas-button:hover { transform: translateY(-2px); }
+.jas-button svg, .jas-nav-cta svg { flex: 0 0 auto; transition: transform .24s cubic-bezier(.22,1,.36,1); }
+.jas-button:active, .jas-nav-cta:active { transform: translateY(0); }
 
 .jas-button-dark {
-  background: var(--jas-navy-850);
-  color: #fff;
-  box-shadow: 0 10px 24px -12px rgba(23, 43, 58, 0.55);
+  background: var(--jas-forest);
+  color: var(--jas-ivory);
+  border-color: var(--jas-forest);
 }
 .jas-button-dark:hover {
-  background: var(--jas-navy-700);
-  box-shadow: 0 16px 30px -14px rgba(23, 43, 58, 0.6);
-  transform: translateY(-1px);
+  background: var(--jas-charcoal);
+  box-shadow: 0 10px 24px rgba(20,43,53,0.18);
 }
 
 .jas-button-teal {
-  background: var(--jas-teal);
-  color: #fff;
-  box-shadow: 0 10px 24px -14px rgba(57, 127, 120, 0.7);
+  background: var(--jas-gold);
+  color: var(--jas-forest);
+  border-color: var(--jas-gold);
 }
-.jas-button-teal:hover { background: var(--jas-teal-hover); transform: translateY(-1px); }
+.jas-button-teal:hover {
+  background: var(--jas-gold-soft);
+  border-color: var(--jas-gold-soft);
+  box-shadow: 0 10px 28px rgba(184,137,84,0.22);
+}
 
 .jas-button-light {
-  background: #fff;
-  color: var(--jas-navy-850);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: var(--jas-ivory);
+  color: var(--jas-forest);
+  border-color: var(--jas-ivory);
 }
-.jas-button-light:hover { background: var(--jas-sage-light); transform: translateY(-1px); }
+.jas-button-light:hover { background: #fff; }
 
 .jas-button-outline {
   background: transparent;
-  color: var(--jas-navy-850);
-  border: 1px solid var(--jas-line-strong);
+  color: var(--jas-forest);
+  border-color: #AEB9B1;
 }
 .jas-button-outline:hover {
-  background: #fff;
-  border-color: var(--jas-teal);
-  color: var(--jas-teal-strong);
-  transform: translateY(-1px);
+  border-color: var(--jas-forest);
+  background: rgba(255,255,255,0.45);
 }
 
 .jas-text-button {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  min-height: 46px;
-  color: var(--jas-navy-850);
+  font-size: 0.95rem;
   font-weight: 600;
-  font-size: var(--jas-text-small);
+  color: var(--jas-forest);
+  padding: 0.5rem 0;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
   cursor: pointer;
-  border-radius: var(--jas-radius-xs);
-  transition: color 0.2s ease;
+  text-decoration: none;
+  transition: color .2s ease, gap .2s ease;
 }
-.jas-text-button svg { color: var(--jas-teal); flex: 0 0 auto; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-.jas-text-button:hover { color: var(--jas-teal-strong); }
+.jas-text-button:hover { color: var(--jas-gold-deep); gap: 0.75rem; }
+.jas-text-button svg { color: var(--jas-gold-deep); flex: 0 0 auto; }
 
 .jas-link-arrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  color: var(--jas-teal-strong);
-  font-weight: 650;
-  font-size: var(--jas-text-small);
-  cursor: pointer;
-  transition: color 0.2s ease, gap 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  gap: 0.5rem;
+  color: var(--jas-forest);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: gap .22s ease, color .22s ease;
 }
-.jas-link-arrow:hover { color: var(--jas-teal); gap: 0.6rem; }
+.jas-link-arrow:hover { color: var(--jas-gold-deep); gap: 0.7rem; }
 
-@media (hover: hover) {
-  .jas-button:hover svg { transform: translateX(2px); }
-  .jas-text-button:hover svg { transform: translateX(2px); }
+/* -------------------------------------------------------------------------- */
+/* 4b. UTILITY BAR (reference top strip)                                       */
+/* -------------------------------------------------------------------------- */
+.jas-utility-bar {
+  background: var(--jas-charcoal);
+  color: #E9E8E0;
+  min-height: 34px;
+  font-size: 11px;
+  letter-spacing: .09em;
 }
+.jas-utility-inner {
+  width: min(100% - (var(--jas-gutter) * 2), 86.25rem);
+  margin-inline: auto;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.jas-utility-inner > span:first-child { display: inline-flex; align-items: center; gap: 9px; }
+.jas-utility-dot { height: 6px; width: 6px; border-radius: 50%; background: var(--jas-gold); display: inline-block; flex: 0 0 auto; }
+.jas-utility-right { color: #C6D0C8; font-size: 10px; letter-spacing: .14em; font-family: var(--jas-font-head); font-weight: 600; }
+.jas-utility-right b { color: var(--jas-gold); padding: 0 8px; font-weight: 400; }
 
-/* --------------------------------------------------------------------------
-   5. HEADER / NAVIGATION
-   -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* 5. HEADER / NAVIGATION                                                      */
+/* -------------------------------------------------------------------------- */
 .jas-header {
   position: sticky;
   top: 0;
-  z-index: 50;
-  background: rgba(255, 255, 255, 0.88);
-  border-bottom: 1px solid var(--jas-line);
-  backdrop-filter: saturate(180%) blur(16px);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  transition: box-shadow 0.28s ease, background-color 0.28s ease, border-color 0.28s ease;
+  z-index: 60;
+  background: rgba(245, 242, 235, 0.95);
+  border-bottom: 1px solid rgba(20, 43, 53, 0.10);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
-
-.jas-header.is-scrolled {
-  background: rgba(255, 255, 255, 0.95);
-  border-bottom-color: var(--jas-line-strong);
-  box-shadow: 0 10px 30px -22px rgba(23, 43, 58, 0.4);
-}
-
+.jas-header.is-scrolled { box-shadow: 0 10px 30px rgba(20,43,53,0.06); }
 .jas-nav {
+  min-height: 84px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(1rem, 2.5vw, 2rem);
-  height: 76px;
-  transition: height 0.28s ease;
+  gap: 1.25rem;
+  padding-block: 10px;
 }
-
-.jas-header.is-scrolled .jas-nav { height: 66px; }
-
 .jas-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  text-align: left;
-  color: var(--jas-navy-850);
-  font-size: 1.0625rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  cursor: pointer;
-  border-radius: var(--jas-radius-sm);
-  padding: 2px;
+  gap: 0.8rem;
+  color: var(--jas-forest);
   flex: 0 0 auto;
-}
-.jas-brand small {
-  display: block;
-  font-size: 0.5rem;
-  letter-spacing: 0.185em;
-  margin-top: 0.4rem;
-  font-weight: 700;
-  color: var(--jas-ink-muted);
-}
-
-.jas-desktop-nav,
-.jas-nav-actions {
-  display: flex;
-  align-items: center;
-}
-
-.jas-desktop-nav { gap: clamp(0.35rem, 1.2vw, 1.15rem); }
-
-.jas-desktop-nav button,
-.jas-client {
-  position: relative;
-  padding: 0.5rem 0.2rem;
-  font-size: var(--jas-text-small);
-  font-weight: 600;
-  color: #3A4C4E;
+  background: transparent;
+  border: 0;
+  padding: 0;
   cursor: pointer;
-  border-radius: var(--jas-radius-xs);
-  white-space: nowrap;
-  transition: color 0.2s ease;
+  text-decoration: none;
 }
+.jas-brand-wordmark { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 4px; }
+.jas-brand-wordmark strong {
+  font-family: var(--jas-font-head);
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: var(--jas-forest);
+}
+.jas-brand-wordmark small {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #6A7A76;
+  text-transform: uppercase;
+}
+.jas-brand-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  background: var(--jas-forest);
+  color: var(--jas-gold);
+  flex: 0 0 auto;
+  border: 1px solid rgba(213,166,111,0.28);
+}
+.jas-brand-mark > img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.jas-brand-mark .jas-brand-mark-fallback { display: none; position: absolute; inset: 0; place-items: center; background: var(--jas-forest); color: var(--jas-gold); font-family: var(--jas-font-head); font-size: 1.1rem; font-weight: 700; letter-spacing: -0.06em; }
+.jas-brand-mark.is-fallback .jas-brand-mark-fallback { display: grid; }
+.jas-brand-mark .jas-brand-mark-fallback span { color: var(--jas-ivory); margin-left: 1px; }
 
-/* Sliding underline — drawn only on hover/active, never shifting layout. */
+.jas-desktop-nav, .jas-nav-actions { display: flex; align-items: center; }
+.jas-desktop-nav { gap: clamp(1rem, 2vw, 1.9rem); }
+.jas-desktop-nav button, .jas-client {
+  background: transparent;
+  border: 0;
+  font-family: var(--jas-font-head);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--jas-charcoal);
+  cursor: pointer;
+  padding: 0.5rem 0;
+  position: relative;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
 .jas-desktop-nav button::after {
   content: "";
   position: absolute;
-  left: 0.2rem;
-  right: 0.2rem;
-  bottom: 0.18rem;
+  left: 0; right: 100%; bottom: 0;
   height: 1.5px;
-  border-radius: 2px;
-  background: var(--jas-teal);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--jas-gold);
+  transition: right .25s ease;
 }
 .jas-desktop-nav button:hover::after,
-.jas-desktop-nav button:focus-visible::after { transform: scaleX(1); }
-
+.jas-desktop-nav button.is-active::after { right: 0; }
 .jas-desktop-nav button:hover,
-.jas-client:hover { color: var(--jas-teal-strong); }
+.jas-desktop-nav button.is-active,
+.jas-client:hover { color: var(--jas-forest); }
 
-.jas-nav-actions { gap: 0.9rem; flex: 0 0 auto; }
-
-.jas-client {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
+.jas-nav-actions { gap: 1rem; margin-left: auto; }
+.jas-client { display: inline-flex; align-items: center; gap: 0.35rem; color: #63726D; font-size: 0.82rem; }
 .jas-nav-cta {
-  background: var(--jas-navy-850);
-  color: #fff;
-  padding: 0.62rem 1.15rem;
-  min-height: 42px;
-  box-shadow: 0 10px 22px -14px rgba(23, 43, 58, 0.6);
+  min-height: 46px;
+  padding: 0 1.2rem;
+  gap: 1rem;
+  background: var(--jas-forest);
+  color: var(--jas-ivory);
+  border: 1px solid var(--jas-forest);
+  font-size: 0.88rem;
 }
-.jas-nav-cta:hover {
-  background: var(--jas-teal);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 26px -14px rgba(57, 127, 120, 0.7);
-}
+.jas-nav-cta:hover { background: var(--jas-gold); border-color: var(--jas-gold); color: var(--jas-forest); transform: translateY(-2px); }
+.jas-nav-cta:hover svg { color: var(--jas-forest); }
 
 .jas-menu-toggle {
   display: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-right: -6px;
-  border-radius: var(--jas-radius-sm);
-  border: 1px solid var(--jas-line);
-  background: #fff;
-  color: var(--jas-navy-850);
+  width: 46px; height: 46px;
+  border: 1px solid #CFD6CF;
+  background: #FBFAF6;
+  color: var(--jas-forest);
+  align-items: center; justify-content: center;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  margin-left: auto;
 }
-.jas-menu-toggle:hover { background: var(--jas-sage-light); border-color: var(--jas-line-strong); }
+.jas-menu-toggle:hover { background: #F0EFEB; }
 
 .jas-mobile-nav {
-  display: none;
-  /* The sheet lives inside the sticky header: cap it to the viewport and let
-     it scroll, so a short phone (320×568) never clips the last control. */
-  max-height: calc(100dvh - 66px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0.5rem var(--jas-gutter) 1.25rem;
-  background: #fff;
-  border-top: 1px solid var(--jas-line-soft);
-  box-shadow: 0 24px 40px -30px rgba(23, 43, 58, 0.5);
-}
-
-.jas-mobile-nav > button:not(.jas-nav-cta) {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  text-align: left;
-  padding: 0.95rem 0.15rem;
-  min-height: 48px;
-  border-bottom: 1px solid var(--jas-line-soft);
-  color: var(--jas-navy-850);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
+  flex-direction: column;
+  gap: 0;
+  padding: 0.75rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--jas-line);
+  background: #FBFAF6;
 }
-.jas-mobile-nav > button:not(.jas-nav-cta):hover { color: var(--jas-teal-strong); }
-
+.jas-mobile-nav button, .jas-mobile-nav a {
+  background: transparent; border: 0; border-bottom: 1px solid #E7EAE4;
+  text-align: left; padding: 0.9rem 0.25rem;
+  font-family: var(--jas-font-head); font-size: 0.96rem; font-weight: 600;
+  color: var(--jas-charcoal); cursor: pointer; min-height: 48px;
+}
 .jas-mobile-nav .jas-nav-cta {
-  width: 100%;
-  margin-top: 1.15rem;
-  min-height: 48px;
-  font-size: 0.875rem;
+  margin-top: 0.9rem; border: 1px solid var(--jas-forest); justify-content: center;
+  border-bottom: 1px solid var(--jas-forest);
 }
 
-/* --------------------------------------------------------------------------
-   6. HERO
-   -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* 6. HERO                                                                     */
+/* -------------------------------------------------------------------------- */
 .jas-hero {
   position: relative;
   background: var(--jas-ivory);
-  color: var(--jas-ink);
-  overflow: hidden;
-  border-bottom: 1px solid var(--jas-line);
+  padding: clamp(3.2rem, 5vw, 4.8rem) 0 0;
+  overflow: clip;
 }
-
-/* Quiet sage wash — depth without gradients competing with the brand navy. */
 .jas-hero::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(60rem 30rem at 82% -10%, rgba(57, 127, 120, 0.09), transparent 60%),
-    radial-gradient(40rem 24rem at -10% 110%, rgba(166, 184, 168, 0.18), transparent 65%);
+  left: 0; top: 0; width: 52%; height: 100%;
+  background: linear-gradient(120deg, rgba(255,255,255,0.55) 0%, transparent 80%);
   pointer-events: none;
 }
-
 .jas-hero-grid {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  align-items: center;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  padding-block: clamp(2.75rem, 5vw, 5rem);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: end;
+  padding-bottom: clamp(2.8rem, 5vw, 4.8rem);
 }
-
-.jas-hero-copy { min-width: 0; }
-
-.jas-hero h1 {
-  font-size: var(--jas-text-display);
+.jas-hero-copy { max-width: 42rem; padding: 0.5rem 0 1.2rem; }
+.jas-hero-copy .jas-eyebrow { margin-bottom: 1.4rem; }
+.jas-hero-copy .jas-eyebrow::before { display: none; }
+.jas-hero-copy h1 {
+  font-family: var(--jas-font-head);
+  font-size: clamp(2.8rem, 5.2vw, 4.9rem);
   line-height: 1.06;
-  letter-spacing: -0.035em;
-  font-weight: 750;
-  margin: 1.5rem 0 1.15rem;
-  color: var(--jas-navy-850);
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  color: var(--jas-forest);
+  margin: 0 0 1.4rem;
+  max-width: 11.5em;
 }
-
-.jas-hero h1 em {
-  font-style: normal;
-  color: var(--jas-teal);
-}
-
+.jas-hero-copy h1 em { font-style: normal; color: var(--jas-gold-deep); }
 .jas-hero-copy > p {
-  max-width: 34rem;
+  font-size: 1.06rem;
+  line-height: 1.85;
+  color: #5F706E;
+  max-width: 36rem;
   margin: 0;
-  font-size: var(--jas-text-lead);
-  line-height: 1.75;
-  color: var(--jas-ink-muted);
 }
-
 .jas-hero-actions {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 0.85rem 1.5rem;
+  gap: 0.9rem;
   margin-top: 2rem;
+  align-items: center;
 }
-
-.jas-hero-actions .jas-button { min-height: 50px; padding-inline: 1.5rem; }
-
 .jas-hero-note {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  margin-top: 2rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--jas-line);
-  max-width: 30rem;
-  color: var(--jas-ink-muted);
-  font-size: var(--jas-text-small);
-  line-height: 1.65;
-}
-
-.jas-note-icon {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-  border-radius: 50%;
-  background: rgba(57, 127, 120, 0.12);
-  color: var(--jas-teal-strong);
-  flex: 0 0 auto;
-}
-
-/* Service selector card ---------------------------------------------------- */
-.jas-sales-selector {
-  background: #fff;
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius-lg);
-  padding: clamp(1.25rem, 2.4vw, 2rem);
-  box-shadow: var(--jas-shadow-float);
-}
-
-.jas-sales-selector-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--jas-line);
-  color: var(--jas-ink-faint);
-  font-size: var(--jas-text-micro);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-.jas-sales-selector-top span:last-child { color: var(--jas-teal); }
-
-.jas-sales-selector-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1.35rem;
-}
-.jas-sales-selector-heading > div > span,
-.jas-service-inquiry > div > span {
-  display: block;
-  font-size: var(--jas-text-micro);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--jas-ink-faint);
-}
-
-.jas-sales-selector h2 {
-  font-size: clamp(1.45rem, 1.2rem + 0.9vw, 1.85rem);
-  line-height: 1.18;
-  letter-spacing: -0.03em;
-  font-weight: 700;
-  margin: 0.55rem 0 0;
-  color: var(--jas-navy-850);
-}
-.jas-sales-selector h2 em { font-style: normal; color: var(--jas-teal); }
-
-.jas-sales-mark {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-  border-radius: var(--jas-radius-sm);
-  background: var(--jas-sage-light);
-  color: var(--jas-navy-850);
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-.jas-sales-mark span { color: var(--jas-teal); }
-
-.jas-sales-selector > p {
-  margin: 0.9rem 0 1.25rem;
-  color: var(--jas-ink-muted);
-  font-size: var(--jas-text-small);
-  line-height: 1.65;
-}
-
-.jas-sales-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.jas-sales-options a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-width: 0;
-  min-height: 74px;
-  padding: 0.85rem 0.9rem;
-  text-align: left;
-  background: var(--jas-surface-raised);
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius-sm);
-  color: var(--jas-navy-850);
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-}
-.jas-sales-options a:hover {
-  background: #fff;
-  border-color: rgba(57, 127, 120, 0.45);
-  box-shadow: var(--jas-shadow-card);
-  transform: translateY(-1px);
-}
-.jas-sales-options a:hover svg { color: var(--jas-teal); }
-
-.jas-sales-options strong,
-.jas-sales-options small { display: block; }
-.jas-sales-options strong { font-size: 0.8125rem; font-weight: 700; letter-spacing: -0.005em; }
-.jas-sales-options small { font-size: 0.6875rem; color: var(--jas-ink-faint); margin-top: 0.3rem; line-height: 1.45; }
-.jas-sales-options svg { flex: 0 0 auto; color: var(--jas-ink-faint); transition: color 0.2s ease, transform 0.2s ease; }
-
-.jas-sales-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-top: 1.15rem;
-  color: var(--jas-teal-strong);
-  font-size: var(--jas-text-small);
-  font-weight: 700;
-  cursor: pointer;
-  transition: color 0.2s ease, gap 0.24s ease;
-}
-.jas-sales-all:hover { color: var(--jas-teal); gap: 0.65rem; }
-
-.jas-sales-options a:focus-visible,
-.jas-sales-all:focus-visible,
-.jas-service-inquiry button:focus-visible {
-  outline: 2px solid var(--jas-teal);
-  outline-offset: 3px;
-}
-
-.jas-hero-bottom {
-  position: relative;
-  display: flex;
-  align-items: center;
   gap: 0.9rem;
-  padding-block: 0.95rem;
-  border-top: 1px solid var(--jas-line);
-  color: var(--jas-ink-faint);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  margin-top: 2rem;
+  color: #6B7975;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  max-width: 34rem;
 }
-.jas-hero-bottom span:last-child { margin-left: auto; }
-.jas-bottom-line { height: 1px; width: 34px; background: var(--jas-line-strong); flex: 0 0 auto; }
+.jas-note-icon {
+  width: 22px; height: 22px;
+  display: inline-grid; place-items: center;
+  background: transparent;
+  color: var(--jas-gold-deep);
+  border: 1px solid #D7CABB;
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
 
-/* --------------------------------------------------------------------------
-   7. SERVICE CARDS
-   -------------------------------------------------------------------------- */
-.jas-services { background: #fff; color: var(--jas-ink); }
+/* Hero visual panel (reference-style editorial art card) */
+.jas-hero-visual {
+  position: relative;
+  justify-self: end;
+  width: 100%;
+  max-width: 38rem;
+  min-height: 34rem;
+  background: linear-gradient(145deg, #263B3C 0%, #142B35 72%);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--jas-ivory);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.jas-hero-visual-grid {
+  position: absolute; inset: 0;
+  opacity: .14;
+  background-image: linear-gradient(#A7B7AA 1px, transparent 1px), linear-gradient(90deg, #A7B7AA 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(115deg, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+.jas-hero-visual-ring {
+  position: absolute;
+  border: 1px solid rgba(213,166,111,0.28);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.jas-hero-visual-ring.ring-a { width: 76%; aspect-ratio: 1; right: -18%; top: -18%; }
+.jas-hero-visual-ring.ring-b { width: 60%; aspect-ratio: 1; right: -10%; top: -10%; border-color: rgba(245,242,235,0.18); }
+.jas-hero-visual-frame {
+  position: absolute; left: 11%; top: 16%; width: 72%; height: 68%;
+  border: 1px solid rgba(167,183,170,0.28);
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+.jas-hero-visual-top {
+  position: relative; z-index: 2;
+  display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start;
+}
+.jas-hero-visual-caption span {
+  display: block;
+  font-size: 10px; letter-spacing: .2em; color: var(--jas-gold); font-weight: 700; margin-bottom: 0.75rem;
+  font-family: var(--jas-font-head);
+}
+.jas-hero-visual-caption b {
+  display: block;
+  font-family: var(--jas-font-head);
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  line-height: 1.2; font-weight: 600; letter-spacing: -0.04em;
+  color: var(--jas-ivory);
+}
+.jas-hero-stamp {
+  width: 84px; height: 84px;
+  border: 1px solid var(--jas-gold);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transform: rotate(5deg);
+  color: var(--jas-ivory);
+  flex: 0 0 auto;
+  background: rgba(20,43,53,0.2);
+}
+.jas-hero-stamp strong {
+  font-family: var(--jas-font-head);
+  font-weight: 700; font-size: 1.45rem; letter-spacing: -0.06em; color: var(--jas-gold); line-height: 1;
+}
+.jas-hero-stamp i { width: 22px; height: 1px; background: var(--jas-gold); margin: 6px 0; display: block; }
+.jas-hero-stamp small { font-size: 6px; line-height: 1.45; letter-spacing: .12em; text-align: center; text-transform: uppercase; }
 
+.jas-hero-visual-list {
+  position: relative; z-index: 2;
+  list-style: none; margin: 2.5rem 0; padding: 0;
+  display: flex; flex-direction: column;
+  max-width: 25rem;
+}
+.jas-hero-visual-list li {
+  display: flex; align-items: flex-start; gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(245,242,235,0.14);
+}
+.jas-hero-visual-list li:last-child { border-bottom: 0; }
+.jas-hero-visual-list span {
+  font-family: var(--jas-font-head);
+  font-size: 0.68rem; font-weight: 800; letter-spacing: .14em;
+  color: var(--jas-gold); min-width: 1.6rem; padding-top: 0.2rem;
+}
+.jas-hero-visual-list strong {
+  display: block; font-family: var(--jas-font-head); font-size: 1rem; font-weight: 600; color: var(--jas-ivory);
+  margin-bottom: 0.2rem;
+}
+.jas-hero-visual-list small { display: block; font-size: 0.78rem; color: #C0CAC2; line-height: 1.6; }
+
+.jas-hero-visual-bottom {
+  position: relative; z-index: 2;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+  margin-top: auto;
+}
+.jas-hero-visual-bottom .coord {
+  font-size: 9px; letter-spacing: .16em; color: #CAD2CA; text-transform: uppercase;
+  font-family: var(--jas-font-head);
+}
+.jas-hero-visual-bottom .mark {
+  font-family: var(--jas-font-head);
+  font-size: 2.5rem; font-weight: 700; color: rgba(245,242,235,0.08);
+  line-height: 1; letter-spacing: -0.05em;
+}
+
+/* Hero foot bar */
+.jas-hero-bottom {
+  width: min(100% - (var(--jas-gutter) * 2), var(--jas-container));
+  margin-inline: auto;
+  min-height: 52px;
+  padding: 0.9rem 0;
+  border-top: 1px solid rgba(20,43,53,0.16);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  color: #71807A; font-size: 10px; letter-spacing: .13em; font-weight: 700;
+  font-family: var(--jas-font-head); text-transform: uppercase;
+}
+.jas-hero-bottom a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 0.6rem; }
+.jas-hero-bottom a:hover { color: var(--jas-forest); }
+.jas-hero-bottom a b { color: #AF7B4A; font-size: 1rem; line-height: 1; }
+.jas-bottom-line { flex: 1; height: 1px; background: rgba(20,43,53,0.1); display: none; }
+
+/* -------------------------------------------------------------------------- */
+/* 6b. PROOF STRIP                                                             */
+/* -------------------------------------------------------------------------- */
+.jas-proof-strip {
+  background: var(--jas-charcoal);
+  color: var(--jas-ivory);
+  padding: 1.5rem 0;
+}
+.jas-proof-inner {
+  width: min(100% - (var(--jas-gutter) * 2), 86.25rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1.1fr auto;
+  gap: 1.5rem;
+  align-items: center;
+}
+.jas-proof-intro {
+  font-family: var(--jas-font-head);
+  font-size: 1.2rem;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--jas-ivory);
+}
+.jas-proof-intro em { font-style: normal; color: var(--jas-gold); }
+.jas-proof-item {
+  min-height: 52px;
+  padding-left: 1.1rem;
+  border-left: 1px solid rgba(255,255,255,0.18);
+  display: flex; flex-direction: column; justify-content: center; gap: 3px;
+}
+.jas-proof-item > span { font-size: 9px; letter-spacing: .14em; color: var(--jas-gold); font-weight: 700; font-family: var(--jas-font-head); }
+.jas-proof-item b { font-family: var(--jas-font-head); font-size: 0.92rem; font-weight: 700; color: var(--jas-ivory); }
+.jas-proof-item small { font-size: 0.72rem; color: #C0CAC2; }
+.jas-proof-side { color: #C4CDC5; font-size: 10px; letter-spacing: .15em; white-space: nowrap; font-family: var(--jas-font-head); font-weight: 600; }
+.jas-proof-side i { font-style: normal; color: var(--jas-gold); padding: 0 4px; }
+
+/* -------------------------------------------------------------------------- */
+/* 7. SERVICE CARDS (reference card style)                                     */
+/* -------------------------------------------------------------------------- */
+.jas-services { background: var(--jas-ivory); }
 .jas-service-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.9rem, 1.6vw, 1.35rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.25rem;
 }
-
+@media (max-width: 1320px) {
+  .jas-service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .jas-service-card {
+  background: #FCFBF8;
+  border: 1px solid #D8DED8;
+  padding: 1.6rem 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius);
-  box-shadow: var(--jas-shadow-xs);
-  transition: border-color 0.24s ease, box-shadow 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.jas-service-card:hover {
-  border-color: rgba(57, 127, 120, 0.4);
-  box-shadow: var(--jas-shadow-card-hover);
-  transform: translateY(-4px);
+.jas-service-card::before {
+  content: "";
+  position: absolute; left: 0; top: 0; width: 100%; height: 3px;
+  background: linear-gradient(90deg, var(--jas-gold), #DCC09B);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .28s ease;
 }
+.jas-service-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(20,43,53,0.08); border-color: #C9D5CD; }
+.jas-service-card:hover::before { transform: scaleX(1); }
 
-.jas-service-image {
-  display: block;
-  width: 100%;
-  height: 118px;
-  object-fit: cover;
-  background: var(--jas-sage-light);
-  border-bottom: 1px solid var(--jas-line-soft);
-  /* Photos are decorative; a light sage wash keeps them tonally on-brand. */
-  filter: saturate(0.92);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.jas-service-card:hover .jas-service-image { transform: scale(1.035); }
-
-.jas-service-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 1.15rem 1.2rem 1.3rem;
-}
+/* hide old image when using reference card style; we restyle card */
+.jas-service-image { display: none; }
+.jas-service-body { display: flex; flex-direction: column; min-height: 100%; }
 
 .jas-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--jas-ink-faint);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  margin-bottom: 1.4rem;
 }
-
 .jas-service-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--jas-radius-sm);
-  background: var(--jas-sage-light);
-  color: var(--jas-teal-strong);
-  transition: background-color 0.24s ease, color 0.24s ease;
+  width: 42px; height: 42px;
+  display: inline-grid; place-items: center;
+  color: var(--jas-forest);
+  flex: 0 0 auto;
 }
-.jas-service-card:hover .jas-service-icon { background: rgba(57, 127, 120, 0.13); color: var(--jas-teal); }
-
+.jas-service-icon svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 1.4; fill: none; }
+.jas-card-top > span:last-child {
+  font-family: var(--jas-font-head);
+  font-size: 0.68rem; font-weight: 800; letter-spacing: .14em; color: #74827D;
+}
 .jas-service-card h3 {
-  font-size: var(--jas-text-h3);
-  line-height: 1.3;
-  letter-spacing: -0.018em;
-  font-weight: 700;
-  margin: 1.1rem 0 0.55rem;
-  color: var(--jas-navy-850);
-  min-height: 2.6em;
+  font-family: var(--jas-font-head);
+  font-size: 1.55rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--jas-forest);
+  margin: 0 0 0.75rem;
 }
-
-.jas-service-card > p,
-.jas-service-body > p {
-  margin: 0;
-  font-size: var(--jas-text-small);
-  line-height: 1.65;
-  color: var(--jas-ink-muted);
+.jas-service-card .jas-service-body > p {
+  color: #687773;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  margin: 0 0 1rem;
+  max-width: 24rem;
 }
-
-.jas-card-features {
-  display: grid;
-  gap: 0.5rem;
-  margin: 1.1rem 0 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px dashed var(--jas-line);
+.jas-card-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; flex: 1; }
+.jas-card-features li {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #E5E8E2;
+  font-size: 0.86rem; line-height: 1.65; color: #425556;
 }
-.jas-card-features div {
-  display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  color: var(--jas-ink-muted);
-}
-.jas-card-features svg { flex: 0 0 auto; margin-top: 2px; color: var(--jas-teal); }
+.jas-card-features li:last-child { border-bottom: 0; }
+.jas-card-features li svg { color: #B07A47; flex: 0 0 auto; margin-top: 0.2rem; }
 
 .jas-card-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  width: 100%;
   margin-top: auto;
-  padding: 0.7rem 0 0;
-  border-top: 1px solid var(--jas-line-soft);
-  text-align: left;
-  color: var(--jas-teal-strong);
-  font-size: var(--jas-text-small);
-  font-weight: 700;
-  cursor: pointer;
-  transition: color 0.2s ease;
+  padding-top: 1.1rem;
+  display: inline-flex; align-items: center; gap: 0.65rem;
+  color: var(--jas-forest);
+  font-family: var(--jas-font-head);
+  font-size: 0.84rem; font-weight: 700;
+  text-decoration: none;
+  border: 0; background: transparent; cursor: pointer;
+  transition: gap .2s ease, color .2s ease;
 }
-.jas-card-link:hover { color: var(--jas-teal); }
-.jas-card-link svg { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-.jas-card-link:hover svg { transform: translate(3px, -3px); }
+.jas-card-link:hover { color: var(--jas-gold-deep); gap: 0.85rem; }
+.jas-card-link svg { color: #B07A47; }
 
-.jas-service-note {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  color: var(--jas-ink-faint);
-  font-size: var(--jas-text-small);
-  line-height: 1.6;
-}
-.jas-service-note span { color: var(--jas-teal); flex: 0 0 auto; }
-
-/* "Not sure where to start?" panel ---------------------------------------- */
 .jas-service-inquiry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
-  margin-top: 1.25rem;
-  padding: clamp(1.1rem, 2.2vw, 1.6rem) clamp(1.15rem, 2.4vw, 1.9rem);
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius);
-  background: var(--jas-surface-raised);
+  margin-top: 1.6rem;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid #D9DFD8;
+  background: #FCFBF8;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
 }
-
-.jas-service-inquiry > div > span {
-  display: block;
-  font-size: var(--jas-text-micro);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--jas-teal);
+.jas-service-inquiry span {
+  display: block; font-size: 0.65rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+  color: #7A8681; font-family: var(--jas-font-head); margin-bottom: 0.35rem;
 }
 .jas-service-inquiry strong {
-  display: block;
-  margin-top: 0.45rem;
-  font-size: clamp(1.05rem, 0.98rem + 0.4vw, 1.25rem);
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--jas-navy-850);
+  display: block; font-family: var(--jas-font-head); font-size: 1.1rem; color: var(--jas-forest); font-weight: 700;
 }
-.jas-service-inquiry p {
-  margin: 0.35rem 0 0;
-  color: var(--jas-ink-muted);
-  font-size: var(--jas-text-small);
-  line-height: 1.6;
+.jas-service-inquiry p { margin: 0.25rem 0 0; color: #687773; font-size: 0.84rem; line-height: 1.7; }
+.jas-service-note {
+  margin-top: 1rem;
+  color: #6A7774;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  display: flex; gap: 0.6rem; align-items: flex-start;
 }
+.jas-service-note span { color: var(--jas-gold-deep); font-weight: 700; }
+.jas-services-all { margin-top: 1.5rem; }
 
-.jas-service-inquiry .jas-button { flex: 0 0 auto; }
-
-/* --------------------------------------------------------------------------
-   8. WHY US
-   -------------------------------------------------------------------------- */
-.jas-why { background: var(--jas-sage-light); color: var(--jas-ink); }
-
+/* -------------------------------------------------------------------------- */
+/* 8. WHY US / ABOUT                                                           */
+/* -------------------------------------------------------------------------- */
+.jas-why { background: var(--jas-ivory); }
 .jas-why-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: clamp(2rem, 5vw, 4.5rem);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 4vw, 5rem);
   align-items: start;
 }
-
 .jas-why-intro {
-  max-width: 32rem;
-  margin-top: 1.25rem;
-  color: var(--jas-ink-muted);
-  font-size: var(--jas-text-body);
-  line-height: 1.75;
-}
-
-.jas-why-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 1rem;
-  margin-right: 1.25rem;
-  color: var(--jas-teal-strong);
-  font-size: var(--jas-text-small);
-  font-weight: 650;
-  transition: color 0.2s ease, gap 0.24s ease;
-}
-.jas-why-link:hover { color: var(--jas-teal); gap: 0.55rem; }
-
-.jas-principles {
-  display: grid;
-  border-top: 1px solid rgba(23, 43, 58, 0.12);
-  margin-top: 1.75rem;
-}
-.jas-principles > div:last-child .jas-principle { border-bottom: 1px solid rgba(23, 43, 58, 0.12); }
-
-.jas-principle {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1.15rem 0.25rem;
-  border-bottom: 1px solid rgba(23, 43, 58, 0.12);
-  transition: background-color 0.24s ease, padding-left 0.24s ease;
-}
-.jas-principle:hover { background: rgba(255, 255, 255, 0.5); padding-left: 0.75rem; }
-
-.jas-principle > span {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  border-radius: var(--jas-radius-sm);
-  background: #fff;
-  color: var(--jas-teal-strong);
-  box-shadow: var(--jas-shadow-xs);
-}
-
-.jas-principle h3 {
-  font-size: 1.0125rem;
-  font-weight: 700;
-  letter-spacing: -0.012em;
-  margin: 0;
-  color: var(--jas-navy-850);
-}
-.jas-principle p {
-  margin: 0.28rem 0 0;
+  color: #5D6D68;
+  font-size: 1rem;
+  line-height: 1.9;
+  margin: 1.3rem 0 1.4rem;
   max-width: 34rem;
-  color: var(--jas-ink-muted);
-  font-size: var(--jas-text-small);
-  line-height: 1.65;
 }
-.jas-principle small {
-  margin-left: auto;
-  padding-top: 0.2rem;
-  color: var(--jas-ink-faint);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  flex: 0 0 auto;
+.jas-why-link {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #B8A285;
+  color: var(--jas-forest);
+  font-family: var(--jas-font-head);
+  font-size: 0.86rem; font-weight: 700;
+  text-decoration: none;
+  margin-right: 1.5rem;
+  margin-bottom: 0.75rem;
 }
+.jas-why-link:hover { color: var(--jas-gold-deep); }
+.jas-why-link svg { color: #B07A47; }
 
-/* --------------------------------------------------------------------------
-   9. PROCESS (dark band)
-   -------------------------------------------------------------------------- */
-.jas-process { background: var(--jas-navy-850); color: var(--jas-ink-on-dark); }
-.jas-process h2, .jas-process h3 { color: var(--jas-ink-on-dark); }
-.jas-process h2 em { color: #9AD0BD; }
+.jas-principles { display: flex; flex-direction: column; gap: 0; border-top: 1px solid #D9DED6; }
+.jas-principle {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem 1.1rem;
+  align-items: start;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid #D9DED6;
+}
+.jas-principle > span {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  color: var(--jas-forest);
+  border: 1px solid #D6DDD7;
+  background: #FBFAF6;
+}
+.jas-principle h3 {
+  font-family: var(--jas-font-head);
+  font-size: 1.02rem; font-weight: 700; color: var(--jas-forest);
+  margin: 0 0 0.3rem; letter-spacing: -0.02em;
+}
+.jas-principle p { margin: 0; color: #687773; font-size: 0.86rem; line-height: 1.75; }
+.jas-principle small { font-family: var(--jas-font-head); font-size: 0.68rem; font-weight: 800; color: #A97849; letter-spacing: .1em; padding-top: 0.3rem; }
 
+/* About visual (reference monogram composition) */
+.jas-about-visual {
+  min-height: 30rem;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #263B3C 0%, #142B35 75%);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--jas-ivory);
+}
+.jas-about-visual::before {
+  content:""; position:absolute; right:-17%; top:-18%; width:75%; aspect-ratio:1;
+  border:1px solid rgba(213,166,111,0.32); border-radius:50%;
+}
+.jas-about-visual::after {
+  content:""; position:absolute; right:-7%; top:-8%; width:56%; aspect-ratio:1;
+  border:1px solid rgba(167,183,170,0.25); border-radius:50%;
+}
+.jas-about-visual-geo { position:absolute; inset:0; pointer-events:none; }
+.jas-about-visual-geo::before {
+  content:""; position:absolute; left:13%; right:13%; top:17%; bottom:17%;
+  border:1px solid rgba(167,183,170,0.22); transform: rotate(-7deg);
+}
+.jas-about-index {
+  position:absolute; top:2rem; left:2rem; z-index:2;
+  color:#C4D0C7; font-size:10px; letter-spacing:.16em; font-family: var(--jas-font-head); font-weight: 700;
+}
+.jas-about-monogram { position:relative; z-index:1; width:178px; height:178px; filter: drop-shadow(0 22px 30px rgba(6,24,29,0.35)); }
+.jas-about-quote {
+  position:absolute; left:2rem; bottom:2rem; z-index:2;
+  max-width: 18rem; display:flex; align-items:flex-start; gap:0.7rem;
+}
+.jas-about-quote > span { color:var(--jas-gold); font-family: var(--jas-font-head); font-size:2.5rem; line-height:.9; }
+.jas-about-quote p { margin:0.25rem 0 0; color:var(--jas-ivory); font-family:var(--jas-font-head); font-size:1.2rem; line-height:1.35; font-weight:600; letter-spacing:-0.04em; }
+.jas-about-coord { position:absolute; right:1.8rem; bottom:2.2rem; z-index:2; color:#AAB9AF; font-size:9px; letter-spacing:.15em; font-family: var(--jas-font-head); font-weight: 700; }
+.jas-about-coord i { font-style:normal; color: var(--jas-gold); }
+
+/* -------------------------------------------------------------------------- */
+/* 9. PROCESS (dark band)                                                      */
+/* -------------------------------------------------------------------------- */
+.jas-process {
+  background: var(--jas-forest);
+  color: var(--jas-ivory);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.jas-process .jas-kicker { color: #C6D0C8; }
+.jas-process .jas-kicker span { color: var(--jas-gold); }
+.jas-process h2 { color: var(--jas-ivory); }
+.jas-process h2 em { color: var(--jas-gold); }
 .jas-process-intro {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.8fr);
+  gap: 2rem;
   align-items: end;
-  gap: clamp(1.5rem, 4vw, 4rem);
+  margin-bottom: 2.5rem;
 }
-.jas-process-intro > div:last-child { max-width: 28rem; justify-self: end; }
-.jas-process-intro p {
-  margin: 0;
-  color: var(--jas-ink-on-dark-muted);
-  font-size: var(--jas-text-small);
-  line-height: 1.75;
-}
-
+.jas-process-intro p { color: #C4D0C8; font-size: 1rem; line-height: 1.85; max-width: 32rem; margin: 0; }
 .jas-process-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.15rem;
-  min-height: 44px;
-  color: #fff;
-  font-size: var(--jas-text-small);
-  font-weight: 700;
-  cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
-  transition: color 0.2s ease, gap 0.24s ease, border-color 0.2s ease;
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  margin-top: 1.25rem;
+  color: var(--jas-gold);
+  font-family: var(--jas-font-head); font-size: 0.86rem; font-weight: 700;
+  text-decoration: none; border-bottom: 1px solid rgba(213,166,111,0.4); padding-bottom: 4px;
 }
-.jas-process-link:hover { color: #9AD0BD; gap: 0.7rem; border-color: #9AD0BD; }
-
+.jas-process-link:hover { color: var(--jas-gold-soft); }
 .jas-process-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.75rem);
-  margin-top: clamp(2.25rem, 4vw, 3.5rem);
+  gap: 0;
+  border-top: 1px solid rgba(255,255,255,0.14);
+  list-style: none; padding: 0; margin: 0;
 }
-
-.jas-step {
-  position: relative;
-  height: 100%;
-  padding: 1.35rem 1.25rem 1.4rem;
-  border: 1px solid var(--jas-hairline-dark);
-  border-radius: var(--jas-radius);
-  background: rgba(255, 255, 255, 0.035);
-  transition: background-color 0.26s ease, border-color 0.26s ease, transform 0.26s ease;
-}
-.jas-step:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(154, 208, 189, 0.4);
-  transform: translateY(-2px);
-}
-
+.jas-step { padding: 1.5rem 1.5rem 0 0; margin-right: 1.5rem; }
+.jas-process-grid li:not(:last-child) .jas-step { border-right: 1px solid rgba(255,255,255,0.12); }
 .jas-step-number {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #9AD0BD;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--jas-font-head);
+  font-size: 0.72rem; font-weight: 800; letter-spacing: .16em; color: var(--jas-gold);
+  display: block; margin-bottom: 1rem;
 }
-
-.jas-step-rule {
-  position: relative;
-  height: 1px;
-  margin: 0.9rem 0 1rem;
-  background: rgba(255, 255, 255, 0.16);
-}
-.jas-step-rule i {
-  position: absolute;
-  top: -2.5px;
-  left: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #9AD0BD;
-}
-
+.jas-step-rule { display: none; }
 .jas-step h3 {
-  font-size: 1rem;
-  font-weight: 650;
-  line-height: 1.35;
-  letter-spacing: -0.008em;
-  margin: 0;
+  font-family: var(--jas-font-head);
+  font-size: 1.25rem; line-height: 1.25; font-weight: 600; color: var(--jas-ivory);
+  margin: 0 0 0.75rem; letter-spacing: -0.03em;
 }
-.jas-step p {
-  margin: 0.5rem 0 0;
-  color: var(--jas-ink-on-dark-muted);
-  font-size: var(--jas-text-small);
-  line-height: 1.7;
-}
+.jas-step p { color: #C1CCC8; font-size: 0.88rem; line-height: 1.8; margin: 0; max-width: 18rem; }
 
-/* --------------------------------------------------------------------------
-   10. TOOLS (free tools)
-   -------------------------------------------------------------------------- */
-.jas-tools { background: var(--jas-ivory); color: var(--jas-ink); }
-
-.jas-tools-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.9rem, 1.6vw, 1.25rem);
-}
-
-.jas-tool-card {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  min-height: 104px;
-  padding: 1.25rem 1.35rem;
-  text-align: left;
-  background: #fff;
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius);
-  box-shadow: var(--jas-shadow-xs);
-  cursor: pointer;
-  transition: border-color 0.24s ease, box-shadow 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.jas-tool-card:hover,
-.jas-tool-card[aria-expanded="true"] {
-  border-color: rgba(57, 127, 120, 0.42);
-  box-shadow: var(--jas-shadow-card);
-  transform: translateY(-2px);
-}
-
-.jas-tool-card > svg:last-child { margin-left: auto; color: var(--jas-teal); flex: 0 0 auto; }
-
-.jas-tool-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  border-radius: var(--jas-radius-sm);
-  background: var(--jas-sage-light);
-  color: var(--jas-teal-strong);
-}
-
-.jas-tool-card strong,
-.jas-tool-card small { display: block; }
-.jas-tool-card strong {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.008em;
-  color: var(--jas-navy-850);
-}
-.jas-tool-card small {
-  margin-top: 0.25rem;
-  font-size: var(--jas-text-small);
-  line-height: 1.55;
-  color: var(--jas-ink-muted);
-}
-
-.jas-tools-disclaimer {
-  margin: 1rem 0 0;
-  font-size: var(--jas-text-small);
-  color: var(--jas-ink-faint);
-  line-height: 1.6;
-}
-
-/* Expanded tool panel — replaces the previous flat full-bleed block. */
-.jas-tool-panel {
-  margin-top: clamp(1.25rem, 2.4vw, 2rem);
-  padding-block: clamp(1.5rem, 3vw, 2.5rem);
-  background: #fff;
+/* -------------------------------------------------------------------------- */
+/* 10. FREE TOOLS / TOOLS BAND                                                 */
+/* -------------------------------------------------------------------------- */
+.jas-free-tools { background: #FFFFFF; }
+.jas-tools-band {
+  padding-block: var(--jas-section-y);
+  background: #FFFFFF;
   border-top: 1px solid var(--jas-line);
   border-bottom: 1px solid var(--jas-line);
+  scroll-margin-top: 96px;
 }
+.jas-tools-band > .jas-wrap > * + * { margin-top: clamp(1.25rem, 3vw, 2rem); }
+.jas-tools-band h2, .jas-docs-band h2 { font-size: var(--jas-text-h2); }
 
-.jas-tool-panel-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--jas-line-soft);
-  margin-bottom: 1.35rem;
-}
-.jas-tool-panel-top > span {
-  font-size: var(--jas-text-micro);
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  color: var(--jas-teal-strong);
-}
-.jas-tool-panel-top > button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 38px;
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--jas-line-strong);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--jas-navy-850);
-  font-size: 0.75rem;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-.jas-tool-panel-top > button:hover { background: var(--jas-sage-light); border-color: var(--jas-teal); }
-
-/* --------------------------------------------------------------------------
-   11. RESOURCES
-   -------------------------------------------------------------------------- */
-.jas-resources {
-  background: #fff;
-  border-top: 1px solid var(--jas-line);
-  padding-block: var(--jas-section-y);
-  scroll-margin-top: 88px;
-}
-
+/* -------------------------------------------------------------------------- */
+/* 11. RESOURCES STRIP                                                         */
+/* -------------------------------------------------------------------------- */
+.jas-resources { background: var(--jas-ivory); padding: 2.5rem 0 0; border-top: 1px solid var(--jas-line); }
 .jas-resource-links {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
+  display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem;
+  padding: 0 0 2rem;
+  border-bottom: 1px solid var(--jas-line);
 }
-.jas-resource-links button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 64px;
-  padding: 0.9rem 1rem;
-  text-align: left;
-  background: var(--jas-surface-raised);
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius-sm);
-  color: var(--jas-navy-850);
-  font-size: var(--jas-text-small);
-  font-weight: 650;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+.jas-resource-links button,
+.jas-resource-links a {
+  background: transparent; border: 0; padding: 0.6rem 0;
+  font-family: var(--jas-font-head); font-size: 0.86rem; font-weight: 700;
+  color: var(--jas-forest); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  border-bottom: 1px solid transparent;
+  transition: color .2s ease, border-color .2s ease;
+  text-decoration: none;
 }
 .jas-resource-links button:hover,
-.jas-resource-links button[aria-expanded="true"] {
-  background: #fff;
-  border-color: rgba(57, 127, 120, 0.45);
-  color: var(--jas-teal-strong);
-  transform: translateY(-1px);
+.jas-resource-links a:hover { color: var(--jas-gold-deep); border-color: #C9A47A; }
+.jas-resource-links button[aria-expanded="true"] { color: var(--jas-gold-deep); border-color: var(--jas-gold); }
+.jas-resource-panel { background: #fff; padding: 0 0 1rem; border-bottom: 1px solid var(--jas-line); }
+.jas-tool-panel-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 0;
+  font-family: var(--jas-font-head); font-size: 0.72rem; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: #74827D;
 }
-.jas-resource-links svg { flex: 0 0 auto; color: var(--jas-teal); }
-
-.jas-resource-panel {
-  margin-top: clamp(1.5rem, 3vw, 2.5rem);
-  border-top: 1px solid var(--jas-line);
-  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+.jas-tool-panel-top button {
+  background: transparent; border: 0; color: var(--jas-forest); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font: inherit; letter-spacing: inherit; text-transform: inherit;
 }
+.jas-tool-panel-top button:hover { color: var(--jas-gold-deep); }
 
-/* --------------------------------------------------------------------------
-   12. INDUSTRIES
-   -------------------------------------------------------------------------- */
-.jas-industry { background: var(--jas-ivory); color: var(--jas-ink); }
-
-.jas-industry-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.9rem, 1.6vw, 1.25rem);
-}
-.jas-industry-grid > div { height: 100%; }
-
+/* -------------------------------------------------------------------------- */
+/* 12. INDUSTRIES                                                              */
+/* -------------------------------------------------------------------------- */
+.jas-industry { background: #FFFFFF; }
+.jas-industry-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1.25rem; }
 .jas-industry-grid article {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 1.35rem 1.25rem;
-  background: #fff;
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius);
-  box-shadow: var(--jas-shadow-xs);
-  transition: box-shadow 0.26s ease, border-color 0.24s ease, transform 0.26s ease;
+  padding: 1.4rem 0;
+  border-top: 1px solid #D9DFD8;
 }
-.jas-industry-grid article:hover {
-  border-color: rgba(57, 127, 120, 0.4);
-  box-shadow: var(--jas-shadow-card);
-  transform: translateY(-3px);
+.jas-industry-grid .jas-tool-icon,
+.jas-tool-icon {
+  width: 40px; height: 40px; display: inline-grid; place-items: center;
+  color: var(--jas-forest); margin-bottom: 1rem;
 }
 .jas-industry-grid h3 {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin: 1rem 0 0.5rem;
-  color: var(--jas-navy-850);
+  font-family: var(--jas-font-head); font-size: 1.1rem; font-weight: 700;
+  color: var(--jas-forest); margin: 0 0 0.6rem; letter-spacing: -0.02em;
 }
-.jas-industry-grid p {
-  margin: 0;
-  font-size: var(--jas-text-small);
-  line-height: 1.65;
-  color: var(--jas-ink-muted);
+.jas-industry-grid p { color: #687773; font-size: 0.88rem; line-height: 1.75; margin: 0 0 0.9rem; }
+.jas-industry-grid a {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  color: var(--jas-forest); font-family: var(--jas-font-head); font-size: 0.8rem; font-weight: 700;
+  text-decoration: none;
 }
-.jas-industry-grid button {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-top: auto;
-  padding-top: 1.1rem;
-  color: var(--jas-teal-strong);
-  font-size: var(--jas-text-small);
-  font-weight: 650;
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.2s ease, gap 0.24s ease;
-}
-.jas-industry-grid button:hover { color: var(--jas-teal); gap: 0.55rem; }
+.jas-industry-grid a:hover { color: var(--jas-gold-deep); }
 
-/* --------------------------------------------------------------------------
-   13. FAQ
-   -------------------------------------------------------------------------- */
-.jas-faq { background: var(--jas-ivory); color: var(--jas-ink); border-top: 1px solid var(--jas-line); }
-
-.jas-faq-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: clamp(1.5rem, 5vw, 4.5rem);
-  align-items: start;
+/* -------------------------------------------------------------------------- */
+/* 13. FAQ                                                                     */
+/* -------------------------------------------------------------------------- */
+.jas-faq { background: var(--jas-ivory); }
+.jas-faq-list { display: flex; flex-direction: column; border-top: 1px solid #D8DED8; }
+.jas-faq-item { border-bottom: 1px solid #D8DED8; }
+.jas-faq-trigger {
+  width: 100%; text-align: left; background: transparent; border: 0; padding: 1.2rem 0;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  cursor: pointer; color: var(--jas-forest);
+  font-family: var(--jas-font-head); font-size: 1rem; font-weight: 600; line-height: 1.5;
 }
+.jas-faq-trigger:hover { color: var(--jas-gold-deep); }
+.jas-faq-trigger svg { flex: 0 0 auto; color: #A97849; margin-top: 0.2rem; }
+.jas-faq-answer { padding: 0 2rem 1.3rem 0; color: #5E6E6C; font-size: 0.92rem; line-height: 1.85; }
+.jas-faq-answer p { margin: 0; }
 
-.jas-faq-intro {
-  max-width: 26rem;
-  margin-top: 1.25rem;
-  color: var(--jas-ink-muted);
-  font-size: var(--jas-text-body);
-  line-height: 1.75;
-}
-
-.jas-faq-list {
-  border-top: 1px solid var(--jas-line-strong);
-}
-.jas-faq-item { border-bottom: 1px solid var(--jas-line-strong); }
-
-.jas-faq-item button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  width: 100%;
-  min-height: 60px;
-  padding: 1.1rem 0.15rem;
-  text-align: left;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  line-height: 1.45;
-  color: var(--jas-navy-850);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-.jas-faq-item button:hover { color: var(--jas-teal-strong); }
-.jas-faq-item button svg { flex: 0 0 auto; color: var(--jas-teal); }
-.jas-faq-item p {
-  margin: 0;
-  padding: 0 1.5rem 1.35rem 0.15rem;
-  color: var(--jas-ink-muted);
-  font-size: var(--jas-text-body);
-  line-height: 1.75;
-}
-
-/* --------------------------------------------------------------------------
-   14. MID-PAGE CTA
-   -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
+/* 14. MID CTA                                                                 */
+/* -------------------------------------------------------------------------- */
 .jas-mid-cta {
-  background: var(--jas-navy-850);
-  color: var(--jas-ink-on-dark);
-  padding-block: clamp(2.75rem, 5vw, 4.5rem);
+  background: var(--jas-charcoal);
+  color: var(--jas-ivory);
+  padding: clamp(3.5rem, 5vw, 5.5rem) 0;
   position: relative;
   overflow: hidden;
 }
 .jas-mid-cta::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(34rem 20rem at 85% 130%, rgba(57, 127, 120, 0.4), transparent 70%);
-  pointer-events: none;
+  content:""; position:absolute; right:-5%; top:-20%; width: 30rem; aspect-ratio:1;
+  border: 1px solid rgba(213,166,111,0.16); border-radius: 50%; pointer-events:none;
 }
 .jas-mid-cta-inner {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.75rem 2.5rem;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem;
 }
-.jas-mid-cta h2 { color: #fff; font-size: var(--jas-text-h2); margin-top: 0.9rem; }
-.jas-mid-cta h2 em { color: #9AD0BD; }
-.jas-mid-cta p {
-  margin: 0.75rem 0 0;
-  max-width: 34rem;
-  color: var(--jas-ink-on-dark-muted);
-  font-size: var(--jas-text-body);
-  line-height: 1.7;
-}
-.jas-mid-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.9rem 1.4rem;
-  flex: 0 0 auto;
-}
-.jas-mid-actions > a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  color: #DCEBE2;
-  font-size: var(--jas-text-small);
-  font-weight: 650;
-  transition: color 0.2s ease;
-}
-.jas-mid-actions > a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
-
-/* --------------------------------------------------------------------------
-   15. CONTACT
-   -------------------------------------------------------------------------- */
-.jas-contact { background: #fff; border-top: 1px solid var(--jas-line); padding-block: var(--jas-section-y); }
-.jas-contact h2 em { color: var(--jas-teal); }
-
-.jas-contact-panel {
-  background: var(--jas-surface-raised);
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius-lg);
-  padding: clamp(1.1rem, 2.4vw, 1.85rem);
-}
-
-.jas-contact-panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 0.9rem;
-  margin-bottom: 1.15rem;
-  border-bottom: 1px solid var(--jas-line);
-}
-.jas-contact-panel-head h3 {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.012em;
-  margin: 0;
-  color: var(--jas-navy-850);
-}
-.jas-contact-panel-head small {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--jas-ink-faint);
-}
-.jas-contact-badge {
-  flex: 0 0 auto;
-  padding: 0.3rem 0.55rem;
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius-xs);
-  background: #fff;
-  color: var(--jas-teal-strong);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-/* WhatsApp-first contact panel. Replaces the former enquiry form styling. */
-.jas-wa-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-}
-
-.jas-wa-panel-lead {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.95rem 1rem;
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius-md);
-  background: #fff;
-}
-.jas-wa-panel-icon {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: rgba(57, 127, 120, 0.1);
-  border: 1px solid rgba(57, 127, 120, 0.22);
-  color: var(--jas-teal-strong);
-}
-.jas-wa-panel-title {
-  margin: 0;
-  font-family: var(--jas-font-display, inherit);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: -0.012em;
-  color: var(--jas-navy-850);
-}
-.jas-wa-panel-sub {
-  margin: 0.2rem 0 0;
-  font-size: 0.75rem;
-  line-height: 1.55;
-  color: var(--jas-ink-muted);
-}
-
-.jas-wa-panel-cta {
-  width: 100%;
-  min-height: 52px;
-  justify-content: center;
-  font-size: 0.9375rem;
-}
-
-/* Secondary WhatsApp action inside the dark practice-information card. */
-.jas-contact-secondary-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 46px;
-  padding: 0.65rem 1rem;
-  border-radius: var(--jas-radius-md);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font-size: 0.78125rem;
-  font-weight: 700;
-  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.jas-contact-secondary-cta svg:first-child { color: #91D1B6; }
-.jas-contact-secondary-cta:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: translateY(-1px);
-}
-
-.jas-wa-steps,
-.jas-wa-quick {
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--jas-line);
-}
-.jas-wa-steps-title {
-  margin: 0 0 0.7rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--jas-ink-faint);
-}
-.jas-wa-steps ol {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.jas-wa-steps li {
-  display: flex;
-  gap: 0.65rem;
-  font-size: 0.8125rem;
-  line-height: 1.6;
-  color: var(--jas-ink-muted);
-}
-.jas-wa-step-num {
-  flex: 0 0 auto;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--jas-teal-strong);
-  padding-top: 0.2rem;
-}
-
-.jas-wa-quick ul {
-  display: grid;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 640px) {
-  .jas-wa-quick ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .jas-wa-quick li:last-child { grid-column: span 2; }
-}
-.jas-wa-quick a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 46px;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--jas-line);
-  border-radius: var(--jas-radius-sm);
-  background: #fff;
-  color: var(--jas-navy-850);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.jas-wa-quick a:hover {
-  border-color: rgba(57, 127, 120, 0.45);
-  box-shadow: var(--jas-shadow-card);
-  transform: translateY(-1px);
-}
-.jas-wa-quick a svg { flex: 0 0 auto; color: var(--jas-ink-faint); transition: color 0.2s ease; }
-.jas-wa-quick a:hover svg { color: var(--jas-teal); }
-
-/* Inline WhatsApp text action used inside cards and list rows. */
-.jas-wa-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: var(--jas-text-small);
-  font-weight: 700;
-  color: var(--jas-teal-strong);
-  transition: color 0.2s ease, gap 0.24s ease;
-}
-.jas-wa-link:hover { color: var(--jas-teal); gap: 0.5rem; }
-
-.jas-wa-plain {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-weight: 700;
-  color: var(--jas-teal-strong);
-  cursor: pointer;
-}
-
-/* --------------------------------------------------------------------------
-   16. FOOTER
-   -------------------------------------------------------------------------- */
-.jas-footer {
-  background: var(--jas-navy-950);
-  color: var(--jas-ink-on-dark);
-  padding: clamp(3rem, 5vw, 4.5rem) 0 1.5rem;
-}
-.jas-footer h2 { color: #fff; }
-.jas-footer h2 em { color: #9AD0BD; }
-
-.jas-footer-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.75rem 2.5rem;
-  padding-bottom: clamp(1.75rem, 3vw, 2.75rem);
-  border-bottom: 1px solid var(--jas-hairline-dark);
-}
-
-.jas-footer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
-  gap: clamp(1.75rem, 4vw, 3.5rem);
-  padding-block: clamp(2rem, 3.5vw, 3rem);
-}
-
-.jas-brand-footer { color: #fff; }
-.jas-brand-footer small { color: var(--jas-ink-on-dark-muted); }
-.jas-brand-footer .jas-brand-mark { background: #E1EDE0; color: var(--jas-navy-850); }
-.jas-brand-footer p {
-  max-width: 22rem;
-  margin: 1.1rem 0 0;
-  font-size: var(--jas-text-small);
-  line-height: 1.7;
-  color: var(--jas-ink-on-dark-muted);
-}
-.jas-footer-brand > span {
-  display: block;
-  margin-top: 0.85rem;
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #8FACA0;
-}
-
-.jas-footer-grid h3 {
-  margin: 0 0 1rem;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #9DBBB0;
-}
-
-.jas-footer-grid button,
-.jas-footer-grid a {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  width: 100%;
-  margin-bottom: 0.15rem;
-  padding: 0.32rem 0;
-  min-height: 30px;
-  text-align: left;
-  color: #D3E2D8;
-  font-size: var(--jas-text-small);
-  line-height: 1.45;
-  cursor: pointer;
-  transition: color 0.18s ease, transform 0.18s ease;
-}
-.jas-footer-grid button:hover,
-.jas-footer-grid a:hover {
-  color: #fff;
-  transform: translateX(2px);
+.jas-mid-cta h2 { color: var(--jas-ivory); margin-top: 1rem; }
+.jas-mid-cta h2 em { color: var(--jas-gold); }
+.jas-mid-cta p { color: #C7D2CC; font-size: 1rem; line-height: 1.8; margin: 1rem 0 0; max-width: 32rem; }
+.jas-mid-actions { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+.jas-mid-actions a[href^="tel"] {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  color: #E4EAE5; font-family: var(--jas-font-head); font-size: 0.9rem; font-weight: 700;
   text-decoration: none;
 }
-.jas-footer-grid p {
-  margin: 0.9rem 0 0;
-  font-size: var(--jas-text-small);
-  line-height: 1.7;
-  color: var(--jas-ink-on-dark-muted);
+.jas-mid-actions a[href^="tel"]:hover { color: var(--jas-gold); }
+
+/* -------------------------------------------------------------------------- */
+/* 15. CONTACT                                                                 */
+/* -------------------------------------------------------------------------- */
+.jas-contact {
+  background: #E8E8DE;
+  padding-block: var(--jas-section-y);
+  position: relative;
 }
+.jas-contact::before {
+  content:""; position:absolute; inset:0;
+  background: linear-gradient(115deg, rgba(255,255,255,0.35) 0 40%, transparent 75%), radial-gradient(circle at 100% 0%, rgba(213,166,111,0.10), transparent 35%);
+  pointer-events: none;
+}
+.jas-contact .jas-wrap { position: relative; }
+.jas-contact-heading { margin-bottom: 2.2rem; }
+.jas-contact-panel {
+  background: #FFFDF8;
+  border: 1px solid #E0E3D9;
+  box-shadow: 0 20px 45px rgba(38,59,60,0.08);
+  padding: 1.75rem;
+}
+.jas-contact-panel-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  padding-bottom: 1.1rem; border-bottom: 1px solid #E2E5DC; margin-bottom: 1.25rem;
+}
+.jas-contact-panel-head h3 {
+  font-family: var(--jas-font-head); font-size: 1.1rem; font-weight: 700; color: var(--jas-forest); margin: 0;
+}
+.jas-contact-panel-head small { color: #7D8880; font-size: 0.78rem; }
+.jas-contact-badge {
+  display: inline-flex; padding: 0.35rem 0.7rem;
+  background: #F3EFE6; border: 1px solid #E3DACA; color: #8A6A44;
+  font-family: var(--jas-font-head); font-size: 0.62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+}
+
+/* WhatsApp panel inside contact */
+.jas-wa-panel { display: flex; flex-direction: column; gap: 1.25rem; }
+.jas-wa-panel-lead { display: flex; gap: 1rem; align-items: flex-start; }
+.jas-wa-panel-icon {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: #EEF4EE; border: 1px solid #D5E1D7; color: #4E7A62; flex: 0 0 auto;
+}
+.jas-wa-panel-title { font-family: var(--jas-font-head); font-size: 1.3rem; font-weight: 700; color: var(--jas-forest); margin: 0; }
+.jas-wa-panel-sub { margin: 0.3rem 0 0; color: #687773; font-size: 0.86rem; line-height: 1.7; }
+.jas-wa-panel-cta { align-self: flex-start; }
+
+.jas-wa-steps-title {
+  font-family: var(--jas-font-head); font-size: 0.66rem; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: #7A8681; margin: 0 0 0.8rem;
+}
+.jas-wa-steps ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.jas-wa-steps li { display: flex; gap: 0.9rem; align-items: flex-start; color: #556766; font-size: 0.88rem; line-height: 1.75; }
+.jas-wa-step-num { font-family: var(--jas-font-head); font-size: 0.68rem; font-weight: 800; color: var(--jas-gold-deep); letter-spacing: .08em; min-width: 1.5rem; padding-top: 0.15rem; }
+
+.jas-wa-quick ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.jas-wa-quick li a {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.8rem 0; border-bottom: 1px solid #E3E7E1;
+  color: var(--jas-forest); font-size: 0.88rem; font-weight: 500; text-decoration: none;
+}
+.jas-wa-quick li a:hover { color: var(--jas-gold-deep); }
+.jas-wa-quick li a svg { color: #A97849; flex: 0 0 auto; }
+
+.jas-wa-link {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  color: var(--jas-forest); font-family: var(--jas-font-head); font-size: 0.84rem; font-weight: 700;
+  text-decoration: none;
+}
+.jas-wa-link:hover { color: var(--jas-gold-deep); }
+.jas-wa-plain {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  color: inherit; text-decoration: none; font-weight: 600;
+}
+.jas-contact-secondary-cta { color: #DCE7E1; font-size: 0.88rem; }
+.jas-contact-secondary-cta:hover { color: var(--jas-gold); }
+
+/* Contact info dark card */
+.jas-dark { color: #EDF3EF; }
+.jas-dark .text-brand-teal-on-dark { color: var(--jas-gold) !important; }
+.jas-dark .text-brand-teal { color: var(--jas-gold) !important; }
+
+/* -------------------------------------------------------------------------- */
+/* 16. FOOTER                                                                  */
+/* -------------------------------------------------------------------------- */
+.jas-footer {
+  background: var(--jas-forest);
+  color: var(--jas-ivory);
+  padding: 3.5rem 0 0;
+}
+.jas-footer-top {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.16);
+}
+.jas-footer-top h2 { color: var(--jas-ivory); margin-top: 0.9rem; }
+.jas-footer-top h2 em { color: var(--jas-gold); }
+.jas-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.55fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+  gap: 2.5rem;
+  padding: 2.5rem 0;
+}
+.jas-footer-brand p {
+  color: #C4D0C8; font-size: 0.92rem; line-height: 1.8; margin: 1.1rem 0 1rem; max-width: 22rem;
+}
+.jas-footer-brand > span {
+  font-family: var(--jas-font-head); font-size: 0.62rem; font-weight: 800; letter-spacing: .16em; color: #AAB9AF;
+}
+.jas-footer-grid h3 {
+  font-family: var(--jas-font-head); font-size: 0.68rem; font-weight: 800; letter-spacing: .16em;
+  color: var(--jas-gold); margin: 0 0 1rem; text-transform: uppercase;
+}
+.jas-footer-grid nav, .jas-footer-grid > div { display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; }
+.jas-footer-grid nav button,
+.jas-footer-grid nav a,
+.jas-footer-grid > div > a,
+.jas-footer-grid > div > button {
+  background: transparent; border: 0; padding: 0;
+  color: #E7E9E1; font-size: 0.86rem; line-height: 1.6; text-align: left;
+  text-decoration: none; cursor: pointer; font-family: var(--jas-font);
+  transition: color .2s ease;
+}
+.jas-footer-grid nav button:hover,
+.jas-footer-grid nav a:hover,
+.jas-footer-grid > div > a:hover,
+.jas-footer-grid > div > button:hover { color: var(--jas-gold); }
+.jas-footer-services-link { color: var(--jas-gold) !important; font-weight: 600 !important; }
 
 .jas-footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding-top: 1.35rem;
-  border-top: 1px solid var(--jas-hairline-dark);
-  color: #8FACA0;
-  font-size: var(--jas-text-small);
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 0 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.16);
+  color: #B8C5BC; font-size: 0.68rem; letter-spacing: .06em;
 }
-.jas-footer-bottom span:last-child {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+.jas-brand-footer .jas-brand-mark { background: #E8EFE6; border-color: rgba(213,166,111,0.35); }
+.jas-brand-footer .jas-brand-mark-fallback { background: #E8EFE6 !important; color: var(--jas-forest) !important; }
+.jas-brand-footer .jas-brand-wordmark strong,
+.jas-footer .jas-brand-wordmark strong { color: var(--jas-ivory); }
+.jas-footer .jas-brand-wordmark small { color: #B8C5BC; }
+.jas-footer .jas-brand-mark { border-color: rgba(213,166,111,0.4); }
+
+/* -------------------------------------------------------------------------- */
+/* 17. SHARED UTILITIES / COMPAT                                               */
+/* -------------------------------------------------------------------------- */
+.jas-field {
+  width: 100%; min-height: 48px; padding: 0.8rem 0.9rem;
+  background: #FBFAF6; border: 1px solid #D9DED6; color: var(--jas-forest);
+  font-family: var(--jas-font); font-size: 0.92rem;
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
+.jas-field:focus { outline: none; border-color: #8A9A8F; box-shadow: 0 0 0 3px rgba(167,183,170,0.25); }
+.jas-field::placeholder { color: #9AA39A; }
+.jas-label { display: block; font-size: 0.78rem; font-weight: 700; color: #50625C; margin-bottom: 0.5rem; font-family: var(--jas-font-head); }
 
-/* --------------------------------------------------------------------------
-   17. SHARED / LEGACY-COMPATIBLE UTILITIES
-   (Classes referenced across enterprise panels keep working, restyled.)
-   -------------------------------------------------------------------------- */
-.jas-contact-heading {
-  margin-bottom: clamp(2rem, 4vw, 3rem);
-  color: var(--jas-ink);
+.jas-link { color: var(--jas-gold-deep); text-decoration: underline; text-underline-offset: 3px; }
+.jas-link:hover { color: var(--jas-forest); }
+
+/* WhatsApp floating button */
+.jas-whatsapp-float {
+  position: fixed; right: 22px; bottom: 24px; z-index: 70;
+  align-items: center; gap: 0.7rem;
+  padding: 0.9rem 1.2rem;
+  background: #1F6F54;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 16px 34px rgba(20,43,53,0.22);
+  font-family: var(--jas-font-head); font-size: 0.82rem; font-weight: 700;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
 }
+.jas-whatsapp-float:hover { transform: translateY(-2px); background: #195C46; box-shadow: 0 20px 40px rgba(20,43,53,0.28); }
+.jas-whatsapp-float-icon { flex: 0 0 auto; }
+.jas-whatsapp-float-arrow { opacity: 0.8; }
 
-.jas-dark .text-brand-teal,
-.jas-dark .text-corporate-emerald { color: var(--jas-teal-on-dark); }
-.jas-dark .hover\:text-brand-teal:hover,
-.jas-dark .hover\:text-corporate-emerald:hover { color: var(--jas-teal-on-dark); }
-.jas-process h3, .jas-footer h3 { color: inherit; }
-
-/* Opt-in paint skipping (kept to large, static bands only). */
-.jas-why,
-.jas-process,
-.jas-tools,
-.jas-resources,
-.jas-faq,
-.jas-industry,
-.jas-footer {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 620px;
-}
-
-/* Free tools panel inherits the shared Inter theme + control focus ring. */
-.jas-free-tools,
-.jas-free-tools button,
-.jas-free-tools input,
-.jas-free-tools select,
-.jas-free-tools textarea { font-family: var(--jas-font); }
-
-.jas-free-tools h2 {
-  font-size: var(--jas-text-h2);
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.028em;
-}
-
-.jas-free-tools button:focus-visible,
-.jas-tool-card:focus-visible,
-.jas-resource-links button:focus-visible,
-.jas-faq-item button:focus-visible {
-  outline: 2px solid var(--jas-teal);
-  outline-offset: 3px;
-}
-
-.jas-dark button:focus-visible,
-.jas-dark input:focus-visible,
-.jas-dark a:focus-visible { outline-color: var(--jas-teal-on-dark); }
-
-/* Micro-transitions for icon affordances (no layout movement). */
-.jas-tool-card > svg:last-child,
-.jas-card-link svg,
-.jas-text-button svg,
-.jas-desktop-nav button,
-.jas-resource-links button { transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, background-color 0.22s ease, border-color 0.22s ease; }
-
-@media (hover: hover) {
-  .jas-tool-card:hover > svg:last-child { transform: translate(3px, -3px); }
-  .jas-text-button:hover svg { transform: translateX(2px); }
-}
-
-.jas-portal-copy-error { color: #A23535; font-size: var(--jas-text-small); line-height: 1.5; text-align: center; }
-.jas-portal-card button:focus-visible,
-.jas-portal-card a:focus-visible { outline: 2px solid var(--jas-teal); outline-offset: 3px; }
-
-/* Scrollbar */
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--jas-surface-soft); }
-::-webkit-scrollbar-thumb {
-  background: #C6D2CB;
-  border: 2px solid var(--jas-surface-soft);
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover { background: #A9BAB1; }
-
-/* Reduced motion: neutralize hover lifts entirely. */
-@media (prefers-reduced-motion: reduce) {
-  .jas-service-card,
-  .jas-tool-card,
-  .jas-resource-links button,
-  .jas-industry-grid article,
-  .jas-step,
-  .jas-principle,
-  .jas-button,
-  .jas-nav-cta,
-  .jas-card-link svg,
-  .jas-service-image,
-  .jas-footer-grid button,
-  .jas-footer-grid a {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   18. RESPONSIVE — one intentionally designed layout per breakpoint
-   -------------------------------------------------------------------------- */
-@media (max-width: 1100px) {
-  .jas-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .jas-hero-grid { gap: 2.25rem; }
-  .jas-desktop-nav { gap: 0.5rem; }
-  .jas-desktop-nav button, .jas-client { font-size: 0.78rem; }
-  .jas-process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* -------------------------------------------------------------------------- */
+/* 18. RESPONSIVE                                                              */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 1180px) {
   .jas-industry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .jas-resource-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jas-proof-inner { grid-template-columns: 1fr 1fr 1fr; }
+  .jas-proof-side { display: none; }
 }
-
-@media (max-width: 900px) {
-  .jas-desktop-nav,
-  .jas-nav-actions { display: none; }
+@media (max-width: 980px) {
+  .jas-desktop-nav, .jas-nav-actions { display: none; }
   .jas-menu-toggle { display: inline-flex; }
-  .jas-mobile-nav { display: grid; }
-  .jas-nav { height: 66px; }
-
-  .jas-hero-grid { grid-template-columns: minmax(0, 1fr); padding-block: 2.25rem 2.5rem; gap: 2.25rem; }
-  .jas-hero-copy > p { max-width: 40rem; }
-  .jas-hero-note { margin-top: 1.5rem; }
-
-  .jas-why-grid,
-  .jas-process-intro,
-  .jas-faq-grid,
+  .jas-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jas-hero-grid,
   .jas-section-heading,
   .jas-resources-heading,
-  .jas-contact-heading {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: 1.25rem;
-  }
+  .jas-contact-heading,
+  .jas-why-grid,
+  .jas-process-intro { grid-template-columns: 1fr; }
   .jas-section-heading > p,
   .jas-resources-heading > p,
-  .jas-contact-heading > p { justify-self: start; max-width: 46ch; }
-  .jas-process-intro > div:last-child { justify-self: start; max-width: 46ch; }
-
-  .jas-mid-cta-inner { flex-direction: column; align-items: flex-start; }
+  .jas-contact-heading > p { justify-self: start; padding-left: 1rem; max-width: none; }
+  .jas-hero-visual { max-width: none; min-height: 28rem; }
+  .jas-footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
   .jas-footer-top { flex-direction: column; align-items: flex-start; }
-  .jas-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .jas-footer-brand { grid-column: 1 / -1; }
-
-  .jas-service-inquiry { flex-direction: column; align-items: flex-start; }
-  .jas-service-inquiry .jas-button { width: 100%; }
+  .jas-mid-cta-inner { flex-direction: column; align-items: flex-start; }
+  .jas-process-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .jas-process-grid li:not(:last-child) .jas-step { border-right: 0; }
+  .jas-step { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 1.25rem; margin-right: 0; padding-right: 0; }
 }
-
-@media (max-width: 640px) {
-  .jas-hero-actions { gap: 0.75rem; }
-  .jas-hero-actions .jas-button,
-  .jas-hero-actions .jas-text-button { width: 100%; justify-content: center; }
-  .jas-hero-actions .jas-text-button {
-    border: 1px solid var(--jas-line-strong);
-    background: #fff;
-    border-radius: var(--jas-radius-sm);
-  }
-  .jas-hero-bottom span:last-child { display: none; }
-  .jas-sales-selector { padding: 1.15rem; }
-  .jas-sales-options a { min-height: 70px; padding: 0.75rem; }
-  .jas-sales-options strong { font-size: 0.78rem; }
-  .jas-service-grid,
-  .jas-tools-grid,
-  .jas-process-grid,
-  .jas-industry-grid,
-  .jas-resource-links,
-  .jas-footer-grid { grid-template-columns: minmax(0, 1fr); }
-  .jas-service-card h3 { min-height: 0; }
-  .jas-service-image { height: 140px; }
-  .jas-card-features { margin-bottom: 1rem; }
+@media (max-width: 700px) {
+  .jas-proof-inner { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .jas-proof-intro { grid-column: 1 / -1; padding-bottom: 0.5rem; }
+  .jas-service-grid { grid-template-columns: 1fr; }
+  .jas-industry-grid { grid-template-columns: 1fr; }
+  .jas-process-grid { grid-template-columns: 1fr; }
+  .jas-footer-grid { grid-template-columns: 1fr; gap: 1.75rem; }
   .jas-footer-bottom { flex-direction: column; align-items: flex-start; }
-  .jas-faq-item p { padding-right: 0; }
-  .jas-tool-card { min-height: 92px; padding: 1.05rem; }
+  .jas-hero-copy h1 { font-size: clamp(2.2rem, 9vw, 3.6rem); max-width: none; }
+  .jas-hero-visual { min-height: 24rem; padding: 1.5rem; }
+  .jas-hero-stamp { width: 72px; height: 72px; }
+  .jas-hero-stamp strong { font-size: 1.2rem; }
+  .jas-service-inquiry { flex-direction: column; align-items: flex-start; }
+  .jas-utility-inner { flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 0.5rem; gap: 0.25rem; }
+  .jas-utility-right { font-size: 9px; letter-spacing: .1em; }
+}
+@media (max-width: 420px) {
+  .jas-hero-actions { flex-direction: column; align-items: stretch; }
+  .jas-hero-actions .jas-button, .jas-hero-actions .jas-text-button { justify-content: center; }
+  .jas-proof-inner { grid-template-columns: 1fr; }
+  .jas-proof-item { border-left: 0; border-top: 1px solid rgba(255,255,255,0.15); padding-left: 0; padding-top: 0.8rem; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jas-service-card, .jas-button, .jas-whatsapp-float { transition: none !important; }
 }
 
-@media (max-width: 380px) {
-  .jas-sales-options { grid-template-columns: minmax(0, 1fr); }
-  .jas-why-intro, .jas-hero-copy > p { font-size: 0.9375rem; }
-  .jas-button, .jas-nav-cta { padding-inline: 1.1rem; }
+/* -------------------------------------------------------------------------- */
+/* HOME PRICING / PLANS (reference-style)                                      */
+/* -------------------------------------------------------------------------- */
+.jas-home-plans {
+  background: var(--jas-forest);
+  color: var(--jas-ivory);
+  padding-block: var(--jas-section-y);
+  position: relative;
+  overflow: hidden;
+}
+.jas-home-plans::before {
+  content:""; position:absolute; inset:0;
+  background: radial-gradient(ellipse 50% 60% at 80% 0%, rgba(213,166,111,0.10), transparent 60%);
+  pointer-events: none;
+}
+.jas-home-plans .jas-wrap { position: relative; }
+.jas-home-plans .jas-kicker { color: #C6D0C8; }
+.jas-home-plans .jas-kicker span { color: var(--jas-gold); }
+.jas-home-plans h2 { color: var(--jas-ivory); }
+.jas-home-plans h2 em { color: var(--jas-gold); }
+.jas-home-plans .jas-section-heading > p { color: #C4D0C8; border-left-color: rgba(255,255,255,0.2); }
+
+.jas-plan-grid-home {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+.jas-plan-card {
+  background: #FCFAF6;
+  color: var(--jas-ink);
+  border: 1px solid #DDD6CC;
+  padding: 1.75rem 1.6rem 1.5rem;
+  display: flex; flex-direction: column;
+  min-width: 0;
+  position: relative;
+}
+.jas-plan-card.is-featured {
+  background: #FBF6EF;
+  border-color: #D9C7A8;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+}
+.jas-plan-card.is-dark {
+  background: #1D353E;
+  color: var(--jas-ivory);
+  border-color: #3A5658;
+}
+.jas-plan-card-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  margin-bottom: 1rem;
+}
+.jas-plan-tier {
+  font-family: var(--jas-font-head); font-size: 0.64rem; font-weight: 800;
+  letter-spacing: .16em; text-transform: uppercase; color: #7A8681;
+}
+.jas-plan-card.is-dark .jas-plan-tier { color: #AAB9AF; }
+.jas-plan-badge {
+  display: inline-flex; padding: 0.35rem 0.7rem;
+  background: #EFE6D7; color: #8A643F; border: 1px solid #E3D4BC;
+  font-family: var(--jas-font-head); font-size: 0.58rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+}
+.jas-plan-badge.gold { background: var(--jas-gold); color: var(--jas-forest); border-color: var(--jas-gold); }
+.jas-plan-card h3 {
+  font-family: var(--jas-font-head); font-size: 1.8rem; line-height: 1.18;
+  font-weight: 600; letter-spacing: -0.04em; color: var(--jas-forest);
+  margin: 0 0 0.75rem;
+}
+.jas-plan-card h3 em { font-style: normal; color: var(--jas-gold-deep); }
+.jas-plan-card.is-dark h3 { color: var(--jas-ivory); }
+.jas-plan-card.is-dark h3 em { color: var(--jas-gold); }
+.jas-plan-desc { color: #687773; font-size: 0.9rem; line-height: 1.75; margin: 0 0 1rem; }
+.jas-plan-card.is-dark .jas-plan-desc { color: #C1CCC8; }
+
+.jas-plan-price {
+  padding: 1.2rem 0;
+  border-top: 1px solid #DDD8CF;
+  border-bottom: 1px solid #DDD8CF;
+  margin: 0.5rem 0 1rem;
+}
+.jas-plan-card.is-dark .jas-plan-price { border-color: rgba(255,255,255,0.14); }
+.jas-plan-price-label {
+  display: block; font-family: var(--jas-font-head); font-size: 0.62rem; font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase; color: #7A8681; margin-bottom: 0.5rem;
+}
+.jas-plan-card.is-dark .jas-plan-price-label { color: #AAB9AF; }
+.jas-plan-amount { display: flex; align-items: flex-end; gap: 0.3rem; }
+.jas-plan-amount .rupee { font-family: var(--jas-font-head); font-size: 1.3rem; font-weight: 600; color: #6E7A77; margin-bottom: 0.5rem; }
+.jas-plan-amount strong { font-family: var(--jas-font-head); font-size: 2.8rem; line-height: 0.95; font-weight: 700; letter-spacing: -0.05em; color: var(--jas-forest); }
+.jas-plan-card.is-dark .jas-plan-amount strong { color: var(--jas-ivory); }
+.jas-plan-card.is-dark .jas-plan-amount .rupee { color: #B8C5BC; }
+.jas-plan-period { color: #74817C; font-size: 0.86rem; margin-bottom: 0.35rem; margin-left: 0.2rem; }
+.jas-plan-card.is-dark .jas-plan-period { color: #B8C5BC; }
+.jas-plan-price-note { margin-top: 0.8rem; font-size: 0.78rem; color: #6F8D7D; line-height: 1.6; }
+.jas-plan-card.is-dark .jas-plan-price-note { color: #C7D4CC; }
+.jas-plan-price-note strong { color: #4E7A62; font-weight: 700; }
+.jas-plan-card.is-dark .jas-plan-price-note strong { color: var(--jas-gold); }
+
+.jas-plan-features { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
+.jas-plan-features li {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  padding: 0.7rem 0; border-bottom: 1px solid #E5E1D9;
+  font-size: 0.86rem; line-height: 1.65; color: #425556;
+}
+.jas-plan-card.is-dark .jas-plan-features li { border-color: rgba(255,255,255,0.1); color: #DCE6E1; }
+.jas-plan-features li:last-child { border-bottom: 0; }
+.jas-plan-features .check { color: #6B8F7C; flex: 0 0 auto; margin-top: 0.2rem; font-weight: 700; }
+.jas-plan-card.is-dark .jas-plan-features .check { color: var(--jas-gold); }
+
+.jas-plan-cta { margin-top: 1.25rem; width: 100%; }
+.jas-plan-cta .jas-button { width: 100%; }
+.jas-plan-foot { margin-top: 1rem; font-size: 0.74rem; color: #7A8681; text-align: center; font-style: italic; }
+.jas-plan-card.is-dark .jas-plan-foot { color: #AAB9AF; }
+
+.jas-plans-note {
+  margin-top: 1.5rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid rgba(255,255,255,0.18);
+  color: #C7D2CC;
+  font-size: 0.8rem;
+  line-height: 1.75;
+  display: flex; gap: 0.9rem; align-items: flex-start;
+}
+.jas-plans-note strong { color: var(--jas-ivory); }
+.jas-plans-note-icon { color: var(--jas-gold); flex: 0 0 auto; margin-top: 0.1rem; }
+
+@media (max-width: 980px) {
+  .jas-plan-grid-home { grid-template-columns: 1fr; max-width: 42rem; }
 }
 
-/* Single-line font-family contract for the tools panel (kept for tooling
-   assertions that read the stylesheet as text). */
-.jas-free-tools{font-family:var(--jas-font)}
+/* Reference-style about/principles row (horizontal) */
+.jas-about-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.6rem 0;
+  padding: 1.2rem 0;
+  border-top: 1px solid #D9DED6;
+  border-bottom: 1px solid #D9DED6;
+}
+.jas-about-principles div { display: flex; flex-direction: column; gap: 0.35rem; }
+.jas-about-principles span { color: #AF7D4C; font-size: 0.68rem; letter-spacing: .12em; font-weight: 800; font-family: var(--jas-font-head); }
+.jas-about-principles b { color: var(--jas-forest); font-family: var(--jas-font-head); font-size: 0.86rem; font-weight: 700; }
+.jas-about-principles small { color: #738078; font-size: 0.72rem; line-height: 1.6; }
 
+/* Contact form (reference-style, mailto) */
+.jas-contact-form-wrap {
+  background: #FFFDF8;
+  padding: 2rem;
+  border: 1px solid #E0E3D9;
+  box-shadow: 0 20px 45px rgba(38,59,60,0.08);
+}
+.jas-form-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding-bottom: 1.1rem; border-bottom: 1px solid #E2E5DC; margin-bottom: 1.25rem;
+}
+.jas-form-title span { color: var(--jas-forest); font-family: var(--jas-font-head); font-size: 0.72rem; font-weight: 800; letter-spacing: .14em; }
+.jas-form-title small { color: #7D8880; font-size: 0.72rem; }
+.jas-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.jas-form-label { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.9rem; color: #50625C; font-size: 0.78rem; font-weight: 700; font-family: var(--jas-font-head); }
+.jas-form-label input,
+.jas-form-label select,
+.jas-form-label textarea {
+  width: 100%; min-width: 0; min-height: 48px;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #D9DED6; background: #FBFAF6; color: var(--jas-charcoal);
+  font-size: 0.92rem; font-family: var(--jas-font); font-weight: 400;
+  outline: none; transition: border-color .2s ease, box-shadow .2s ease;
+}
+.jas-form-label textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+.jas-form-label input::placeholder, .jas-form-label textarea::placeholder { color: #9AA39A; }
+.jas-form-label input:focus, .jas-form-label select:focus, .jas-form-label textarea:focus {
+  border-color: #8A9A8F; box-shadow: 0 0 0 3px rgba(167,183,170,0.25);
+}
+.jas-form-error { color: #A64F44; font-size: 0.72rem; font-weight: 500; }
+.jas-form-note { margin: 0.75rem 0 0; color: #808A82; font-size: 0.72rem; text-align: center; line-height: 1.6; }
+.jas-form-notice { margin: 0 0 0.75rem; padding: 0.75rem 0.9rem; background: #EDF1E8; color: #3E624C; font-size: 0.8rem; line-height: 1.6; }
+.jas-button-form { width: 100%; justify-content: space-between; }
+
+.jas-contact-links { margin: 1.5rem 0 1.2rem; border-top: 1px solid #C9D0C6; }
+.jas-contact-links > a {
+  display: flex; align-items: center; gap: 0.85rem;
+  padding: 0.9rem 0; border-bottom: 1px solid #C9D0C6;
+  text-decoration: none; color: inherit;
+}
+.jas-contact-links > a:hover b { color: var(--jas-gold-deep); }
+.jas-contact-link-icon {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  background: #F7F5EE; border: 1px solid #D8DDD4; color: var(--jas-forest); flex: 0 0 auto;
+}
+.jas-contact-links small { display: block; color: #7A8880; font-size: 0.58rem; letter-spacing: .15em; font-weight: 700; margin-bottom: 0.2rem; }
+.jas-contact-links b { display: block; color: var(--jas-forest); font-family: var(--jas-font-head); font-size: 0.9rem; font-weight: 600; }
+.jas-contact-link-arrow { margin-left: auto; color: #A97849; }
+.jas-whatsapp-link {
+  min-height: 50px; padding: 0 1.1rem; display: inline-flex; align-items: center; gap: 0.7rem;
+  border: 1px solid #86978C; color: var(--jas-forest);
+  font-family: var(--jas-font-head); font-size: 0.86rem; font-weight: 700;
+  text-decoration: none; background: transparent; cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.jas-whatsapp-link:hover { background: rgba(255,255,255,0.6); border-color: #607D69; transform: translateY(-2px); }
+.jas-whatsapp-link svg { color: #5B8067; flex: 0 0 auto; }
+
+@media (max-width: 700px) {
+  .jas-form-row { grid-template-columns: 1fr; gap: 0; }
+  .jas-about-principles { grid-template-columns: 1fr; gap: 0.9rem; }
+  .jas-contact-form-wrap { padding: 1.25rem; }
+}
 /* --------------------------------------------------------------------------
 
 /* --------------------------------------------------------------------------
@@ -1991,7 +1623,7 @@
 .jas-brand-mark > img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .jas-brand-mark .jas-brand-mark-fallback { display: none; position: absolute; inset: 0; place-items: center; background: var(--jas-navy-850); color: #fff; font-family: var(--jas-font); font-size: 1.05rem; font-weight: 600; letter-spacing: -0.08em; }
 .jas-brand-mark.is-fallback .jas-brand-mark-fallback { display: grid; }
-.jas-brand-footer .jas-brand-mark.is-fallback .jas-brand-mark-fallback { background: #E1EDE0; color: var(--jas-navy-850); }
+.jas-brand-footer .jas-brand-mark.is-fallback .jas-brand-mark-fallback { background: #F0EBE1; color: var(--jas-navy-850); }
 
 /* Social handoff overlay (X / Instagram) ---------------------------------- */
 .jas-social-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 1.1rem 0 1.2rem; }
@@ -2009,20 +1641,20 @@
   font-weight: 600;
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-.jas-footer-grid .jas-social-links button:hover { background: rgba(57, 127, 120, 0.45); border-color: rgba(154, 208, 189, 0.7); transform: translateY(-1px); text-decoration: none; }
+.jas-footer-grid .jas-social-links button:hover { background: rgba(213, 166, 111, 0.35); border-color: rgba(232, 201, 155, 0.7); transform: translateY(-1px); text-decoration: none; }
 .jas-social-links svg { width: 15px; height: 15px; flex: 0 0 auto; }
 .jas-social-links button:first-child svg { fill: currentColor; stroke: none; }
 
-.jas-social-transition { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, rgba(57,127,120,.38), transparent 44%), rgba(23,43,58,.94); animation: jas-social-fade-in .25s ease-out both; }
+.jas-social-transition { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, rgba(213,166,111,.22), transparent 44%), rgba(23,43,58,.94); animation: jas-social-fade-in .25s ease-out both; }
 .jas-social-transition-card { width: min(100%, 380px); padding: 1.75rem 1.5rem 1.5rem; text-align: center; color: var(--jas-navy-850); background: #FBFCFA; border: 1px solid rgba(255,255,255,.5); border-radius: var(--jas-radius-lg); box-shadow: 0 28px 90px rgba(0,0,0,.34); animation: jas-social-card-in .35s cubic-bezier(.2,.8,.2,1) both; }
 .jas-social-flight { position: relative; width: 170px; height: 140px; margin: 0 auto 6px; }
-.jas-social-flight-ring { position: absolute; left: 50%; top: 49%; width: 96px; height: 96px; border: 1px solid rgba(57,127,120,.35); border-radius: 28px; transform: translate(-50%,-50%) scale(.55); animation: jas-social-ring 1s ease-out both; }
+.jas-social-flight-ring { position: absolute; left: 50%; top: 49%; width: 96px; height: 96px; border: 1px solid rgba(213,166,111,.35); border-radius: 28px; transform: translate(-50%,-50%) scale(.55); animation: jas-social-ring 1s ease-out both; }
 .jas-social-flight-logo { position: absolute; left: 50%; top: 49%; display: grid; place-items: center; width: 78px; height: 78px; color: #fff; background: linear-gradient(140deg,#7638ad 4%,#d74677 53%,#f2a13a 100%); border-radius: 22px; box-shadow: 0 12px 30px rgba(131,55,121,.28); transform: translate(-50%,-50%) scale(.5); animation: jas-social-logo-grow .65s cubic-bezier(.17,.84,.32,1.25) .08s both; }
 .jas-social-flight-logo svg { width: 42px; height: 42px; }
 .jas-social-transition-x .jas-social-flight-logo { background: #101112; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
 .jas-social-transition-x .jas-social-flight-logo svg { width: 36px; height: 36px; fill: currentColor; stroke: none; }
 .jas-social-plane { position: absolute; z-index: 2; left: 50%; top: 48%; width: 40px; height: 40px; display: grid; place-items: center; color: var(--jas-teal-strong); opacity: 0; transform: translate(-50%,-50%) rotate(-38deg) scale(.6); animation: jas-social-plane-flight .9s cubic-bezier(.3,.1,.7,1) .38s both; }
-.jas-social-plane::before { position: absolute; content: ""; width: 46px; border-top: 2px dashed rgba(57,127,120,.5); right: 18px; top: 27px; transform: rotate(-14deg); transform-origin: right center; }
+.jas-social-plane::before { position: absolute; content: ""; width: 46px; border-top: 2px dashed rgba(213,166,111,.45); right: 18px; top: 27px; transform: rotate(-14deg); transform-origin: right center; }
 .jas-social-kicker { margin: 0; color: var(--jas-teal-strong); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.18em; }
 .jas-social-transition-card h2 { margin: 0.5rem 0 0.35rem; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.02em; color: var(--jas-navy-850); }
 .jas-social-message { margin: 0; color: var(--jas-ink-muted); font-size: var(--jas-text-small); }
@@ -2037,9 +1669,9 @@
 @media (prefers-reduced-motion: reduce) { .jas-social-transition, .jas-social-transition-card, .jas-social-flight-ring, .jas-social-flight-logo, .jas-social-plane { animation: none !important; } .jas-social-flight-logo { transform: translate(-50%,-50%) scale(1); } .jas-social-plane { opacity: 1; transform: translate(45px,-35px) rotate(-13deg) scale(.8); } }
 
 /* One-tap WhatsApp contact on desktop (mobile keeps the persistent dock). */
-.jas-whatsapp-float { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 46px; padding: 0.7rem 1.05rem; border: 1px solid rgba(255,255,255,.85); border-radius: 999px; background: #1FAE57; color: #fff; font-size: var(--jas-text-small); font-weight: 700; line-height: 1; box-shadow: 0 10px 30px rgba(16,92,48,.28); transition: background-color .2s, transform .2s, box-shadow .2s; }
-.jas-whatsapp-float:hover { background: #168C45; transform: translateY(-2px); box-shadow: 0 14px 34px rgba(16,92,48,.34); }
-.jas-whatsapp-float:focus-visible { outline: 3px solid #8FE2AD; outline-offset: 4px; }
+.jas-whatsapp-float { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 46px; padding: 0.7rem 1.05rem; border: 1px solid rgba(255,255,255,.85); border-radius: 999px; background: #1F6F54; color: #fff; font-size: var(--jas-text-small); font-weight: 700; line-height: 1; box-shadow: 0 10px 30px rgba(20,43,53,.28); transition: background-color .2s, transform .2s, box-shadow .2s; }
+.jas-whatsapp-float:hover { background: #195C46; transform: translateY(-2px); box-shadow: 0 14px 34px rgba(20,43,53,.34); }
+.jas-whatsapp-float:focus-visible { outline: 3px solid #D5A66F; outline-offset: 4px; }
 .jas-whatsapp-float-icon { flex: 0 0 auto; }
 .jas-whatsapp-float-arrow { opacity: .82; }
 @media (max-width: 767px) { .jas-whatsapp-float { display: none; } }
@@ -2066,10 +1698,10 @@
 /* Section headers sitting on the navy band (GST reference). */
 .jas-section-heading--inverse { margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
 .jas-section-heading--inverse h2 { color: #fff; }
-.jas-section-heading--inverse h2 em { color: #9AD0BD; }
+.jas-section-heading--inverse h2 em { color: #E8C99B; }
 .jas-section-heading--inverse > p { color: var(--jas-ink-on-dark-muted); }
 .jas-section-heading--inverse .jas-kicker { color: var(--jas-ink-on-dark-muted); }
-.jas-section-heading--inverse .jas-kicker svg { color: #9AD0BD; }
+.jas-section-heading--inverse .jas-kicker svg { color: #E8C99B; }
 
 /* Compatibility heading used by the GST reference band. */
 .jas-h2-inverse {
@@ -2255,7 +1887,7 @@
   flex: 0 0 auto;
   border-radius: 50%;
   background: var(--jas-navy-850);
-  color: #9AD0BD;
+  color: #E8C99B;
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -2908,7 +2540,7 @@
   border: 1px solid rgba(154, 208, 189, 0.35);
   border-radius: 999px;
   background: rgba(57, 127, 120, 0.18);
-  color: #9AD0BD;
+  color: #E8C99B;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -3020,7 +2652,7 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
-  color: #9AD0BD;
+  color: #E8C99B;
 }
 .jas-notfound-link-text { min-width: 0; flex: 1; display: grid; gap: 0.2rem; }
 .jas-notfound-link-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -3034,14 +2666,14 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9AD0BD;
+  color: #E8C99B;
 }
 .jas-notfound-link-text > span:last-child { font-size: 0.75rem; line-height: 1.55; color: var(--jas-ink-on-dark-muted); }
 .jas-notfound-link-arrow { flex: 0 0 auto; align-self: center; color: #8FACA0; transition: transform 0.2s ease, color 0.2s ease; }
-.jas-notfound-link:hover .jas-notfound-link-arrow { transform: translateX(3px); color: #9AD0BD; }
+.jas-notfound-link:hover .jas-notfound-link-arrow { transform: translateX(3px); color: #E8C99B; }
 
 .jas-notfound-empty { margin: 0; padding: 1rem 0; color: var(--jas-ink-on-dark-muted); font-size: var(--jas-text-small); }
-.jas-notfound-empty button { color: #9AD0BD; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.jas-notfound-empty button { color: #E8C99B; font-weight: 700; text-decoration: underline; cursor: pointer; }
 
 .jas-notfound-foot {
   display: flex;
@@ -3057,7 +2689,7 @@
 }
 .jas-notfound-foot > div { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
 .jas-notfound-foot a { display: inline-flex; align-items: center; gap: 0.3rem; color: #CFE2D8; font-weight: 600; transition: color 0.18s ease; }
-.jas-notfound-foot a:hover { color: #9AD0BD; }
+.jas-notfound-foot a:hover { color: #E8C99B; }
 
 @media (max-width: 640px) {
   .jas-notfound-links { grid-template-columns: minmax(0, 1fr); }
@@ -3374,7 +3006,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(24rem 16rem at 110% -20%, rgba(57, 127, 120, 0.45), transparent 62%);
+  background: radial-gradient(24rem 16rem at 110% -20%, rgba(213, 166, 111, 0.35), transparent 62%);
   pointer-events: none;
 }
 .jas-start-offer > * { position: relative; }
@@ -3630,7 +3262,7 @@
 }
 .jas-plan:hover { transform: translateY(-4px); box-shadow: var(--jas-shadow-card-hover); }
 .jas-plan--savings {
-  border-color: rgba(57, 127, 120, 0.45);
+  border-color: rgba(213, 166, 111, 0.35);
   box-shadow: 0 1px 2px rgba(23, 43, 58, 0.04), 0 18px 40px -22px rgba(57, 127, 120, 0.5);
 }
 .jas-plan--featured {

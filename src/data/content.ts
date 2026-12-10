@@ -64,54 +64,73 @@ export const COMPANY_CONTENT = {
   ] as OfficeAddress[],
 
   /**
-   * STRICT APPROVED SERVICES LIST - SINGLE SOURCE OF TRUTH
+   * SERVICE CATEGORIES - aligned to the firm's service catalogue.
    */
   services: [
     {
-      id: "gst-compliance",
-      title: "GST Compliance Services",
-      shortDesc: "Comprehensive periodic GST return filing, input credit reconciliation, and annual statements as applicable.",
-      fullDesc: "Complete indirect tax compliance including monthly or quarterly return preparation and filing, purchase register matching with GSTR-2B, and annual statutory reconciliation statements.",
-      iconName: "Globe",
+      id: "gst-services",
+      title: "GST Services",
+      shortDesc: "Registration, returns, reconciliations and annual GST compliance support.",
+      fullDesc: "End-to-end GST support covering registration, periodic return filing, input tax credit reconciliation and annual GST statements as applicable.",
+      iconName: "ReceiptIndianRupee",
       features: [
-        "Preparation and filing of monthly/quarterly GSTR-1 and GSTR-3B, as applicable to the client",
-        "Monthly Input Tax Credit (ITC) reconciliation between GSTR-2B and the Purchase Register",
-        "Preparation of annual GSTR-9 returns and GSTR-9C reconciliation statements"
+        "GST Registration",
+        "GSTR-1 Filing",
+        "GSTR-3B Filing",
+        "GSTR-2B ITC Reconciliation",
+        "GSTR-9 and GSTR-9C"
       ]
     },
     {
-      id: "income-tax",
-      title: "Income Tax Return and Computation",
-      shortDesc: "Annual statutory return filings under Section 139 and quarterly advance tax calculations.",
-      fullDesc: "Accurate computation of total income, evaluation of applicable deductions, quarterly advance tax estimations, and statutory annual ITR preparation and filing.",
+      id: "income-tax-services",
+      title: "Income Tax Services",
+      shortDesc: "ITR filing, tax computation and advance tax assistance for individuals and businesses.",
+      fullDesc: "Income tax support including return preparation and filing, presumptive taxation, and advance tax computation under the Income-tax Act, 1961.",
       iconName: "Calculator",
       features: [
-        "Preparation and filing of annual Income Tax Returns under Section 139 of the Income-tax Act, 1961",
-        "Computation of total income and quarterly advance tax liability calculations"
+        "Individual ITR Filing",
+        "Business ITR Filing",
+        "ITR-4 Presumptive Taxation",
+        "Advance Tax Assistance"
       ]
     },
     {
-      id: "tds-tcs",
-      title: "TDS/TCS Quarterly Returns",
-      shortDesc: "Withholding tax compliance under Chapter XVII-B, quarterly return preparation, and TRACES certificate download support.",
-      fullDesc: "End-to-end withholding tax compliance including deductee detail verification, quarterly filing of Forms 24Q, 26Q, 27Q, and 27EQ as applicable, and assistance downloading Form 16/16A from TRACES.",
-      iconName: "ReceiptText",
+      id: "tds-tcs-services",
+      title: "TDS & TCS Services",
+      shortDesc: "Quarterly withholding-tax returns, certificates and TRACES assistance.",
+      fullDesc: "Withholding tax compliance including quarterly TDS/TCS return preparation, deductee verification and assistance with Form 16/16A from TRACES.",
+      iconName: "FileCheck2",
       features: [
-        "Verification of deductee details and applicability of tax deduction under Chapter XVII-B",
-        "Preparation and filing of quarterly TDS/TCS returns using Forms 24Q, 26Q, 27Q and 27EQ, as applicable",
-        "Assistance with downloading Form 16 and Form 16A from TRACES"
+        "Quarterly TDS Returns",
+        "TCS Returns",
+        "Form 16 / Form 16A",
+        "TRACES-related assistance"
       ]
     },
     {
-      id: "bookkeeping-accounting",
-      title: "Bookkeeping and Accounting",
-      shortDesc: "Systematic ledger verification, periodic trial balance finalisation, and statutory financial statements.",
-      fullDesc: "Professional accounting solutions ensuring clean books of accounts, regular ledger entry reviews, trial balance balancing, and preparation of final financial statements.",
-      iconName: "ShieldCheck",
+      id: "business-registration",
+      title: "Business Registration",
+      shortDesc: "Practical help with registrations and the compliance foundations of a new business.",
+      fullDesc: "Support for new and growing businesses with registration and startup compliance so the essentials are in place from day one.",
+      iconName: "Building2",
       features: [
-        "Periodic ledger review and accounting-entry verification",
-        "Trial balance review and finalisation",
-        "Finalisation of the Balance Sheet, Profit and Loss Account, and Cash Flow Statement"
+        "GST Registration",
+        "Business Setup Assistance",
+        "Startup Compliance"
+      ]
+    },
+    {
+      id: "accounting-bookkeeping",
+      title: "Accounting & Bookkeeping",
+      shortDesc: "Clean records, reconciliations and clear financial reporting.",
+      fullDesc: "Structured bookkeeping and accounting support to keep ledgers accurate, accounts reconciled and financial statements ready when you need them.",
+      iconName: "BookOpen",
+      features: [
+        "Day-to-day Bookkeeping",
+        "Ledger Reconciliation",
+        "Bank Reconciliation",
+        "Trial Balance Finalisation",
+        "Financial Reporting"
       ]
     }
   ] as ServiceItem[],

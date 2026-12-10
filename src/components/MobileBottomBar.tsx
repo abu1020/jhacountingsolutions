@@ -87,7 +87,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackClickWhatsApp('Mobile_Bottom_Bar')}
-              className="flex h-12 w-full max-w-[4.75rem] flex-col items-center justify-center gap-0.5 rounded-xl border border-brand-teal bg-brand-teal text-white transition-colors hover:bg-brand-teal-hover active:scale-95"
+              className="flex h-12 w-full max-w-[4.75rem] flex-col items-center justify-center gap-0.5 rounded-xl border border-brand-teal bg-brand-teal text-[#142B35] transition-colors hover:bg-brand-teal-hover active:scale-95"
               title={WHATSAPP_CTA.discuss}
               aria-label={`${WHATSAPP_CTA.discuss} on WhatsApp (opens in a new tab)`}
             >

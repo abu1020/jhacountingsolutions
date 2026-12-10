@@ -7,21 +7,16 @@ import { WhatsAppButton } from './WhatsAppCta';
 
 interface Props {
   currentView: string;
-  onNavigate: (view: 'home'|'blog'|'services'|'analytics'|'404', sectionId?: string) => void;
+  onNavigate: (view: 'home' | 'blog' | 'services' | 'analytics' | '404', sectionId?: string) => void;
   onOpenAdminPortal?: () => void;
   onOpenClientPortal?: () => void;
 }
 
 type NavItem = { label: string; section: string };
 
-/**
- * Home-page anchors. "Services" is deliberately not in this list: it is a
- * routed page (/services) rendered separately in both nav variants so it can
- * carry aria-current="page" and never compete with the home scroll-spy.
- */
 const PRIMARY_NAV: NavItem[] = [
-  { label: 'Why us', section: 'about' },
-  { label: 'Free tools', section: 'free-tools' },
+  { label: 'About', section: 'about' },
+  { label: 'Resources', section: 'resources' },
   { label: 'Contact', section: 'contact' }
 ];
 
@@ -31,7 +26,6 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPo
   const [activeSection, setActiveSection] = useState<string>('');
   const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // Sticky header gains depth only after the hero starts leaving the viewport.
   useEffect(() => {
     let frame = 0;
     const onScroll = () => {
@@ -49,7 +43,6 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPo
     };
   }, []);
 
-  // Escape closes the mobile sheet and returns focus to its trigger.
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -62,8 +55,6 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPo
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // Scroll-spy: the section crossing the middle of the viewport is marked
-  // active so the header always shows where the reader is.
   useEffect(() => {
     if (currentView !== 'home') {
       setActiveSection('');
@@ -81,7 +72,7 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPo
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (visible?.target.id) setActiveSection(visible.target.id);
       },
-      { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.25, 0.5, 1] }
+      { rootMargin: '-40% 0px -45% 0px', threshold: [0, 0.25, 0.5, 1] }
     );
     targets.forEach(target => observer.observe(target));
     return () => observer.disconnect();
@@ -93,101 +84,107 @@ export const Navbar: React.FC<Props> = ({ currentView, onNavigate, onOpenAdminPo
   };
 
   const onServices = currentView === 'services';
-
   const warmPortal = () => { warmUpClientPortal(); };
 
   return (
-    <header className={`jas-header${scrolled ? ' is-scrolled' : ''}`}>
-      <div className="jas-nav jas-wrap">
-        <button className="jas-brand" onClick={() => go()} aria-label="Jha Accounting Solutions — home">
-          <BrandLogoMark />
-          <span>JHA <small>ACCOUNTING SOLUTIONS</small></span>
-        </button>
-
-        <nav className="jas-desktop-nav" aria-label="Main navigation">
-          <button
-            onClick={() => go(undefined, 'services')}
-            className={onServices ? 'is-active' : undefined}
-            aria-current={onServices ? 'page' : undefined}
-          >
-            Services
-          </button>
-          <button
-            onClick={() => go('about')}
-            className={activeSection === 'about' && !onServices ? 'is-active' : undefined}
-            aria-current={activeSection === 'about' && !onServices ? 'location' : undefined}
-          >
-            Why us
-          </button>
-          {PRIMARY_NAV.slice(1).map(item => (
-            <button
-              key={item.section}
-              onClick={() => go(item.section)}
-              className={!onServices && activeSection === item.section ? 'is-active' : undefined}
-              aria-current={!onServices && activeSection === item.section ? 'location' : undefined}
-            >
-              {item.label}
-            </button>
-          ))}
-          <button
-            onClick={() => go('blog', 'blog')}
-            className={currentView === 'blog' ? 'is-active' : undefined}
-            aria-current={currentView === 'blog' ? 'page' : undefined}
-          >
-            Insights
-          </button>
-        </nav>
-
-        <div className="jas-nav-actions">
-          <button className="jas-client" onMouseEnter={warmPortal} onFocus={warmPortal} onClick={onOpenClientPortal}>
-            Client portal <ArrowUpRight size={14} aria-hidden="true" />
-          </button>
-          <WhatsAppButton className="jas-nav-cta" intent="general" label={WHATSAPP_CTA.primary} source="Nav_Desktop" />
+    <>
+      <div className="jas-utility-bar">
+        <div className="jas-utility-inner">
+          <span>
+            <i className="jas-utility-dot" aria-hidden="true" />
+            Independent accounting &amp; compliance support
+          </span>
+          <span className="jas-utility-right">
+            INDIA <b>·</b> MON–SAT, 10:00 AM–6:00 PM IST
+          </span>
         </div>
-
-        <button
-          ref={toggleRef}
-          className="jas-menu-toggle"
-          onClick={() => setOpen(value => !value)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-        >
-          {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
-        </button>
       </div>
 
-      {open && (
-        <nav id="mobile-menu" className="jas-mobile-nav" aria-label="Mobile navigation">
-          <button
-            onClick={() => go(undefined, 'services')}
-            aria-current={onServices ? 'page' : undefined}
-          >
-            Services
+      <header className={`jas-header${scrolled ? ' is-scrolled' : ''}`}>
+        <div className="jas-nav jas-wrap">
+          <button className="jas-brand" onClick={() => go()} aria-label="Jha Accounting Solutions — home">
+            <BrandLogoMark />
+            <span className="jas-brand-wordmark">
+              <strong>Jha Accounting</strong>
+              <small>Solutions</small>
+            </span>
           </button>
-          {PRIMARY_NAV.map(item => (
+
+          <nav className="jas-desktop-nav" aria-label="Main navigation">
             <button
-              key={item.section}
-              onClick={() => go(item.section)}
-              aria-current={!onServices && activeSection === item.section ? 'location' : undefined}
+              onClick={() => go(undefined, 'services')}
+              className={onServices ? 'is-active' : undefined}
+              aria-current={onServices ? 'page' : undefined}
             >
-              {item.label}
+              Services
             </button>
-          ))}
-          <button onClick={() => go('blog', 'blog')}>Insights</button>
-          <button onMouseEnter={warmPortal} onFocus={warmPortal} onClick={() => { setOpen(false); onOpenClientPortal?.(); }}>
-            Client portal
+            <button
+              onClick={() => go('compliance-packages', 'services')}
+              className={onServices && typeof window !== 'undefined' && window.location.hash === '#compliance-packages' ? 'is-active' : undefined}
+            >
+              Plans
+            </button>
+            {PRIMARY_NAV.map(item => (
+              <button
+                key={item.section}
+                onClick={() => go(item.section)}
+                className={!onServices && activeSection === item.section ? 'is-active' : undefined}
+                aria-current={!onServices && activeSection === item.section ? 'location' : undefined}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="jas-nav-actions">
+            <button className="jas-client" onMouseEnter={warmPortal} onFocus={warmPortal} onClick={onOpenClientPortal}>
+              Client portal <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
+            <WhatsAppButton className="jas-nav-cta" intent="general" label="Let's talk" source="Nav_Desktop" />
+          </div>
+
+          <button
+            ref={toggleRef}
+            className="jas-menu-toggle"
+            onClick={() => setOpen(value => !value)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
-          <button onClick={() => { setOpen(false); onOpenAdminPortal?.(); }}>Admin portal</button>
-          <WhatsAppButton
-            className="jas-nav-cta"
-            intent="consultation"
-            label={WHATSAPP_CTA.discuss}
-            source="Nav_Mobile"
-            onClick={() => setOpen(false)}
-          />
-        </nav>
-      )}
-    </header>
+        </div>
+
+        {open && (
+          <nav id="mobile-menu" className="jas-mobile-nav" aria-label="Mobile navigation">
+            <button onClick={() => go(undefined, 'services')} aria-current={onServices ? 'page' : undefined}>
+              Services
+            </button>
+            <button onClick={() => go('compliance-packages', 'services')}>Plans &amp; pricing</button>
+            {PRIMARY_NAV.map(item => (
+              <button
+                key={item.section}
+                onClick={() => go(item.section)}
+                aria-current={!onServices && activeSection === item.section ? 'location' : undefined}
+              >
+                {item.label}
+              </button>
+            ))}
+            <button onClick={() => go('blog', 'blog')}>Insights</button>
+            <button onMouseEnter={warmPortal} onFocus={warmPortal} onClick={() => { setOpen(false); onOpenClientPortal?.(); }}>
+              Client portal
+            </button>
+            <button onClick={() => { setOpen(false); onOpenAdminPortal?.(); }}>Admin portal</button>
+            <WhatsAppButton
+              className="jas-nav-cta"
+              intent="consultation"
+              label={WHATSAPP_CTA.discuss}
+              source="Nav_Mobile"
+              onClick={() => setOpen(false)}
+            />
+          </nav>
+        )}
+      </header>
+    </>
   );
 };
