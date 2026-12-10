@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { whatsappLink } from '../lib/whatsapp';
+import { COMPANY_CONTENT } from '../data/content';
 
 export const TestimonialsCarousel: React.FC = () => (
   <section id="about" className="jas-why jas-section" aria-labelledby="about-title">
@@ -42,7 +43,7 @@ export const TestimonialsCarousel: React.FC = () => (
               the practical details that keep a business organised.
             </p>
             <p className="jas-why-intro" style={{ marginTop: '-0.5rem' }}>
-              Our approach is simple: understand your requirements, agree the scope in writing, and
+              The way we work is simple: understand your requirements, agree the scope in writing, and
               handle the work with consistency — so you always know where things stand.
             </p>
 
@@ -64,14 +65,21 @@ export const TestimonialsCarousel: React.FC = () => (
               </div>
             </div>
 
-            <a
-              className="jas-why-link"
-              href={whatsappLink('consultation')}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Start a conversation <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
+            <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <a
+                className="jas-why-link"
+                href={whatsappLink('consultation')}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Start a conversation <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+              {COMPANY_CONTENT.brand.contactEmails.map((email) => (
+                <a key={email} className="jas-why-link" href={`mailto:${email}`}>
+                  {email}
+                </a>
+              ))}
+            </div>
           </div>
         </ScrollReveal>
       </div>

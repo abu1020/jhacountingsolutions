@@ -32,9 +32,9 @@ export const WHATSAPP_MESSAGES = {
   bookkeeping:
     'Hello, I am interested in your bookkeeping and accounting services. Please share the details.',
   startup:
-    'Hello, I would like assistance with starting a new business and its registrations.',
+    'Hello, I would like assistance with business registration and compliance setup.',
   packages:
-    'Hello, I am interested in your GST + Income Tax package. Please share the details.',
+    'Hello, I would like to know more about your compliance plans. Please share the details.',
   documents:
     'Hello, I would like help with the document checklist for my registration or filing.',
   deadlines:

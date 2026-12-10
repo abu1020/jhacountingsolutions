@@ -91,9 +91,9 @@ export function SupportingResources() {
               <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           ))}
-          <a href="/blog" onClick={goBlog('/blog')} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none', fontWeight: 700 }}>
+          <button type="button" onClick={() => { window.history.pushState(null, '', '/blog'); window.dispatchEvent(new PopStateEvent('popstate')); }} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none', fontWeight: 700, background: 'none', border: 0, padding: 0, cursor: 'pointer', color: 'inherit', font: 'inherit' }}>
             View all insights <ArrowRight size={14} aria-hidden="true" />
-          </a>
+          </button>
         </div>
 
         <div className="jas-resource-links">

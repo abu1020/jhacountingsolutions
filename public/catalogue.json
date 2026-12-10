@@ -1,0 +1,139 @@
+{
+  "source": "https://rishijha.vercel.app",
+  "syncedAt": "2026-12-10",
+  "business": {
+    "name": "Jha Accounting Solutions",
+    "phone": "+91 8882860226",
+    "phoneRaw": "918882860226",
+    "email": "jhacountingsolutions@outlook.com",
+    "supportHours": "Monday to Saturday, 10:00 AM–6:00 PM",
+    "supportClosed": "Sunday: Closed",
+    "location": "Online & remote, across India"
+  },
+  "serviceGroups": [
+    {
+      "number": "01",
+      "title": "GST services",
+      "intro": "Clear, consistent GST support for every stage of your business.",
+      "items": [
+        "GST Registration",
+        "Monthly GSTR-1 & GSTR-3B",
+        "GSTR-2B Reconciliation",
+        "Annual GST Returns",
+        "GST Amendments",
+        "GST Compliance Assistance"
+      ]
+    },
+    {
+      "number": "02",
+      "title": "Income tax",
+      "intro": "Thoughtful filing and tax support for individuals and businesses.",
+      "items": [
+        "Individual ITR Filing",
+        "Business ITR Filing",
+        "Tax Planning Assistance",
+        "Advance Tax",
+        "Income Tax Compliance"
+      ]
+    },
+    {
+      "number": "03",
+      "title": "Accounting",
+      "intro": "Reliable records and reporting that make your numbers easier to use.",
+      "items": [
+        "Bookkeeping",
+        "Ledger Management",
+        "Bank Reconciliation",
+        "Trial Balance",
+        "Profit & Loss Statements",
+        "Balance Sheet Preparation"
+      ]
+    },
+    {
+      "number": "04",
+      "title": "Other compliances",
+      "intro": "Practical help with the recurring statutory work around your business.",
+      "items": [
+        "TDS/TCS Returns",
+        "Quarterly TDS Filing",
+        "Form 16/16A Assistance",
+        "Business Registration",
+        "Other Applicable Statutory Compliance"
+      ]
+    }
+  ],
+  "plans": {
+    "basic": {
+      "id": "basic",
+      "kicker": "01 / FOUNDATIONS",
+      "badge": "A SOLID START",
+      "name": "Basic Business Compliance Plan",
+      "nameLines": ["Basic Business", "Compliance Plan"],
+      "description": "Reliable everyday compliance for a small business building good habits.",
+      "suitabilityLabel": "SUITABLE FOR",
+      "suitability": "Annual turnover up to ₹50 lakh · Maximum 50 bills per financial year",
+      "prices": { "monthly": 2499, "quarterly": 5999, "yearly": 19999 },
+      "savings": { "monthly": 0, "quarterly": 1498, "yearly": 9989 },
+      "yearlyMonthlyEquivalent": 1667,
+      "inclusions": [
+        "GST registration assistance",
+        "Monthly GST compliance",
+        "Income tax return filing",
+        "Bookkeeping up to 50 bills annually",
+        "Basic accounting support",
+        "Routine compliance assistance"
+      ],
+      "cta": "Choose Basic plan",
+      "foot": "Good fundamentals. A little more room to focus."
+    },
+    "advanced": {
+      "id": "advanced",
+      "kicker": "02 / COMPLETE SUPPORT",
+      "badge": "MOST COMPREHENSIVE",
+      "name": "Advanced Business Compliance Plan",
+      "nameLines": ["Advanced Business", "Compliance Plan"],
+      "description": "A broader accounting and compliance partnership for businesses with more moving parts.",
+      "suitabilityLabel": "BUILT FOR",
+      "suitability": "Growing businesses that need more regular, hands-on compliance assistance",
+      "prices": { "monthly": 3499, "yearly": 28999 },
+      "savings": { "monthly": 0, "yearly": 12989 },
+      "yearlyMonthlyEquivalent": 2417,
+      "yearlyMonthlyRateNote": "₹41,988 at monthly rates",
+      "inclusions": [
+        "Bookkeeping up to 150 bills",
+        "E-Way Bill generation",
+        "E-Invoicing assistance",
+        "GST and other tax compliances",
+        "Income tax compliance",
+        "Additional statutory compliance support",
+        "One business planning consultation",
+        "Dedicated compliance assistance"
+      ],
+      "cta": "Choose Advanced plan",
+      "foot": "More coverage. A closer working relationship."
+    },
+    "custom": {
+      "id": "custom",
+      "kicker": "03 / MADE AROUND YOU",
+      "nameLines": ["Your Business.", "Your Requirements.", "Your Customised Solution."],
+      "description": "Every business is different. Get a fully customised professional solution shaped around your actual needs.",
+      "priceLabel": "PRICING",
+      "priceValue": "Customised quotation",
+      "priceNote": "Scope and duration agreed together.",
+      "inclusionsLabel": "BUILT AROUND YOUR NEEDS",
+      "inclusions": [
+        "Bookkeeping volume",
+        "GST compliance",
+        "Income tax services",
+        "E-Way Bills & E-Invoicing",
+        "Additional tax & statutory compliance",
+        "Consultation & scope of accounting services",
+        "Pricing & engagement duration"
+      ],
+      "cta": "Discuss your requirements",
+      "foot": "No fixed price. No one-size-fits-all scope."
+    }
+  },
+  "disclaimer": "Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees.",
+  "supportNote": "Here when your business day needs us. Monday to Saturday, 10:00 AM–6:00 PM · Sunday: Closed"
+}

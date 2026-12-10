@@ -13,7 +13,8 @@ const SERVICE_OPTIONS = [
   'Accounting & bookkeeping',
   'TDS/TCS returns',
   'Business registration',
-  'GST + Income Tax package',
+  'Basic Business Compliance Plan',
+  'Advanced Business Compliance Plan',
   'Custom business solution',
   'Something else'
 ];
@@ -216,6 +217,7 @@ export const ContactFormAndOffices: React.FC = () => {
                   This opens your email app to send the enquiry directly to Jha Accounting Solutions.
                   Prefer WhatsApp?{' '}
                   <a
+                    className="jas-wa-panel-cta"
                     href={whatsappLink('consultation')}
                     target="_blank"
                     rel="noopener noreferrer"
