@@ -5,7 +5,7 @@ export const BRAND_LOGO_URL = 'https://lh3.googleusercontent.com/a/ACg8ocJ0Sse1r
 /**
  * Brand mark for Jha Accounting Solutions.
  * Uses the official logo image when available, with a branded "J" monogram
- * fallback that matches the Rishi Jha master design system (forest/gold).
+ * fallback that matches the the master brand system (forest/gold).
  */
 export function BrandLogoMark({ className = '' }: { className?: string }) {
   const [imageFailed, setImageFailed] = useState(false);

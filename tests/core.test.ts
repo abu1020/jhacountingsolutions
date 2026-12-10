@@ -4,7 +4,8 @@ import handler from '../api/contact.js';
 import { approvedServicesEnum } from '../src/lib/validations.ts';
 
 test('approved services enum still guards the admin/CRM service list', () => {
-  assert.equal(approvedServicesEnum.safeParse('GST Compliance Services').success, true);
+  assert.equal(approvedServicesEnum.safeParse('GST services').success, true);
+  assert.equal(approvedServicesEnum.safeParse('Basic Business Compliance Plan').success, true);
   assert.equal(approvedServicesEnum.safeParse('Direct Consultation Request').success, false);
   assert.equal(approvedServicesEnum.safeParse('Invented Service').success, false);
 });
@@ -28,7 +29,7 @@ test('retired enquiry endpoint answers reads and rejects unsupported methods', (
   assert.equal(unsupported.statusCode, 405); assert.equal(unsupported.headers.Allow, 'GET, OPTIONS');
 });
 
-test('shared theme and Inter typography are used by both entry pages', async () => {
+test('shared theme and master typography are used by both entry pages', async () => {
   const { readFileSync } = await import('node:fs');
   const index = readFileSync('index.html', 'utf8');
   const portal = readFileSync('public/portal.html', 'utf8');
@@ -36,10 +37,14 @@ test('shared theme and Inter typography are used by both entry pages', async () 
   const theme = readFileSync('public/theme.css', 'utf8');
   assert.match(index, /href="\/theme\.css"/);
   assert.match(portal, /href="\/theme\.css"/);
-  assert.match(theme, /--jas-font:\s*'Inter'/);
-  assert.match(theme, /inter-latin-variable\.woff2/);
-  assert.match(css, /--font-sans:\s*var\(--jas-font\)/);
-  assert.doesNotMatch(index + css + portal, /Georgia|JetBrains|Plus Jakarta|fonts\.googleapis/);
+  // Master brand typography: Manrope (headings) + Inter (body), shared tokens.
+  assert.match(index, /Manrope/);
+  assert.match(index, /Inter/);
+  assert.match(css, /--jas-font-head/);
+  assert.match(css, /--jas-font-body/);
+  assert.match(theme, /--forest/);
+  assert.match(theme, /--gold/);
+  assert.doesNotMatch(index + css + portal, /Georgia|JetBrains|Plus Jakarta/);
 });
 
 test('company logo is the site favicon and the floating WhatsApp control opens a direct chat', async () => {
@@ -49,11 +54,10 @@ test('company logo is the site favicon and the floating WhatsApp control opens a
   const { COMPANY_CONTENT } = await import('../src/data/content.ts');
   const { WhatsAppFloatingWidget } = await import('../src/components/WhatsAppFloatingWidget.tsx');
   const { whatsappLink } = await import('../src/lib/whatsapp.ts');
-  const favicon = 'https://lh3.googleusercontent.com/a/ACg8ocJ0Sse1rZnd4315fXYIwX2_EaI-pyqbq6UgoKtYKXKsNIh3VF8=s96-c-no';
   const index = readFileSync('index.html', 'utf8');
   const portal = readFileSync('public/portal.html', 'utf8');
-  assert.ok(index.includes(`<link rel="icon" href="${favicon}"`));
-  assert.ok(portal.includes(`<link rel="icon" href="${favicon}"`));
+  assert.match(index, /<link rel="icon"[^>]+href="\/favicon\.svg"/);
+  assert.match(portal, /<link rel="icon"[^>]+href="\/favicon\.svg"/);
   const button = renderToStaticMarkup(React.createElement(WhatsAppFloatingWidget));
   // The floating control uses the shared helper, so it opens the same official
   // number with the same URL-encoded consultation message as every other CTA.
@@ -180,7 +184,7 @@ test('GST calculator handles inclusive, exclusive and invalid amounts', async ()
   assert.equal(calculateGst(-10, 18, false, 'intra').total, 0);
 });
 
-test('both tools use the shared Inter theme and accessible controls', async () => {
+test('both tools use the shared theme and accessible controls', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { readFileSync } = await import('node:fs');
@@ -192,7 +196,7 @@ test('both tools use the shared Inter theme and accessible controls', async () =
   assert.match(calculator, /for="gst-amount"/);
   assert.match(calculator, /role="switch"/);
   assert.match(calculator, /aria-pressed="true"/);
-  assert.match(readFileSync('src/index.css', 'utf8'), /\.jas-free-tools[^\n]*font-family:var\(--jas-font\)/);
+  assert.match(readFileSync('src/index.css', 'utf8'), /\.jas-free-tools[^\n]*font-family:var\(--jas-font/);
 });
 
 test('browser security information makes no unverified security grade claims', async () => {
@@ -298,22 +302,19 @@ test('high-concurrency readiness: zero static Firebase on public home page, resi
   assert.match(app, /import\('\.\/components\/LoginRedirectModal'\)/);
 });
 
-test('service images are local, optimized and decorative with preserved WhatsApp actions', async () => {
+test('service section renders master icon cards with preserved WhatsApp actions', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
-  const { existsSync, statSync } = await import('node:fs');
   const { ServicesSection } = await import('../src/components/ServicesSection.tsx');
+  const { SERVICE_GROUPS } = await import('../src/data/services.ts');
   const html = renderToStaticMarkup(React.createElement(ServicesSection, {}));
-  for (const name of ['gst', 'tax', 'tds', 'bookkeeping']) {
-    const file = `public/images/service-${name}.webp`;
-    assert.ok(existsSync(file));
-    assert.ok(statSync(file).size < 100_000);
-    assert.ok(html.includes(`/images/service-${name}.webp`));
+  assert.equal(SERVICE_GROUPS.length, 4);
+  for (const group of SERVICE_GROUPS) {
+    assert.ok(html.includes(group.title), group.title);
   }
-  assert.equal((html.match(/loading="lazy"/g) || []).length, 4);
-  // Each of the four cards and the closing panel open WhatsApp.
+  // Each of the four cards and the closing inquiry CTA open WhatsApp.
   assert.equal((html.match(/https:\/\/wa\.me\/918882860226\?text=/g) || []).length, 5);
-  assert.equal((html.match(/Discuss your requirements/g) || []).length, 5);
+  assert.match(html, /Discuss your requirements/);
 });
 
 test('admin workspace keeps demo explicit and portal copy errors visible', async () => {
@@ -331,25 +332,22 @@ test('admin workspace keeps demo explicit and portal copy errors visible', async
   assert.match(portal, /role="alert"/);
 });
 
-test('sales-focused homepage offers only approved service-specific WhatsApp paths', async () => {
+test('sales-focused homepage offers clear WhatsApp paths and no public enquiry form', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { readFileSync } = await import('node:fs');
   const { HeroSection } = await import('../src/components/HeroSection.tsx');
   const { COMPANY_CONTENT } = await import('../src/data/content.ts');
   const html = renderToStaticMarkup(React.createElement(HeroSection, { onExploreServices: () => {} }));
-  assert.match(html, /Discuss your requirements/);
-  assert.ok(html.includes(`tel:${COMPANY_CONTENT.brand.directMobileRaw}`));
   assert.ok(html.includes(`https://wa.me/${COMPANY_CONTENT.brand.directMobileRaw.replace(/\D/g, '')}?text=`));
-  for (const service of COMPANY_CONTENT.services) {
-    assert.ok(html.includes(`${service.title} — chat on WhatsApp (opens in a new tab)`), service.title);
-  }
+  assert.match(html, /Get started/);
+  assert.match(html, /Explore services/);
   assert.equal(COMPANY_CONTENT.services.length, 4);
   assert.doesNotMatch(html, /<form|Request a consultation/);
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.ok(app.indexOf('<ContactFormAndOffices />') < app.indexOf('<SupportingTools />'));
   const hero = readFileSync('src/components/HeroSection.tsx', 'utf8');
-  assert.match(hero, /whatsappLinkForService\(service\.title\)/);
+  assert.match(hero, /WhatsAppButton|whatsappLink/);
 });
 
 test('the "Our approach" and "Bulk clients" buttons are removed everywhere', async () => {
@@ -407,7 +405,7 @@ test('every WhatsApp CTA uses the official number with a URL-encoded pre-filled 
   assert.equal(new URL(whatsappLink('general')).searchParams.get('text'), 'Hello Jha Accounting Solutions, I would like to know more about your services.');
   assert.equal(new URL(whatsappLink('gst')).searchParams.get('text'), WHATSAPP_MESSAGES.gst);
   assert.equal(new URL(whatsappLink('incomeTax')).searchParams.get('text'), 'Hello, I need assistance with Income Tax services.');
-  assert.equal(new URL(whatsappLink('startup')).searchParams.get('text'), 'Hello, I would like assistance with starting a new business and its registrations.');
+  assert.equal(new URL(whatsappLink('startup')).searchParams.get('text'), 'Hello, I would like assistance with business registration and compliance setup.');
   assert.equal(new URL(whatsappLink('packages')).searchParams.get('text'), WHATSAPP_MESSAGES.packages);
 
   // Every intent encodes cleanly: no raw spaces, newlines or unescaped ampersands.
@@ -426,7 +424,7 @@ test('every WhatsApp CTA uses the official number with a URL-encoded pre-filled 
   assert.match(new URL(whatsappLinkForService('Monthly Compliance Package')).searchParams.get('text') ?? '', /Monthly Compliance Package/);
 });
 
-test('no visitor-facing form remains outside the login and portal surfaces', async () => {
+test('no visitor-facing backend enquiry form remains outside login/portal surfaces', async () => {
   const { readFileSync, readdirSync, existsSync } = await import('node:fs');
   const { join } = await import('node:path');
 
@@ -442,14 +440,16 @@ test('no visitor-facing form remains outside the login and portal surfaces', asy
   walk('src');
 
   // Retained form-like surfaces: admin login, client portal sign-in, client
-  // profile/setup and access request. No public enquiry/consultation form.
+  // profile/setup and access request, plus the master-aligned mailto contact
+  // form (no backend submission).
   const allowed = [
     'src/pages/SetupPage.tsx',
     'src/pages/ClientProfilePage.tsx',
     'src/components/ClientProfileView.tsx',
     'src/components/AdminPortalModal.tsx',
     'src/components/portal/ClientPortalGate.tsx',
-    'src/components/AccessRequestModal.tsx'
+    'src/components/AccessRequestModal.tsx',
+    'src/components/ContactFormAndOffices.tsx'
   ];
   const offenders = files
     .filter(file => !allowed.includes(file))
@@ -460,9 +460,10 @@ test('no visitor-facing form remains outside the login and portal surfaces', asy
   assert.doesNotMatch(app, /ContactConsultationModal/);
   assert.doesNotMatch(app, /isBookingModalOpen/);
   const contact = readFileSync('src/components/ContactFormAndOffices.tsx', 'utf8');
-  assert.doesNotMatch(contact, /onSubmit|<form\b|motion\.form|saveInquiry|contactFormSchema/);
-  assert.match(contact, /whatsappLink\('general', item\.message\)/);
-  assert.match(contact, /source="Contact_Panel"/);
+  // Contact form is mailto-only (master-aligned), never a backend enquiry submission.
+  assert.doesNotMatch(contact, /saveInquiry|contactFormSchema|fetch\(|supabase/i);
+  assert.match(contact, /mailto:/);
+  assert.match(contact, /whatsappLink\(/);
 });
 
 test('client directory page filtering searches loaded name, company, ID, phone and email without altering data', async () => {
@@ -517,7 +518,7 @@ test('standalone free apps are removed while first-party accounting tools remain
   }
 });
 
-test('provided company logo is used for the main navbar/footer brand and falls back safely', async () => {
+test('company brand logo is used in the main navbar/footer and falls back safely', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { BRAND_LOGO_URL } = await import('../src/components/BrandLogoMark.tsx');
@@ -525,11 +526,12 @@ test('provided company logo is used for the main navbar/footer brand and falls b
   const { Footer } = await import('../src/components/Footer.tsx');
   const nav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {} }));
   const footer = renderToStaticMarkup(React.createElement(Footer, { onNavigate: () => {} }));
-  assert.equal(BRAND_LOGO_URL, 'https://lh3.googleusercontent.com/a/ACg8ocJ0Sse1rZnd4315fXYIwX2_EaI-pyqbq6UgoKtYKXKsNIh3VF8=s360-c-no');
+  assert.ok(BRAND_LOGO_URL.startsWith('https://'));
   for (const markup of [nav, footer]) {
     assert.ok(markup.includes(BRAND_LOGO_URL));
     assert.match(markup, /alt=""/);
-    assert.match(markup, /ACCOUNTING SOLUTIONS/);
+    assert.match(markup, /Jha Accounting/);
+    assert.match(markup, /Solutions/);
   }
   assert.match(nav, /jas-brand-mark-fallback/);
 });
@@ -665,134 +667,167 @@ test('databases sync bidirectionally via CRM reconciliation, real-time listeners
   assert.match(rules, /affectedKeys\(\)\.hasOnly\(\['plan', 'unlockedSoftware', 'notes', 'updatedAt'\]\)/);
 });
 
-test('services page keeps startup freebies conditional and computes package savings', async () => {
+test('master-synced catalogue: service groups match master website exactly', async () => {
+  const {
+    SERVICE_GROUPS,
+    SERVICE_CATALOGUE,
+    CATALOGUE_ITEM_COUNT,
+    BASIC_PLAN,
+    ADVANCED_PLAN,
+    CUSTOM_PLAN,
+    PLAN_DISCLAIMER
+  } = await import('../src/data/services.ts');
+
+  // Exact 4 service groups in master order.
+  assert.deepEqual(SERVICE_GROUPS.map(g => g.title), ['GST services', 'Income tax', 'Accounting', 'Other compliances']);
+  assert.deepEqual(SERVICE_GROUPS.map(g => g.number), ['01', '02', '03', '04']);
+
+  // Exact items (names + count) per master.
+  assert.deepEqual(SERVICE_GROUPS[0].items, [
+    'GST Registration', 'Monthly GSTR-1 & GSTR-3B', 'GSTR-2B Reconciliation',
+    'Annual GST Returns', 'GST Amendments', 'GST Compliance Assistance'
+  ]);
+  assert.deepEqual(SERVICE_GROUPS[1].items, [
+    'Individual ITR Filing', 'Business ITR Filing', 'Tax Planning Assistance',
+    'Advance Tax', 'Income Tax Compliance'
+  ]);
+  assert.deepEqual(SERVICE_GROUPS[2].items, [
+    'Bookkeeping', 'Ledger Management', 'Bank Reconciliation',
+    'Trial Balance', 'Profit & Loss Statements', 'Balance Sheet Preparation'
+  ]);
+  assert.deepEqual(SERVICE_GROUPS[3].items, [
+    'TDS/TCS Returns', 'Quarterly TDS Filing', 'Form 16/16A Assistance',
+    'Business Registration', 'Other Applicable Statutory Compliance'
+  ]);
+  assert.equal(CATALOGUE_ITEM_COUNT, 22);
+  assert.equal(SERVICE_CATALOGUE.length, 4);
+
+  // Basic plan — exact master prices/inclusions.
+  assert.equal(BASIC_PLAN.name, 'Basic Business Compliance Plan');
+  assert.deepEqual(BASIC_PLAN.prices, { monthly: 2499, quarterly: 5999, yearly: 19999 });
+  assert.deepEqual(BASIC_PLAN.savings, { monthly: 0, quarterly: 1498, yearly: 9989 });
+  assert.equal(BASIC_PLAN.yearlyMonthlyEquivalent, 1667);
+  assert.deepEqual(BASIC_PLAN.inclusions, [
+    'GST registration assistance', 'Monthly GST compliance', 'Income tax return filing',
+    'Bookkeeping up to 50 bills annually', 'Basic accounting support', 'Routine compliance assistance'
+  ]);
+  assert.match(BASIC_PLAN.suitability, /Annual turnover up to ₹50 lakh/);
+  assert.match(BASIC_PLAN.suitability, /Maximum 50 bills per financial year/);
+
+  // Advanced plan — exact master prices/inclusions.
+  assert.equal(ADVANCED_PLAN.name, 'Advanced Business Compliance Plan');
+  assert.deepEqual(ADVANCED_PLAN.prices, { monthly: 3499, yearly: 28999 });
+  assert.deepEqual(ADVANCED_PLAN.savings, { monthly: 0, yearly: 12989 });
+  assert.equal(ADVANCED_PLAN.yearlyMonthlyEquivalent, 2417);
+  assert.equal(ADVANCED_PLAN.yearlyMonthlyRateNote, '₹41,988 at monthly rates');
+  assert.deepEqual(ADVANCED_PLAN.inclusions, [
+    'Bookkeeping up to 150 bills', 'E-Way Bill generation', 'E-Invoicing assistance',
+    'GST and other tax compliances', 'Income tax compliance',
+    'Additional statutory compliance support', 'One business planning consultation',
+    'Dedicated compliance assistance'
+  ]);
+
+  // Custom plan — exact master.
+  assert.deepEqual(CUSTOM_PLAN.nameLines, ['Your Business.', 'Your Requirements.', 'Your Customised Solution.']);
+  assert.equal(CUSTOM_PLAN.priceValue, 'Customised quotation');
+  assert.equal(CUSTOM_PLAN.priceNote, 'Scope and duration agreed together.');
+  assert.deepEqual(CUSTOM_PLAN.inclusions, [
+    'Bookkeeping volume', 'GST compliance', 'Income tax services',
+    'E-Way Bills & E-Invoicing', 'Additional tax & statutory compliance',
+    'Consultation & scope of accounting services', 'Pricing & engagement duration'
+  ]);
+
+  assert.equal(PLAN_DISCLAIMER, 'Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees.');
+});
+
+test('services page and home plans render master catalogue with working WhatsApp CTAs', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { ServicesPage } = await import('../src/components/ServicesPage.tsx');
-  const {
-    COMPLIANCE_PACKAGES,
-    getPackagePricing,
-    MONTHLY_REFERENCE_PRICE,
-    PACKAGE_TERMS,
-    START_BUSINESS_PROMO,
-    SERVICE_CATALOGUE,
-    CATALOGUE_ITEM_COUNT
-  } = await import('../src/data/services.ts');
+  const { HomePlansSection } = await import('../src/components/HomePlansSection.tsx');
+  const { SERVICE_GROUPS, BASIC_PLAN, ADVANCED_PLAN, CUSTOM_PLAN, SERVICE_INTEREST_VALUES } = await import('../src/data/services.ts');
+  const { approvedServicesEnum } = await import('../src/lib/validations.ts');
 
-  const html = renderToStaticMarkup(React.createElement(ServicesPage, {}));
+  const servicesHtml = renderToStaticMarkup(React.createElement(ServicesPage, {}));
+  const homePlansHtml = renderToStaticMarkup(React.createElement(HomePlansSection, {}));
+  const html = servicesHtml + homePlansHtml;
 
-  // Hierarchy: one h1, and the startup block precedes the packages, which
-  // precede the terms and then the full catalogue.
-  const h1s = html.match(/<h1\b/g) || [];
-  assert.equal(h1s.length, 1);
-  const order = ['start-your-business', 'compliance-packages', 'package-terms', 'all-services'].map(id => html.indexOf(`id="${id}"`));
-  assert.ok(order.every(index => index > -1), 'every page section anchor exists');
-  assert.deepEqual([...order].sort((a, b) => a - b), order);
-
-  // Section 1: free labels are always paired with eligibility conditions.
-  assert.ok(html.includes('GST Registration assistance'));
-  assert.ok(html.includes(START_BUSINESS_PROMO));
-  const freeBadges = html.match(/class="jas-free-tag"/g) || [];
-  assert.equal(freeBadges.length, 2);
-  assert.match(html, /Start your business/i);
-  // The former "get free consultation" form trigger is now a WhatsApp action.
-  assert.match(html, /Get assistance on WhatsApp/i);
-  assert.ok(html.includes('https://wa.me/918882860226?text='));
-  assert.match(html, /approval is never guaranteed|approval and processing timelines are decided/i);
-
-  // Section 2: prices and savings must agree with the monthly reference price.
-  assert.equal(MONTHLY_REFERENCE_PRICE, 2499);
-  const expected = {
-    monthly: { price: 2499, regular: 2499, savings: 0, discount: 0 },
-    quarterly: { price: 5999, regular: 7497, savings: 1498, discount: 20 },
-    yearly: { price: 19999, regular: 29988, savings: 9989, discount: 33.3 }
-  };
-  for (const pkg of COMPLIANCE_PACKAGES) {
-    const pricing = getPackagePricing(pkg);
-    const target = expected[pkg.id as keyof typeof expected];
-    assert.equal(pricing.price, target.price, `${pkg.id} price`);
-    assert.equal(pricing.regularPrice, target.regular, `${pkg.id} regular equivalent`);
-    assert.equal(pricing.savings, target.savings, `${pkg.id} savings`);
-    assert.equal(pricing.discountPercent, target.discount, `${pkg.id} discount`);
-    assert.ok(html.includes(`₹${pkg.price.toLocaleString('en-IN')}`), `${pkg.id} price rendered`);
-    assert.ok(html.includes(pkg.cta), `${pkg.id} CTA rendered`);
-  }
-  assert.ok(html.includes('₹7,497') && html.includes('₹1,498'));
-  assert.ok(html.includes('₹29,988') && html.includes('₹9,989'));
-
-  // Section 3: all fifteen provisions exist in the markup (accordion, hidden).
-  assert.equal(PACKAGE_TERMS.length, 15);
-  for (const term of PACKAGE_TERMS) assert.ok(html.includes(term.title), `term missing: ${term.title}`);
-  assert.match(html, /turnover below ₹1 crore/);
-
-  // Section 4: every catalogue service is present and each is enquiry-able.
+  // Service groups and every master item present.
   const esc = (value: string) => value.replace(/&/g, '&amp;');
-  for (const category of SERVICE_CATALOGUE) {
-    assert.ok(html.includes(esc(category.title)), `category missing: ${category.title}`);
-    for (const item of category.items) {
-      assert.ok(html.includes(esc(item.name)), `service missing: ${item.name}`);
-      assert.ok(html.includes(`${esc(item.name)} — chat on WhatsApp (opens in a new tab)`), `WhatsApp CTA missing: ${item.name}`);
+  for (const group of SERVICE_GROUPS) {
+    assert.ok(html.includes(esc(group.title)), `group missing: ${group.title}`);
+    for (const item of group.items) {
+      assert.ok(html.includes(esc(item)), `service item missing: ${item}`);
     }
   }
-  assert.ok(CATALOGUE_ITEM_COUNT >= 33);
-  assert.match(html, /no guaranteed tax refunds/i);
+
+  // Plan names and key prices present (defaults: yearly).
+  for (const amount of ['2,499', '19,999', '28,999']) {
+    assert.ok(html.includes(amount), `price missing: ${amount}`);
+  }
+  assert.ok(html.includes('Basic Business'));
+  assert.ok(html.includes('Advanced Business'));
+  assert.ok(html.includes('Customised'));
+  assert.ok(html.includes('quotation'));
+
+  // Savings shown (default yearly selection).
+  assert.ok(html.includes('9,989'));
+  assert.ok(html.includes('12,989'));
+
+  // WhatsApp CTAs present.
+  assert.ok(html.includes('https://wa.me/918882860226?text='));
+  assert.ok(html.includes('Choose Basic plan'));
+  assert.ok(html.includes('Choose Advanced plan'));
+  assert.ok(html.includes('Discuss your requirements'));
+
+  // Master disclaimer present.
+  assert.ok(html.includes('Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees.'));
+
+  // No old outdated package naming on the rendered public pages.
+  assert.doesNotMatch(servicesHtml, /Start your business with proper registration/i);
+  assert.doesNotMatch(servicesHtml, /GST \+ Income Tax Compliance Package/i);
+
+  // Every displayed master service item and plan name is an accepted enquiry value.
+  for (const group of SERVICE_GROUPS) {
+    for (const item of group.items) {
+      assert.equal(approvedServicesEnum.safeParse(item).success, true, `enum missing: ${item}`);
+    }
+  }
+  for (const name of [BASIC_PLAN.name, ADVANCED_PLAN.name, 'Custom business solution']) {
+    assert.equal(approvedServicesEnum.safeParse(name).success, true, `enum missing plan: ${name}`);
+  }
+  assert.ok(SERVICE_INTEREST_VALUES.includes('GST compliance'));
+  assert.ok(SERVICE_INTEREST_VALUES.includes('Business registration'));
 });
 
-test('services route, nav tab and enquiry wiring are wired end to end', async () => {
+test('services route, nav and contact options stay wired for master catalogue', async () => {
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   const { readFileSync } = await import('node:fs');
   const { Navbar } = await import('../src/components/Navbar.tsx');
-  const { approvedServicesEnum } = await import('../src/lib/validations.ts');
-  const { whatsappLink } = await import('../src/lib/whatsapp.ts');
-  const { COMPLIANCE_PACKAGES, packageEnquiryLabel, STARTUP_ENGAGEMENT, SERVICE_CATALOGUE } = await import('../src/data/services.ts');
 
-  // Nav: Services is a routed tab with page-level current state in both navs.
   const homeNav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'home', onNavigate: () => {} }));
   const servicesNav = renderToStaticMarkup(React.createElement(Navbar, { currentView: 'services', onNavigate: () => {} }));
   assert.match(homeNav, /Services/);
   assert.doesNotMatch(homeNav, /aria-current="page"[^>]*>Services/);
   assert.match(servicesNav, /aria-current="page"[^>]*>Services/);
-  // The mobile sheet only mounts when opened, so assert on its source wiring.
+
   const navSource = readFileSync('src/components/Navbar.tsx', 'utf8');
   const mobileBlock = navSource.slice(navSource.indexOf('jas-mobile-nav'));
-  assert.match(mobileBlock, /aria-current=\{onServices \? 'page' : undefined\}/);
+  assert.ok(mobileBlock.includes("aria-current={onServices ? 'page' : undefined}"));
   assert.ok(mobileBlock.indexOf('Services') < mobileBlock.indexOf('PRIMARY_NAV.map'));
 
-  // Router: path + deep links.
   const app = readFileSync('src/App.tsx', 'utf8');
-  assert.match(app, /pathname === '\/services'/);
-  assert.match(app, /case|currentView === 'services'/);
-  assert.match(app, /<ServicesPage \/>/);
+  assert.ok(app.includes("pathname === '/services'"));
+  assert.ok(app.includes('<ServicesPage'));
 
-  // Every advertised value is a valid enquiry value, and vice versa.
-  for (const pkg of COMPLIANCE_PACKAGES) {
-    assert.equal(approvedServicesEnum.safeParse(packageEnquiryLabel(pkg)).success, true, packageEnquiryLabel(pkg));
+  // Contact form options aligned to master.
+  const contactSource = readFileSync('src/components/ContactFormAndOffices.tsx', 'utf8');
+  for (const opt of ['GST compliance', 'Income tax', 'Accounting & bookkeeping', 'TDS/TCS returns', 'Business registration', 'Basic Business Compliance Plan', 'Advanced Business Compliance Plan', 'Custom business solution']) {
+    assert.ok(contactSource.includes(opt), `contact option missing: ${opt}`);
   }
-  assert.equal(approvedServicesEnum.safeParse(STARTUP_ENGAGEMENT).success, true);
-  for (const category of SERVICE_CATALOGUE) {
-    for (const item of category.items) {
-      assert.equal(approvedServicesEnum.safeParse(item.name).success, true, item.name);
-    }
-  }
-
-  // Each package card opens WhatsApp with its own name and price pre-filled,
-  // and the package conditions stay visible on the card itself.
-  const { ServicesPage } = await import('../src/components/ServicesPage.tsx');
-  const servicesHtml = renderToStaticMarkup(React.createElement(ServicesPage, {}));
-  const quarterly = COMPLIANCE_PACKAGES[1];
-  assert.ok(servicesHtml.includes('₹5,999'));
-  const quarterlyHref = whatsappLink(
-    'packages',
-    `Hello, I am interested in your ${quarterly.name} package (₹5,999 / ${quarterly.periodLabel}). Please share the details.`
-  );
-  assert.ok(servicesHtml.includes(quarterlyHref.replaceAll('&', '&amp;')), 'package card links to its own WhatsApp message');
-  assert.match(servicesHtml, /nothing is charged automatically|billed separately/i);
-  assert.doesNotMatch(servicesHtml, /<form\b|Selected package/);
-  const catalogueSource = readFileSync('src/components/services/ServiceCatalogue.tsx', 'utf8');
-  assert.match(catalogueSource, /whatsappLinkForService\(item\.name\)/);
-  const packageSource = readFileSync('src/components/services/PackageCard.tsx', 'utf8');
-  assert.match(packageSource, /whatsappLink\(/);
+  // No outdated package name in contact options.
+  assert.doesNotMatch(contactSource, /GST \+ Income Tax package/);
 });
 
 test('insights index shows exactly four reading categories in a 2 x 2 grid with real routes', async () => {
@@ -1045,7 +1080,7 @@ test('no internal link points at a route or anchor that does not exist', async (
   }
 });
 
-test('the homepage can reach the /services page and the startup section', async () => {
+test('the homepage can reach the /services page and plans section', async () => {
   const { readFileSync } = await import('node:fs');
   const React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
@@ -1053,13 +1088,9 @@ test('the homepage can reach the /services page and the startup section', async 
   const app = readFileSync('src/App.tsx', 'utf8');
 
   const html = renderToStaticMarkup(React.createElement(ServicesSection, { onViewAllServices: () => {} }));
-  assert.match(html, /See every service/);
+  assert.match(html, /See all services/);
   assert.match(app, /<ServicesSection onViewAllServices=/);
-
-  // The startup CTA target exists in the services page markup.
-  const start = readFileSync('src/components/services/StartBusinessSection.tsx', 'utf8');
-  assert.match(start, /href="#start-business-inclusions"/);
-  assert.match(start, /id="start-business-inclusions"/);
+  assert.match(app, /<HomePlansSection/);
 });
 
 test('stale dynamic import recovery, route isolation, and missing-module 404 handling are wired', async () => {

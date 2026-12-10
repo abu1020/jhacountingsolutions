@@ -1,11 +1,7 @@
 /**
  * Centralized Firm Content & Business Data
- * Single Source of Truth for Jha Accounting Solutions
- * STRICT RULE: Advertises ONLY the 4 approved services:
- * 1. GST Compliance Services
- * 2. Income Tax Return and Computation
- * 3. TDS/TCS Quarterly Returns
- * 4. Bookkeeping and Accounting
+ * Single Source of Truth for Jha Accounting Solutions.
+ * Service/pricing catalogue is synced from the the master website (rishijha.vercel.app).
  */
 
 export const OFFICIAL_EMAIL = 'jhacountingsolutions@outlook.com';
@@ -64,73 +60,65 @@ export const COMPANY_CONTENT = {
   ] as OfficeAddress[],
 
   /**
-   * SERVICE CATEGORIES - aligned to the firm's service catalogue.
+   * SERVICE CATEGORIES (exact from the master website (rishijha.vercel.app)).
    */
   services: [
     {
       id: "gst-services",
-      title: "GST Services",
-      shortDesc: "Registration, returns, reconciliations and annual GST compliance support.",
-      fullDesc: "End-to-end GST support covering registration, periodic return filing, input tax credit reconciliation and annual GST statements as applicable.",
+      title: "GST services",
+      shortDesc: "Clear, consistent GST support for every stage of your business.",
+      fullDesc: "Clear, consistent GST support for every stage of your business.",
       iconName: "ReceiptIndianRupee",
       features: [
         "GST Registration",
-        "GSTR-1 Filing",
-        "GSTR-3B Filing",
-        "GSTR-2B ITC Reconciliation",
-        "GSTR-9 and GSTR-9C"
+        "Monthly GSTR-1 & GSTR-3B",
+        "GSTR-2B Reconciliation",
+        "Annual GST Returns",
+        "GST Amendments",
+        "GST Compliance Assistance"
       ]
     },
     {
-      id: "income-tax-services",
-      title: "Income Tax Services",
-      shortDesc: "ITR filing, tax computation and advance tax assistance for individuals and businesses.",
-      fullDesc: "Income tax support including return preparation and filing, presumptive taxation, and advance tax computation under the Income-tax Act, 1961.",
+      id: "income-tax",
+      title: "Income tax",
+      shortDesc: "Thoughtful filing and tax support for individuals and businesses.",
+      fullDesc: "Thoughtful filing and tax support for individuals and businesses.",
       iconName: "Calculator",
       features: [
         "Individual ITR Filing",
         "Business ITR Filing",
-        "ITR-4 Presumptive Taxation",
-        "Advance Tax Assistance"
+        "Tax Planning Assistance",
+        "Advance Tax",
+        "Income Tax Compliance"
       ]
     },
     {
-      id: "tds-tcs-services",
-      title: "TDS & TCS Services",
-      shortDesc: "Quarterly withholding-tax returns, certificates and TRACES assistance.",
-      fullDesc: "Withholding tax compliance including quarterly TDS/TCS return preparation, deductee verification and assistance with Form 16/16A from TRACES.",
-      iconName: "FileCheck2",
-      features: [
-        "Quarterly TDS Returns",
-        "TCS Returns",
-        "Form 16 / Form 16A",
-        "TRACES-related assistance"
-      ]
-    },
-    {
-      id: "business-registration",
-      title: "Business Registration",
-      shortDesc: "Practical help with registrations and the compliance foundations of a new business.",
-      fullDesc: "Support for new and growing businesses with registration and startup compliance so the essentials are in place from day one.",
-      iconName: "Building2",
-      features: [
-        "GST Registration",
-        "Business Setup Assistance",
-        "Startup Compliance"
-      ]
-    },
-    {
-      id: "accounting-bookkeeping",
-      title: "Accounting & Bookkeeping",
-      shortDesc: "Clean records, reconciliations and clear financial reporting.",
-      fullDesc: "Structured bookkeeping and accounting support to keep ledgers accurate, accounts reconciled and financial statements ready when you need them.",
+      id: "accounting",
+      title: "Accounting",
+      shortDesc: "Reliable records and reporting that make your numbers easier to use.",
+      fullDesc: "Reliable records and reporting that make your numbers easier to use.",
       iconName: "BookOpen",
       features: [
-        "Day-to-day Bookkeeping",
-        "Ledger Reconciliation",
+        "Bookkeeping",
+        "Ledger Management",
         "Bank Reconciliation",
-        "Trial Balance Finalisation",
-        "Financial Reporting"
+        "Trial Balance",
+        "Profit & Loss Statements",
+        "Balance Sheet Preparation"
+      ]
+    },
+    {
+      id: "other-compliances",
+      title: "Other compliances",
+      shortDesc: "Practical help with the recurring statutory work around your business.",
+      fullDesc: "Practical help with the recurring statutory work around your business.",
+      iconName: "ShieldCheck",
+      features: [
+        "TDS/TCS Returns",
+        "Quarterly TDS Filing",
+        "Form 16/16A Assistance",
+        "Business Registration",
+        "Other Applicable Statutory Compliance"
       ]
     }
   ] as ServiceItem[],

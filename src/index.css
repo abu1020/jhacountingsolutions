@@ -789,11 +789,8 @@
 .jas-services { background: var(--jas-ivory); }
 .jas-service-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem;
-}
-@media (max-width: 1320px) {
-  .jas-service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .jas-service-card {
   background: #FCFBF8;
@@ -1391,6 +1388,55 @@
   .jas-service-card, .jas-button, .jas-whatsapp-float { transition: none !important; }
 }
 
+
+/* Billing toggle for plans */
+.jas-billing-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: #F0EDEA;
+  border: 1px solid #DDD8CF;
+  margin-bottom: 1rem;
+}
+.jas-plan-card.is-dark .jas-billing-switch {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.14);
+}
+.jas-billing-switch button {
+  min-height: 38px;
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  background: transparent;
+  color: #6A7774;
+  font-family: var(--jas-font-head);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: background-color .18s ease, color .18s ease;
+}
+.jas-billing-switch button:hover { color: var(--jas-forest); }
+.jas-billing-switch button.is-active {
+  background: #FFFFFF;
+  color: var(--jas-forest);
+  box-shadow: 0 1px 3px rgba(20,43,53,0.08);
+}
+.jas-plan-card.is-dark .jas-billing-switch button { color: #C4D0C8; }
+.jas-plan-card.is-dark .jas-billing-switch button.is-active { background: rgba(255,255,255,0.12); color: #F5F2EB; }
+.jas-billing-badge {
+  display: inline-flex;
+  padding: 0.2rem 0.45rem;
+  background: #EAF1EC;
+  color: #4E7A62;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.jas-plan-card.is-dark .jas-billing-badge { background: rgba(213,166,111,0.2); color: #E8C99B; }
 /* -------------------------------------------------------------------------- */
 /* HOME PRICING / PLANS (reference-style)                                      */
 /* -------------------------------------------------------------------------- */
@@ -4330,3 +4376,114 @@
 /* The startup inclusion list is an in-page anchor target. */
 #start-business-inclusions { scroll-margin-top: 96px; }
 @media (max-width: 900px) { #start-business-inclusions { scroll-margin-top: 84px; } }
+
+/* Plan note badge + disclaimer (master sync) */
+.jas-plans-note p { flex: 1; }
+.jas-plans-note-badge {
+  margin-left: auto;
+  font-family: var(--jas-font-head);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #A9B8B2;
+  white-space: nowrap;
+  align-self: center;
+}
+.jas-plan-disclaimer {
+  margin: 0.9rem 0 0;
+  font-size: 0.78rem;
+  color: #A8B7B1;
+  line-height: 1.7;
+}
+@media (max-width: 720px) {
+  .jas-plans-note { flex-wrap: wrap; }
+  .jas-plans-note-badge { margin-left: 0; width: 100%; }
+}
+
+/* Featured label on advanced plan (master sync) */
+.jas-plan-featured-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--jas-font-head);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #E8C99B;
+  margin-bottom: 0.9rem;
+}
+.jas-plan-featured-label span { color: var(--jas-gold-light); }
+
+/* Missing component rules (faq/tools/portal error) */
+.jas-faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 3rem;
+  align-items: start;
+}
+.jas-faq-intro {
+  margin: 0;
+  color: #5E6E6C;
+  font-size: 1rem;
+  line-height: 1.85;
+  max-width: 34rem;
+}
+.jas-tools { background: #FFFFFF; }
+.jas-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.jas-tool-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.35rem 1.4rem;
+  background: #FCFBF8;
+  border: 1px solid #D9DFD8;
+  cursor: pointer;
+  color: inherit;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.jas-tool-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(20,43,53,0.05);
+  border-color: #C8D2C8;
+}
+.jas-tool-card strong {
+  display: block;
+  font-family: var(--jas-font-head);
+  font-size: 1.1rem;
+  color: var(--jas-forest);
+  margin-bottom: 0.2rem;
+}
+.jas-tool-card small {
+  display: block;
+  color: #647270;
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+.jas-tool-card > span:nth-child(2) { flex: 1; }
+.jas-tool-card > svg:last-child { color: var(--jas-gold-deep); flex: 0 0 auto; }
+.jas-tools-disclaimer {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  color: #687773;
+  line-height: 1.75;
+}
+.jas-portal-copy-error {
+  margin: 0.75rem 0 0;
+  color: #B85C5C;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+@media (max-width: 900px) {
+  .jas-faq-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .jas-tools-grid { grid-template-columns: 1fr; }
+}
+
+/* Compat alias for legacy test/tooling */
+:root { --jas-font: var(--jas-font-body); }
+.jas-free-tools{font-family:var(--jas-font);}

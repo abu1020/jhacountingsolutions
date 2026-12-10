@@ -1,20 +1,18 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, Building2, Calculator, FileCheck2, ReceiptIndianRupee } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Calculator, ReceiptIndianRupee, ShieldCheck } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
 import { ScrollReveal } from './ScrollReveal';
-import { WHATSAPP_CTA, whatsappLinkForService } from '../lib/whatsapp';
+import { whatsappLinkForService } from '../lib/whatsapp';
 import { WhatsAppButton } from './WhatsAppCta';
 
 const icons: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number; className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>> = {
   'gst-services': ReceiptIndianRupee,
-  'income-tax-services': Calculator,
-  'tds-tcs-services': FileCheck2,
-  'business-registration': Building2,
-  'accounting-bookkeeping': BookOpen
+  'income-tax': Calculator,
+  'accounting': BookOpen,
+  'other-compliances': ShieldCheck
 };
 
 interface ServicesSectionProps {
-  /** Opens the /services page. */
   onViewAllServices?: () => void;
 }
 
@@ -35,8 +33,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onViewAllServi
           </div>
           <div>
             <p>
-              From GST filings and income tax to bookkeeping and business registrations, find the
-              practical support your business needs — with scope agreed before work begins.
+              From keeping the books in order to staying on top of statutory deadlines, find the
+              practical support your business needs.
             </p>
           </div>
         </div>
@@ -52,7 +50,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onViewAllServi
                     <span className="jas-service-icon">
                       <Icon size={30} strokeWidth={1.4} aria-hidden={true} />
                     </span>
-                    <span>{number} <i style={{ fontStyle: 'normal', padding: '0 4px' }}>—</i> 05</span>
+                    <span>{number} <i style={{ fontStyle: 'normal', padding: '0 4px' }}>—</i> 04</span>
                   </div>
                   <h3 id={`service-${service.id}-title`}>{service.title}</h3>
                   <p>{service.shortDesc}</p>
@@ -81,14 +79,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onViewAllServi
 
         <div className="jas-service-inquiry">
           <div>
-            <span>Not sure where to start?</span>
+            <span>A good place to begin.</span>
             <strong>Tell us what you’re working through.</strong>
             <p>We’ll help you find the right support and agree the scope before work begins.</p>
           </div>
           <WhatsAppButton
             variant="dark"
             intent="consultation"
-            label={WHATSAPP_CTA.discuss}
+            label="Discuss your requirements"
             source="Services_Section"
           />
         </div>
@@ -96,7 +94,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onViewAllServi
         {onViewAllServices && (
           <p className="jas-services-all">
             <button type="button" className="jas-button jas-button-outline" onClick={onViewAllServices}>
-              See every service &amp; package <ArrowRight size={16} aria-hidden="true" />
+              See all services &amp; plans <ArrowRight size={16} aria-hidden="true" />
             </button>
           </p>
         )}
