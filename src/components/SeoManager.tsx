@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { BASIC_PLAN, ADVANCED_PLAN, formatRupees } from '../data/services';
 
 export interface SeoConfig {
   title: string;
@@ -36,9 +37,9 @@ export const VIEW_SEO_CONFIGS: Record<string, SeoConfig> = {
     ogType: 'article'
   },
   services: {
-    title: 'Services & Compliance Packages | Jha Accounting Solutions',
-    description: 'Startup registration support, GST and income tax compliance packages from ₹2,499/month, and individual GST, TDS, income tax and bookkeeping services.',
-    keywords: 'GST registration, business startup package, GST income tax compliance package, GSTR-1 GSTR-3B filing, TDS TCS returns, bookkeeping India, Jha Accounting Solutions services',
+    title: 'Services & Plans | Jha Accounting Solutions',
+    description: `GST services, income tax, accounting and other compliance support. ${BASIC_PLAN.name} from ${formatRupees(BASIC_PLAN.prices.monthly)}/month, ${ADVANCED_PLAN.name}, and customised solutions across India.`,
+    keywords: 'GST services, income tax, accounting, TDS TCS returns, business compliance, Basic Business Compliance Plan, Advanced Business Compliance Plan, Jha Accounting Solutions services',
     canonicalPath: '/services',
     ogType: 'website'
   },

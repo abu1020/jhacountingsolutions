@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowDownRight, ArrowUpRight, Clock, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
-import { SERVICE_GROUPS } from '../data/services';
+import { SERVICE_GROUPS, BASIC_PLAN, formatRupees } from '../data/services';
 import { PageHero } from './services/PageHero';
 import { FinalCtaBanner } from './FinalCtaBanner';
 import { WHATSAPP_CTA, whatsappLink, whatsappLinkForService } from '../lib/whatsapp';
@@ -10,7 +10,7 @@ import { ScrollReveal } from './ScrollReveal';
 
 const HERO_STATS = [
   { label: 'Service groups', value: '4 categories' },
-  { label: 'Plans from', value: '₹2,499 / month' },
+  { label: 'Plans from', value: `${formatRupees(BASIC_PLAN.prices.monthly)} / month` },
   { label: 'Plan options', value: 'Basic · Advanced · Custom' }
 ];
 

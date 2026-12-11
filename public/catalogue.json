@@ -8,7 +8,8 @@
     "email": "jhacountingsolutions@outlook.com",
     "supportHours": "Monday to Saturday, 10:00 AM–6:00 PM",
     "supportClosed": "Sunday: Closed",
-    "location": "Online & remote, across India"
+    "location": "Online & remote, across India",
+    "displayStatus": "active"
   },
   "serviceGroups": [
     {
@@ -22,6 +23,58 @@
         "Annual GST Returns",
         "GST Amendments",
         "GST Compliance Assistance"
+      ],
+      "displayStatus": "active",
+      "category": "GST services",
+      "products": [
+        {
+          "productId": "svc-01-01",
+          "name": "GST Registration",
+          "category": "GST services",
+          "description": "GST Registration",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-01-02",
+          "name": "Monthly GSTR-1 & GSTR-3B",
+          "category": "GST services",
+          "description": "Monthly GSTR-1 & GSTR-3B",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-01-03",
+          "name": "GSTR-2B Reconciliation",
+          "category": "GST services",
+          "description": "GSTR-2B Reconciliation",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-01-04",
+          "name": "Annual GST Returns",
+          "category": "GST services",
+          "description": "Annual GST Returns",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-01-05",
+          "name": "GST Amendments",
+          "category": "GST services",
+          "description": "GST Amendments",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-01-06",
+          "name": "GST Compliance Assistance",
+          "category": "GST services",
+          "description": "GST Compliance Assistance",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        }
       ]
     },
     {
@@ -34,6 +87,50 @@
         "Tax Planning Assistance",
         "Advance Tax",
         "Income Tax Compliance"
+      ],
+      "displayStatus": "active",
+      "category": "Income tax",
+      "products": [
+        {
+          "productId": "svc-02-01",
+          "name": "Individual ITR Filing",
+          "category": "Income tax",
+          "description": "Individual ITR Filing",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-02-02",
+          "name": "Business ITR Filing",
+          "category": "Income tax",
+          "description": "Business ITR Filing",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-02-03",
+          "name": "Tax Planning Assistance",
+          "category": "Income tax",
+          "description": "Tax Planning Assistance",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-02-04",
+          "name": "Advance Tax",
+          "category": "Income tax",
+          "description": "Advance Tax",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-02-05",
+          "name": "Income Tax Compliance",
+          "category": "Income tax",
+          "description": "Income Tax Compliance",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        }
       ]
     },
     {
@@ -47,6 +144,58 @@
         "Trial Balance",
         "Profit & Loss Statements",
         "Balance Sheet Preparation"
+      ],
+      "displayStatus": "active",
+      "category": "Accounting",
+      "products": [
+        {
+          "productId": "svc-03-01",
+          "name": "Bookkeeping",
+          "category": "Accounting",
+          "description": "Bookkeeping",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-03-02",
+          "name": "Ledger Management",
+          "category": "Accounting",
+          "description": "Ledger Management",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-03-03",
+          "name": "Bank Reconciliation",
+          "category": "Accounting",
+          "description": "Bank Reconciliation",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-03-04",
+          "name": "Trial Balance",
+          "category": "Accounting",
+          "description": "Trial Balance",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-03-05",
+          "name": "Profit & Loss Statements",
+          "category": "Accounting",
+          "description": "Profit & Loss Statements",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-03-06",
+          "name": "Balance Sheet Preparation",
+          "category": "Accounting",
+          "description": "Balance Sheet Preparation",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        }
       ]
     },
     {
@@ -59,6 +208,50 @@
         "Form 16/16A Assistance",
         "Business Registration",
         "Other Applicable Statutory Compliance"
+      ],
+      "displayStatus": "active",
+      "category": "Other compliances",
+      "products": [
+        {
+          "productId": "svc-04-01",
+          "name": "TDS/TCS Returns",
+          "category": "Other compliances",
+          "description": "TDS/TCS Returns",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-04-02",
+          "name": "Quarterly TDS Filing",
+          "category": "Other compliances",
+          "description": "Quarterly TDS Filing",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-04-03",
+          "name": "Form 16/16A Assistance",
+          "category": "Other compliances",
+          "description": "Form 16/16A Assistance",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-04-04",
+          "name": "Business Registration",
+          "category": "Other compliances",
+          "description": "Business Registration",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        },
+        {
+          "productId": "svc-04-05",
+          "name": "Other Applicable Statutory Compliance",
+          "category": "Other compliances",
+          "description": "Other Applicable Statutory Compliance",
+          "pricingType": "enquiry",
+          "displayStatus": "active"
+        }
       ]
     }
   ],
@@ -68,12 +261,23 @@
       "kicker": "01 / FOUNDATIONS",
       "badge": "A SOLID START",
       "name": "Basic Business Compliance Plan",
-      "nameLines": ["Basic Business", "Compliance Plan"],
+      "nameLines": [
+        "Basic Business",
+        "Compliance Plan"
+      ],
       "description": "Reliable everyday compliance for a small business building good habits.",
       "suitabilityLabel": "SUITABLE FOR",
       "suitability": "Annual turnover up to ₹50 lakh · Maximum 50 bills per financial year",
-      "prices": { "monthly": 2499, "quarterly": 5999, "yearly": 19999 },
-      "savings": { "monthly": 0, "quarterly": 1498, "yearly": 9989 },
+      "prices": {
+        "monthly": 2499,
+        "quarterly": 5999,
+        "yearly": 19999
+      },
+      "savings": {
+        "monthly": 0,
+        "quarterly": 1498,
+        "yearly": 9989
+      },
       "yearlyMonthlyEquivalent": 1667,
       "inclusions": [
         "GST registration assistance",
@@ -84,19 +288,64 @@
         "Routine compliance assistance"
       ],
       "cta": "Choose Basic plan",
-      "foot": "Good fundamentals. A little more room to focus."
+      "foot": "Good fundamentals. A little more room to focus.",
+      "productId": "plan-basic",
+      "category": "Compliance Plans",
+      "displayStatus": "active",
+      "pricingOptions": [
+        {
+          "billingFrequency": "monthly",
+          "label": "Monthly",
+          "price": 2499,
+          "currency": "INR",
+          "savings": 0,
+          "savingsNote": "Billed monthly. Change plans as your needs grow.",
+          "finalPayablePrice": 2499
+        },
+        {
+          "billingFrequency": "quarterly",
+          "label": "Quarterly",
+          "price": 5999,
+          "currency": "INR",
+          "savings": 1498,
+          "savingsNote": "Save ₹1,498 vs monthly billing",
+          "finalPayablePrice": 5999
+        },
+        {
+          "billingFrequency": "yearly",
+          "label": "Yearly",
+          "price": 19999,
+          "currency": "INR",
+          "savings": 9989,
+          "discountPercentDisplay": "~33% off",
+          "savingsNote": "Save ₹9,989 annually · ~33% off",
+          "monthlyEquivalent": 1667,
+          "monthlyEquivalentNote": "≈ ₹1,667 / month when billed yearly",
+          "finalPayablePrice": 19999
+        }
+      ],
+      "termsAndConditions": "Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees."
     },
     "advanced": {
       "id": "advanced",
       "kicker": "02 / COMPLETE SUPPORT",
       "badge": "MOST COMPREHENSIVE",
       "name": "Advanced Business Compliance Plan",
-      "nameLines": ["Advanced Business", "Compliance Plan"],
+      "nameLines": [
+        "Advanced Business",
+        "Compliance Plan"
+      ],
       "description": "A broader accounting and compliance partnership for businesses with more moving parts.",
       "suitabilityLabel": "BUILT FOR",
       "suitability": "Growing businesses that need more regular, hands-on compliance assistance",
-      "prices": { "monthly": 3499, "yearly": 28999 },
-      "savings": { "monthly": 0, "yearly": 12989 },
+      "prices": {
+        "monthly": 3499,
+        "yearly": 28999
+      },
+      "savings": {
+        "monthly": 0,
+        "yearly": 12989
+      },
       "yearlyMonthlyEquivalent": 2417,
       "yearlyMonthlyRateNote": "₹41,988 at monthly rates",
       "inclusions": [
@@ -110,12 +359,43 @@
         "Dedicated compliance assistance"
       ],
       "cta": "Choose Advanced plan",
-      "foot": "More coverage. A closer working relationship."
+      "foot": "More coverage. A closer working relationship.",
+      "productId": "plan-advanced",
+      "category": "Compliance Plans",
+      "displayStatus": "active",
+      "pricingOptions": [
+        {
+          "billingFrequency": "monthly",
+          "label": "Monthly",
+          "price": 3499,
+          "currency": "INR",
+          "savings": 0,
+          "savingsNote": "Monthly billing. Change plans at renewal.",
+          "finalPayablePrice": 3499
+        },
+        {
+          "billingFrequency": "yearly",
+          "label": "Yearly",
+          "price": 28999,
+          "currency": "INR",
+          "savings": 12989,
+          "discountPercentDisplay": "~31% off",
+          "savingsNote": "Save ₹12,989 per year · ~31% off",
+          "monthlyEquivalent": 2417,
+          "monthlyEquivalentNote": "≈ ₹2,417 / month · ₹41,988 at monthly rates",
+          "finalPayablePrice": 28999
+        }
+      ],
+      "termsAndConditions": "Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees."
     },
     "custom": {
       "id": "custom",
       "kicker": "03 / MADE AROUND YOU",
-      "nameLines": ["Your Business.", "Your Requirements.", "Your Customised Solution."],
+      "nameLines": [
+        "Your Business.",
+        "Your Requirements.",
+        "Your Customised Solution."
+      ],
       "description": "Every business is different. Get a fully customised professional solution shaped around your actual needs.",
       "priceLabel": "PRICING",
       "priceValue": "Customised quotation",
@@ -131,9 +411,145 @@
         "Pricing & engagement duration"
       ],
       "cta": "Discuss your requirements",
-      "foot": "No fixed price. No one-size-fits-all scope."
+      "foot": "No fixed price. No one-size-fits-all scope.",
+      "productId": "plan-custom",
+      "category": "Compliance Plans",
+      "displayStatus": "active",
+      "pricingOptions": [
+        {
+          "billingFrequency": "custom",
+          "label": "Customised quotation",
+          "price": null,
+          "currency": "INR",
+          "savings": null,
+          "savingsNote": "Scope and duration agreed together.",
+          "finalPayablePrice": null
+        }
+      ],
+      "termsAndConditions": "Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees."
     }
   },
   "disclaimer": "Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees.",
-  "supportNote": "Here when your business day needs us. Monday to Saturday, 10:00 AM–6:00 PM · Sunday: Closed"
+  "supportNote": "Here when your business day needs us. Monday to Saturday, 10:00 AM–6:00 PM · Sunday: Closed",
+  "currency": "INR",
+  "catalogueStatus": "active",
+  "products": [
+    {
+      "productId": "plan-basic",
+      "name": "Basic Business Compliance Plan",
+      "category": "Compliance Plans",
+      "description": "Reliable everyday compliance for a small business building good habits.",
+      "features": [
+        "GST registration assistance",
+        "Monthly GST compliance",
+        "Income tax return filing",
+        "Bookkeeping up to 50 bills annually",
+        "Basic accounting support",
+        "Routine compliance assistance"
+      ],
+      "pricingOptions": [
+        {
+          "billingFrequency": "monthly",
+          "label": "Monthly",
+          "price": 2499,
+          "currency": "INR",
+          "savings": 0,
+          "savingsNote": "Billed monthly. Change plans as your needs grow.",
+          "finalPayablePrice": 2499
+        },
+        {
+          "billingFrequency": "quarterly",
+          "label": "Quarterly",
+          "price": 5999,
+          "currency": "INR",
+          "savings": 1498,
+          "savingsNote": "Save ₹1,498 vs monthly billing",
+          "finalPayablePrice": 5999
+        },
+        {
+          "billingFrequency": "yearly",
+          "label": "Yearly",
+          "price": 19999,
+          "currency": "INR",
+          "savings": 9989,
+          "discountPercentDisplay": "~33% off",
+          "savingsNote": "Save ₹9,989 annually · ~33% off",
+          "monthlyEquivalent": 1667,
+          "monthlyEquivalentNote": "≈ ₹1,667 / month when billed yearly",
+          "finalPayablePrice": 19999
+        }
+      ],
+      "termsAndConditions": "Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees.",
+      "displayStatus": "active"
+    },
+    {
+      "productId": "plan-advanced",
+      "name": "Advanced Business Compliance Plan",
+      "category": "Compliance Plans",
+      "description": "A broader accounting and compliance partnership for businesses with more moving parts.",
+      "features": [
+        "Bookkeeping up to 150 bills",
+        "E-Way Bill generation",
+        "E-Invoicing assistance",
+        "GST and other tax compliances",
+        "Income tax compliance",
+        "Additional statutory compliance support",
+        "One business planning consultation",
+        "Dedicated compliance assistance"
+      ],
+      "pricingOptions": [
+        {
+          "billingFrequency": "monthly",
+          "label": "Monthly",
+          "price": 3499,
+          "currency": "INR",
+          "savings": 0,
+          "savingsNote": "Monthly billing. Change plans at renewal.",
+          "finalPayablePrice": 3499
+        },
+        {
+          "billingFrequency": "yearly",
+          "label": "Yearly",
+          "price": 28999,
+          "currency": "INR",
+          "savings": 12989,
+          "discountPercentDisplay": "~31% off",
+          "savingsNote": "Save ₹12,989 per year · ~31% off",
+          "monthlyEquivalent": 2417,
+          "monthlyEquivalentNote": "≈ ₹2,417 / month · ₹41,988 at monthly rates",
+          "finalPayablePrice": 28999
+        }
+      ],
+      "termsAndConditions": "Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees.",
+      "displayStatus": "active"
+    },
+    {
+      "productId": "plan-custom",
+      "name": "Custom Business Solution",
+      "category": "Compliance Plans",
+      "description": "Every business is different. Get a fully customised professional solution shaped around your actual needs.",
+      "features": [
+        "Bookkeeping volume",
+        "GST compliance",
+        "Income tax services",
+        "E-Way Bills & E-Invoicing",
+        "Additional tax & statutory compliance",
+        "Consultation & scope of accounting services",
+        "Pricing & engagement duration"
+      ],
+      "pricingOptions": [
+        {
+          "billingFrequency": "custom",
+          "label": "Customised quotation",
+          "price": null,
+          "currency": "INR",
+          "savings": null,
+          "savingsNote": "Scope and duration agreed together.",
+          "finalPayablePrice": null
+        }
+      ],
+      "termsAndConditions": "Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees.",
+      "displayStatus": "active"
+    }
+  ]
 }

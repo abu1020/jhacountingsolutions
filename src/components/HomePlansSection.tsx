@@ -30,11 +30,11 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
       <div className="jas-wrap">
         <div className="jas-section-heading">
           <div>
-            <p className="jas-kicker"><span>{kicker}</span> Pricing &amp; packages</p>
+            <p className="jas-kicker"><span>{kicker}</span> Clear plans. Thoughtful support.</p>
             <h2 id="pricing-title">
-              Clear plans.
+              Support that fits.
               <br />
-              <em>Thoughtful support.</em>
+              <em>Room to move.</em>
             </h2>
           </div>
           <p>

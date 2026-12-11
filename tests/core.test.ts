@@ -738,6 +738,20 @@ test('master-synced catalogue: service groups match master website exactly', asy
   ]);
 
   assert.equal(PLAN_DISCLAIMER, 'Plan suitability and final scope are confirmed after understanding your business requirements. Prices shown in Indian rupees.');
+
+  // Canonical catalogue source is identical in src/ and public/ (single source of truth).
+  const { readFileSync } = await import('node:fs');
+  const srcCatalogue = JSON.parse(readFileSync('src/data/catalogue.json', 'utf8'));
+  const publicCatalogue = JSON.parse(readFileSync('public/catalogue.json', 'utf8'));
+  assert.deepEqual(publicCatalogue, srcCatalogue);
+  assert.equal(srcCatalogue.source, 'https://rishijha.vercel.app');
+  assert.equal(srcCatalogue.currency, 'INR');
+  assert.equal(srcCatalogue.catalogueStatus, 'active');
+  assert.equal(srcCatalogue.products.length, 3);
+  assert.deepEqual(srcCatalogue.products.map((p: any) => p.name), [BASIC_PLAN.name, ADVANCED_PLAN.name, 'Custom Business Solution']);
+  assert.deepEqual(srcCatalogue.plans.basic.pricingOptions.map((o: any) => o.price), [2499, 5999, 19999]);
+  assert.deepEqual(srcCatalogue.plans.advanced.pricingOptions.map((o: any) => o.price), [3499, 28999]);
+  assert.equal(srcCatalogue.plans.custom.pricingOptions[0].price, null);
 });
 
 test('services page and home plans render master catalogue with working WhatsApp CTAs', async () => {
