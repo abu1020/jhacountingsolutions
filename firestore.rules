@@ -147,18 +147,23 @@ service cloud.firestore {
         && optionalString(data, 'lastContactedAt', 40);
     }
 
+    // Optional connectivity probe. No public reads (avoids unauthenticated quota abuse).
     match /test/{docId} {
-      allow get: if docId == 'connection';
+      allow get: if docId == 'connection' && isAdmin();
     }
 
+    // Public website enquiry form is retired; direct client writes are denied to
+    // prevent spam/quota abuse. Records (if any) are admin-readable only.
     match /inquiries/{inquiryId} {
-      allow create: if isValidId(inquiryId) && isValidInquiry(incoming());
+      allow create: if isAdmin() && isValidId(inquiryId) && isValidInquiry(incoming());
       allow get, update, delete: if isValidId(inquiryId) && isAdmin();
       allow list: if isAdmin();
     }
 
+    // Public scope-assessment form is not exposed on this site; direct client
+    // writes are denied to prevent spam/quota abuse. Admin-only access.
     match /scopeAssessments/{assessmentId} {
-      allow create: if isValidId(assessmentId) && isValidScopeAssessment(incoming());
+      allow create: if isAdmin() && isValidId(assessmentId) && isValidScopeAssessment(incoming());
       allow get, update, delete: if isValidId(assessmentId) && isAdmin();
       allow list: if isAdmin();
     }
