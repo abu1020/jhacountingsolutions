@@ -1,19 +1,20 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
-import { BASIC_PLAN, ADVANCED_PLAN, CUSTOM_PLAN, PLAN_DISCLAIMER, PLAN_SUPPORT_NOTE, type BasicCycle, type AdvancedCycle } from '../data/services';
+import { BASIC_PLAN, ADVANCED_PLAN, CUSTOM_PLAN, PLAN_DISCLAIMER, type BasicCycle, type AdvancedCycle } from '../data/services';
 import { whatsappLink } from '../lib/whatsapp';
 import { ScrollReveal } from './ScrollReveal';
 
 interface Props {
   onViewAllServices?: () => void;
   sectionId?: string;
+  kicker?: string;
 }
 
 function formatInr(amount: number): string {
   return amount.toLocaleString('en-IN');
 }
 
-export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId = 'pricing' }) => {
+export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId = 'pricing', kicker = '03' }) => {
   const [basicCycle, setBasicCycle] = useState<BasicCycle>('yearly');
   const [advancedCycle, setAdvancedCycle] = useState<AdvancedCycle>('yearly');
 
@@ -29,7 +30,7 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
       <div className="jas-wrap">
         <div className="jas-section-heading">
           <div>
-            <p className="jas-kicker"><span>03</span> Pricing &amp; packages</p>
+            <p className="jas-kicker"><span>{kicker}</span> Pricing &amp; packages</p>
             <h2 id="pricing-title">
               Clear plans.
               <br />
@@ -54,12 +55,12 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
               <h3>{BASIC_PLAN.nameLines[0]}<br />{BASIC_PLAN.nameLines[1]}</h3>
               <p className="jas-plan-desc">{BASIC_PLAN.description}</p>
 
-              <div className="jas-plan-price">
-                <span className="jas-plan-price-label">{BASIC_PLAN.suitabilityLabel}</span>
-                <p style={{ margin: '0 0 1rem', color: '#5F6F6C', fontSize: '0.84rem', lineHeight: 1.7 }}>
-                  {BASIC_PLAN.suitability}
-                </p>
+              <div className="jas-plan-suitability">
+                <span className="jas-plan-suitability-label">{BASIC_PLAN.suitabilityLabel}</span>
+                <p>{BASIC_PLAN.suitability}</p>
+              </div>
 
+              <div className="jas-plan-price">
                 <div className="jas-billing-switch" role="group" aria-label="Basic plan billing period">
                   {(['monthly', 'quarterly', 'yearly'] as BasicCycle[]).map(cycle => (
                     <button
@@ -96,6 +97,7 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
                 )}
               </div>
 
+              <p className="jas-plan-list-label">WHAT’S INCLUDED</p>
               <ul className="jas-plan-features">
                 {BASIC_PLAN.inclusions.map(item => (
                   <li key={item}><span className="check" aria-hidden="true">✓</span><span>{item}</span></li>
@@ -128,12 +130,12 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
               <h3>{ADVANCED_PLAN.nameLines[0]}<br />{ADVANCED_PLAN.nameLines[1]}</h3>
               <p className="jas-plan-desc">{ADVANCED_PLAN.description}</p>
 
-              <div className="jas-plan-price">
-                <span className="jas-plan-price-label">{ADVANCED_PLAN.suitabilityLabel}</span>
-                <p style={{ margin: '0 0 1rem', color: '#5F6F6C', fontSize: '0.84rem', lineHeight: 1.7 }}>
-                  {ADVANCED_PLAN.suitability}
-                </p>
+              <div className="jas-plan-suitability">
+                <span className="jas-plan-suitability-label">{ADVANCED_PLAN.suitabilityLabel}</span>
+                <p>{ADVANCED_PLAN.suitability}</p>
+              </div>
 
+              <div className="jas-plan-price">
                 <div className="jas-billing-switch" role="group" aria-label="Advanced plan billing period">
                   {(['monthly', 'yearly'] as AdvancedCycle[]).map(cycle => (
                     <button
@@ -169,6 +171,7 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
                 )}
               </div>
 
+              <p className="jas-plan-list-label">WHAT’S INCLUDED</p>
               <ul className="jas-plan-features">
                 {ADVANCED_PLAN.inclusions.map(item => (
                   <li key={item}><span className="check" aria-hidden="true">✓</span><span>{item}</span></li>
@@ -204,13 +207,13 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
 
               <div className="jas-plan-price">
                 <span className="jas-plan-price-label">{CUSTOM_PLAN.priceLabel}</span>
-                <div className="jas-plan-amount" style={{ alignItems: 'flex-start', flexDirection: 'column', gap: 0 }}>
-                  <strong style={{ fontSize: '2.2rem', lineHeight: 1.1 }}>{CUSTOM_PLAN.priceValue.split(' ').slice(0, 1).join(' ')}<br />{CUSTOM_PLAN.priceValue.split(' ').slice(1).join(' ')}</strong>
+                <div className="jas-plan-amount jas-plan-amount-custom">
+                  <strong>{CUSTOM_PLAN.priceValue.split(' ').slice(0, 1).join(' ')}<br />{CUSTOM_PLAN.priceValue.split(' ').slice(1).join(' ')}</strong>
                 </div>
                 <p className="jas-plan-price-note" style={{ marginTop: '0.6rem' }}>{CUSTOM_PLAN.priceNote}</p>
               </div>
 
-              <p className="jas-plan-price-label" style={{ marginBottom: '0.5rem' }}>{CUSTOM_PLAN.inclusionsLabel}</p>
+              <p className="jas-plan-list-label">{CUSTOM_PLAN.inclusionsLabel}</p>
               <ul className="jas-plan-features">
                 {CUSTOM_PLAN.inclusions.map(item => (
                   <li key={item}><span className="check" aria-hidden="true">✳</span><span>{item}</span></li>
