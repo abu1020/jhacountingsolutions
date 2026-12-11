@@ -3457,14 +3457,14 @@
   color: var(--jas-navy-850);
 }
 .jas-plan--featured .jas-plan-head h3 { color: #fff; }
-.jas-plan-summary {
+.jas-plan .jas-plan-summary {
   margin: 0.4rem 0 0;
   font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--jas-ink-muted);
 }
 .jas-plan--featured .jas-plan-summary { color: var(--jas-ink-on-dark-muted); }
-.jas-plan-price {
+.jas-plan .jas-plan-price {
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
@@ -3473,7 +3473,7 @@
   border-top: 1px solid var(--jas-line-soft);
 }
 .jas-plan--featured .jas-plan-price { border-top-color: var(--jas-hairline-dark); }
-.jas-plan-amount {
+.jas-plan .jas-plan-amount {
   font-size: clamp(1.9rem, 1.4rem + 1.5vw, 2.4rem);
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -3482,13 +3482,13 @@
   font-variant-numeric: tabular-nums;
 }
 .jas-plan--featured .jas-plan-amount { color: #fff; }
-.jas-plan-period {
+.jas-plan .jas-plan-period {
   font-size: var(--jas-text-small);
   font-weight: 600;
   color: var(--jas-ink-muted);
 }
 .jas-plan--featured .jas-plan-period { color: var(--jas-ink-on-dark-muted); }
-.jas-plan-compare {
+.jas-plan .jas-plan-compare {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3496,7 +3496,7 @@
   gap: 0.4rem 0.75rem;
   margin-top: 0.85rem;
 }
-.jas-plan-was {
+.jas-plan .jas-plan-was {
   display: inline-flex;
   align-items: baseline;
   gap: 0.4rem;
@@ -3504,10 +3504,10 @@
   color: var(--jas-ink-muted);
 }
 .jas-plan--featured .jas-plan-was { color: var(--jas-ink-on-dark-muted); }
-.jas-plan-was-label { font-size: 0.7rem; }
-.jas-plan-was s { color: var(--jas-ink-faint); font-variant-numeric: tabular-nums; }
+.jas-plan .jas-plan-was-label { font-size: 0.7rem; }
+.jas-plan .jas-plan-was s { color: var(--jas-ink-faint); font-variant-numeric: tabular-nums; }
 .jas-plan--featured .jas-plan-was s { color: #9FB6AC; }
-.jas-plan-save {
+.jas-plan .jas-plan-save {
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
   background: var(--jas-sage-light);
@@ -3523,13 +3523,13 @@
   border-color: rgba(145, 209, 182, 0.45);
   color: var(--jas-teal-on-dark);
 }
-.jas-plan-save--quiet {
+.jas-plan .jas-plan-save--quiet {
   background: transparent;
   border-color: var(--jas-line);
   color: var(--jas-ink-faint);
   font-weight: 700;
 }
-.jas-plan-billing {
+.jas-plan .jas-plan-billing {
   margin: 0.7rem 0 0;
   font-size: 0.7rem;
   font-weight: 600;
@@ -3538,14 +3538,14 @@
   color: var(--jas-ink-faint);
 }
 .jas-plan--featured .jas-plan-billing { color: var(--jas-ink-on-dark-muted); }
-.jas-plan-inclusions {
+.jas-plan .jas-plan-inclusions {
   display: grid;
   gap: 0.5rem;
   margin: 1.1rem 0 1.35rem;
   padding: 0;
   list-style: none;
 }
-.jas-plan-inclusions li {
+.jas-plan .jas-plan-inclusions li {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
@@ -3554,9 +3554,9 @@
   color: var(--jas-ink-muted);
 }
 .jas-plan--featured .jas-plan-inclusions li { color: var(--jas-ink-on-dark-muted); }
-.jas-plan-inclusions svg { flex: 0 0 auto; margin-top: 2px; color: var(--jas-teal); }
+.jas-plan .jas-plan-inclusions svg { flex: 0 0 auto; margin-top: 2px; color: var(--jas-teal); }
 .jas-plan--featured .jas-plan-inclusions svg { color: var(--jas-teal-on-dark); }
-.jas-plan-cta {
+.jas-plan .jas-plan-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3574,14 +3574,14 @@
   cursor: pointer;
   transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.jas-plan-cta:hover { background: var(--jas-teal); border-color: var(--jas-teal); transform: translateY(-1px); }
-.jas-plan-cta svg { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-.jas-plan-cta:hover svg { transform: translate(2px, -2px); }
+.jas-plan .jas-plan-cta:hover { background: var(--jas-teal); border-color: var(--jas-teal); transform: translateY(-1px); }
+.jas-plan .jas-plan-cta svg { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.jas-plan .jas-plan-cta:hover svg { transform: translate(2px, -2px); }
 .jas-plan--savings .jas-plan-cta { background: var(--jas-teal); border-color: var(--jas-teal); }
 .jas-plan--savings .jas-plan-cta:hover { background: var(--jas-teal-hover); border-color: var(--jas-teal-hover); }
 .jas-plan--featured .jas-plan-cta { background: #fff; border-color: #fff; color: var(--jas-navy-850); }
 .jas-plan--featured .jas-plan-cta:hover { background: var(--jas-teal-on-dark); border-color: var(--jas-teal-on-dark); color: var(--jas-navy-950); }
-.jas-plan-foot {
+.jas-plan .jas-plan-foot {
   margin: 0.7rem 0 0;
   font-size: 0.7rem;
   line-height: 1.5;
