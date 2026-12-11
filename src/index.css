@@ -1439,7 +1439,7 @@
 /* Billing toggle for plans */
 .jas-billing-switch {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 4px;
   padding: 4px;
   background: #F0EDEA;
@@ -1453,24 +1453,24 @@
 }
 .jas-billing-switch button {
   min-height: 42px;
-  padding: 0.55rem 0.55rem;
+  padding: 0.65rem 0.75rem;
   border: 0;
   background: transparent;
   color: #6A7774;
   font-family: var(--jas-font-head);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  flex: 1 1 6rem;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
-  text-align: center;
+  text-align: left;
   line-height: 1.25;
+  flex-wrap: wrap;
   transition: background-color .18s ease, color .18s ease;
 }
 .jas-billing-switch button:hover { color: var(--jas-forest); }
@@ -1674,8 +1674,8 @@
 .jas-plans-note strong { color: var(--jas-ivory); }
 .jas-plans-note-icon { color: var(--jas-gold); flex: 0 0 auto; margin-top: 0.1rem; }
 
-@media (max-width: 1100px) {
-  .jas-plan-grid-home { grid-template-columns: 1fr; max-width: 44rem; margin-inline: auto; }
+@media (max-width: 1160px) {
+  .jas-plan-grid-home { grid-template-columns: 1fr; max-width: 46rem; margin-inline: auto; }
 }
 
 /* Reference-style about/principles row (horizontal) */
@@ -4516,7 +4516,7 @@
   .jas-plan-amount strong { font-size: clamp(1.9rem, 9vw, 2.35rem); }
   .jas-plan-amount-custom strong { font-size: clamp(1.55rem, 7vw, 1.8rem); line-height: 1.15; }
   .jas-billing-switch { width: 100%; }
-  .jas-billing-switch button { flex: 1 1 100%; justify-content: center; padding: 0.7rem 0.75rem; font-size: 0.72rem; }
+  .jas-billing-switch button { padding: 0.7rem 0.75rem; font-size: 0.72rem; }
 }
 
 /* Featured label on advanced plan (master sync) */
