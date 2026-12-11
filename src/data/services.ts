@@ -76,11 +76,11 @@ export interface CustomPlanData {
 export const CATALOGUE_SOURCE = catalogue.source;
 export const CATALOGUE_SYNCED_AT = catalogue.syncedAt;
 
-export const SERVICE_GROUPS: ServiceGroup[] = catalogue.serviceGroups as ServiceGroup[];
+export const SERVICE_GROUPS: ServiceGroup[] = catalogue.serviceGroups as unknown as ServiceGroup[];
 
-export const BASIC_PLAN: BasicPlanData = catalogue.plans.basic as BasicPlanData;
-export const ADVANCED_PLAN: AdvancedPlanData = catalogue.plans.advanced as AdvancedPlanData;
-export const CUSTOM_PLAN: CustomPlanData = catalogue.plans.custom as CustomPlanData;
+export const BASIC_PLAN: BasicPlanData = catalogue.plans.basic as unknown as BasicPlanData;
+export const ADVANCED_PLAN: AdvancedPlanData = catalogue.plans.advanced as unknown as AdvancedPlanData;
+export const CUSTOM_PLAN: CustomPlanData = catalogue.plans.custom as unknown as CustomPlanData;
 
 export const PLAN_DISCLAIMER: string = catalogue.disclaimer;
 export const PLAN_SUPPORT_NOTE: string = catalogue.supportNote;
@@ -100,87 +100,6 @@ export function formatRupees(amount: number): string {
 export const MONTHLY_REFERENCE_PRICE = BASIC_PLAN.prices.monthly;
 
 export type BillingCycle = 'monthly' | 'quarterly' | 'yearly';
-
-export interface CompliancePackage {
-  id: 'monthly' | 'quarterly' | 'yearly';
-  name: string;
-  price: number;
-  months: number;
-  billingLabel: string;
-  periodLabel: string;
-  cta: string;
-  badge?: string;
-  summary: string;
-  inclusions: string[];
-  emphasis: 'standard' | 'savings' | 'featured';
-}
-
-export const COMPLIANCE_PACKAGES: CompliancePackage[] = [
-  {
-    id: 'monthly',
-    name: 'Monthly Compliance',
-    price: BASIC_PLAN.prices.monthly,
-    months: 1,
-    billingLabel: 'Billed monthly',
-    periodLabel: 'Month',
-    cta: 'Choose Monthly Plan',
-    summary: 'Pay as you go, with the full compliance scope every month.',
-    emphasis: 'standard',
-    inclusions: BASIC_PLAN.inclusions
-  },
-  {
-    id: 'quarterly',
-    name: 'Quarterly Compliance',
-    price: BASIC_PLAN.prices.quarterly,
-    months: 3,
-    billingLabel: 'Billed quarterly',
-    periodLabel: 'Quarter',
-    cta: 'Choose Quarterly Plan',
-    badge: 'Most chosen',
-    summary: 'The same core scope, billed once a quarter at a lower monthly cost.',
-    emphasis: 'savings',
-    inclusions: BASIC_PLAN.inclusions
-  },
-  {
-    id: 'yearly',
-    name: 'Yearly Compliance',
-    price: BASIC_PLAN.prices.yearly,
-    months: 12,
-    billingLabel: 'Billed annually',
-    periodLabel: 'Year',
-    cta: 'Choose Yearly Plan',
-    badge: 'Best value',
-    summary: 'A full financial year of compliance on one agreed scope and one invoice.',
-    emphasis: 'featured',
-    inclusions: BASIC_PLAN.inclusions
-  }
-];
-
-export interface PackagePricing {
-  price: number;
-  regularPrice: number;
-  savings: number;
-  discountPercent: number;
-  months: number;
-  perMonth: number;
-}
-
-export function getPackagePricing(pkg: CompliancePackage): PackagePricing {
-  const regularPrice = MONTHLY_REFERENCE_PRICE * pkg.months;
-  const savings = Math.max(regularPrice - pkg.price, 0);
-  return {
-    price: pkg.price,
-    regularPrice,
-    savings,
-    discountPercent: regularPrice > 0 ? Math.round((savings / regularPrice) * 1000) / 10 : 0,
-    months: pkg.months,
-    perMonth: Math.round(pkg.price / pkg.months)
-  };
-}
-
-export function packageEnquiryLabel(pkg: CompliancePackage): string {
-  return `${pkg.name} package — ${formatRupees(pkg.price)} / ${pkg.periodLabel}`;
-}
 
 /**
  * Values accepted by enquiry/contact forms. Includes master plan names,
@@ -209,9 +128,9 @@ export const SERVICE_INTEREST_VALUES: readonly string[] = [
   // Individual service items
   ...SERVICE_GROUPS.flatMap(g => g.items),
   // Compatibility labels (legacy enquiry values that may exist in stored records)
-  'Monthly Compliance package — ₹2,499 / Month',
-  'Quarterly Compliance package — ₹5,999 / Quarter',
-  'Yearly Compliance package — ₹19,999 / Year',
+  `Monthly Compliance package — ${formatRupees(BASIC_PLAN.prices.monthly)} / Month`,
+  `Quarterly Compliance package — ${formatRupees(BASIC_PLAN.prices.quarterly)} / Quarter`,
+  `Yearly Compliance package — ${formatRupees(BASIC_PLAN.prices.yearly)} / Year`,
   'GST + Income Tax package'
 ];
 
@@ -272,20 +191,9 @@ export const SERVICE_CATALOGUE: ServiceCategory[] = [
 
 export const CATALOGUE_ITEM_COUNT = SERVICE_CATALOGUE.reduce((t, c) => t + c.items.length, 0);
 
-export const PACKAGE_SCOPE_NOTES = [
-  'Plan suitability and final scope are confirmed after understanding your business requirements.',
-  'Prices shown in Indian rupees.'
-];
+export const PACKAGE_SCOPE_NOTES = [PLAN_DISCLAIMER];
 
 export const PACKAGE_TERMS: { title: string; body: string }[] = [
-  { title: 'Plan suitability', body: 'Plan suitability and final scope are confirmed after understanding your business requirements.' },
+  { title: 'Plan suitability', body: PLAN_DISCLAIMER.split('. Prices shown')[0] + '.' },
   { title: 'Prices', body: 'Prices shown in Indian rupees.' }
 ];
-
-/* Legacy startup exports kept as no-op/empty for compatibility if imported. */
-export const STARTUP_ENGAGEMENT = 'Custom business solution';
-export const START_BUSINESS_BENEFITS: { id: string; title: string; description: string; free?: boolean; note?: string }[] = [];
-export const START_BUSINESS_PROMO = '';
-export const START_ELIGIBILITY: string[] = [];
-export const START_BUSINESS_FINE_PRINT: string[] = [];
-export const START_BUSINESS_STEPS: { title: string; description: string }[] = [];
