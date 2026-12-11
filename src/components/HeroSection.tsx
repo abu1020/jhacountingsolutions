@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, Check } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { WHATSAPP_CTA } from '../lib/whatsapp';
 import { WhatsAppButton } from './WhatsAppCta';
+import { BASIC_PLAN, formatRupees, SERVICE_GROUPS } from '../data/services';
 
 interface Props {
   onExploreServices: () => void;
@@ -59,6 +60,21 @@ export const HeroSection: React.FC<Props> = ({ onExploreServices }) => {
                 <br />
                 Online &amp; remote across India · Scope and deliverables agreed before work begins.
               </p>
+            </motion.div>
+
+            <motion.div {...enter(0.34)} className="jas-hero-stats" aria-label="Key facts">
+              <div className="jas-hero-stat">
+                <strong>{SERVICE_GROUPS.length}</strong>
+                <span>Service categories</span>
+              </div>
+              <div className="jas-hero-stat">
+                <strong>{formatRupees(BASIC_PLAN.prices.monthly)}</strong>
+                <span>Plans start / month</span>
+              </div>
+              <div className="jas-hero-stat">
+                <strong>India</strong>
+                <span>Online &amp; remote practice</span>
+              </div>
             </motion.div>
           </div>
 
