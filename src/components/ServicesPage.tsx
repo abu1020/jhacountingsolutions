@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowDownRight, ArrowUpRight, Clock, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { COMPANY_CONTENT } from '../data/content';
-import { SERVICE_GROUPS, PACKAGE_TERMS, PLAN_DISCLAIMER } from '../data/services';
+import { SERVICE_GROUPS } from '../data/services';
 import { PageHero } from './services/PageHero';
 import { FinalCtaBanner } from './FinalCtaBanner';
 import { WHATSAPP_CTA, whatsappLink, whatsappLinkForService } from '../lib/whatsapp';
@@ -134,25 +134,7 @@ export const ServicesPage: React.FC = () => {
         </div>
       </section>
 
-      <HomePlansSection sectionId="compliance-packages" />
-
-      <section className="jas-section" style={{ background: '#FFFFFF', paddingTop: 0 }} aria-labelledby="terms-title">
-        <div className="jas-wrap">
-          <div style={{ border: '1px solid #D9DFD8', padding: '1.5rem 1.75rem', background: '#FCFBF8' }}>
-            <p className="jas-kicker" style={{ marginBottom: '1rem' }}><span aria-hidden="true">✳</span> Good to know</p>
-            <h2 id="terms-title" style={{ fontSize: '1.6rem', marginTop: 0, marginBottom: '1rem' }}>Plan notes <em>&amp; terms</em></h2>
-            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: '0.75rem' }}>
-              {PACKAGE_TERMS.map(term => (
-                <li key={term.title} style={{ display: 'grid', gap: '0.2rem' }}>
-                  <strong style={{ fontFamily: 'var(--jas-font-head)', fontSize: '0.9rem', color: 'var(--jas-forest)' }}>{term.title}</strong>
-                  <span style={{ color: '#5E6E6C', fontSize: '0.88rem', lineHeight: 1.75 }}>{term.body}</span>
-                </li>
-              ))}
-            </ul>
-            <p style={{ margin: '1rem 0 0', color: '#687773', fontSize: '0.82rem', lineHeight: 1.7 }}>{PLAN_DISCLAIMER}</p>
-          </div>
-        </div>
-      </section>
+      <HomePlansSection sectionId="compliance-packages" kicker="02" />
 
       <FinalCtaBanner />
     </div>
