@@ -56,5 +56,9 @@ export default defineConfig(() => {
       // production is a static build served by Express/Vercel).
       allowedHosts: ['.e2b.app', 'localhost'],
     },
+    preview: {
+      host: '0.0.0.0',
+      allowedHosts: ['.e2b.app', 'localhost'],
+    },
   };
 });

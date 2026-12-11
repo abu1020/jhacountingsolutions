@@ -4470,6 +4470,319 @@
 }
 .jas-plan-featured-label span { color: var(--jas-gold-light); }
 
+
+/* Pricing trust strip */
+.jas-pricing-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.4rem;
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid rgba(255,255,255,0.14);
+  border-bottom: 1px solid rgba(255,255,255,0.14);
+}
+.jas-pricing-trust span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #D6DFD9;
+  font-family: var(--jas-font-head);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.jas-pricing-trust svg { color: var(--jas-gold); flex: 0 0 auto; }
+
+/* Regular price / savings pill */
+.jas-plan-regular {
+  margin: 0.55rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.jas-plan-regular-strike {
+  color: #8A9692;
+  font-size: 0.92rem;
+  text-decoration: line-through;
+  text-decoration-color: #B7C1BC;
+}
+.jas-plan-card.is-dark .jas-plan-regular-strike { color: #9AA8A3; text-decoration-color: rgba(255,255,255,0.28); }
+.jas-plan-save-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.65rem;
+  background: #EAF1EC;
+  color: #3F6E58;
+  font-family: var(--jas-font-head);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border: 1px solid #D5E2D9;
+}
+.jas-plan-card.is-dark .jas-plan-save-pill {
+  background: rgba(213,166,111,0.16);
+  color: #E8C99B;
+  border-color: rgba(213,166,111,0.28);
+}
+
+/* Premium card hover */
+.jas-plan-card {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.jas-plan-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 48px rgba(0,0,0,0.12);
+}
+.jas-plan-card.is-featured:hover {
+  box-shadow: 0 24px 56px rgba(0,0,0,0.2);
+}
+
+/* Compare plans */
+.jas-compare {
+  margin-top: 2rem;
+  padding: 1.75rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.14);
+}
+.jas-compare-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: flex-end;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+.jas-compare-kicker {
+  margin: 0 0 0.5rem;
+  font-family: var(--jas-font-head);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--jas-gold);
+}
+.jas-compare-head h3 {
+  margin: 0;
+  font-family: var(--jas-font-head);
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--jas-ivory);
+  letter-spacing: -0.03em;
+}
+.jas-compare-head > p {
+  margin: 0;
+  max-width: 28rem;
+  color: #C4D0C8;
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+.jas-compare-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.jas-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  background: #FCFAF6;
+  color: var(--jas-ink);
+}
+.jas-compare-th,
+.jas-compare-table td,
+.jas-compare-row-label {
+  padding: 1rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #E5E1D9;
+}
+.jas-compare-th {
+  background: #F5F1EA;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+.jas-compare-th.is-featured,
+.jas-compare-table td.is-featured {
+  background: #FBF6EF;
+}
+.jas-compare-th-label,
+.jas-compare-row-label {
+  width: 18%;
+  font-family: var(--jas-font-head);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #5F6F6C;
+  background: #F8F5EF;
+}
+.jas-compare-plan-name {
+  display: block;
+  font-family: var(--jas-font-head);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--jas-forest);
+  letter-spacing: -0.02em;
+}
+.jas-compare-plan-sub {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.74rem;
+  color: #6A7774;
+  font-weight: 500;
+}
+.jas-compare-pill {
+  display: inline-flex;
+  margin-bottom: 0.55rem;
+  padding: 0.28rem 0.55rem;
+  background: var(--jas-gold);
+  color: var(--jas-forest);
+  font-family: var(--jas-font-head);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.jas-compare-price { display: flex; flex-direction: column; gap: 0.18rem; }
+.jas-compare-regular { color: #8A9692; font-size: 0.78rem; text-decoration: line-through; text-decoration-color: #B7C1BC; }
+.jas-compare-amount { font-family: var(--jas-font-head); font-size: 1.05rem; font-weight: 700; color: var(--jas-forest); letter-spacing: -0.02em; }
+.jas-compare-period { font-size: 0.76rem; color: #6A7774; }
+.jas-compare-save { font-size: 0.72rem; font-weight: 700; color: #4E7A62; margin-top: 0.15rem; }
+.jas-compare-text { font-size: 0.84rem; line-height: 1.7; color: #425556; }
+.jas-compare-na { color: #A0AAA6; display: inline-flex; align-items: center; }
+
+/* Inclusion comparison cards */
+.jas-compare-inclusions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-top: 0;
+}
+.jas-compare-inclusions-col {
+  background: #FCFAF6;
+  color: var(--jas-ink);
+  padding: 1.25rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.jas-compare-inclusions-col.is-featured { background: #FBF6EF; }
+.jas-compare-inclusions-title {
+  margin: 0 0 0.9rem;
+  font-family: var(--jas-font-head);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #5F6F6C;
+}
+.jas-compare-inclusions-title span {
+  color: var(--jas-forest);
+  font-weight: 800;
+}
+.jas-compare-inclusions-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; flex: 1; }
+.jas-compare-inclusions-col li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #E8E4DC;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: #425556;
+}
+.jas-compare-inclusions-col li:last-child { border-bottom: 0; }
+.jas-compare-inclusions-col .ok { color: #5E8A72; flex: 0 0 auto; margin-top: 0.18rem; }
+.jas-compare-cta {
+  margin-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding: 0.8rem 1rem;
+  border: 1px solid #D5D8CF;
+  color: var(--jas-forest);
+  font-family: var(--jas-font-head);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.jas-compare-cta:hover { background: #F0EDEA; transform: translateY(-1px); }
+.jas-compare-cta.is-featured { background: #1F5C58; border-color: #1F5C58; color: #F5F2EB; }
+.jas-compare-cta.is-featured:hover { background: #184A47; }
+.jas-compare-note {
+  margin: 0.9rem 0 0;
+  font-size: 0.74rem;
+  color: #AAB7B1;
+  line-height: 1.7;
+}
+
+@media (max-width: 980px) {
+  .jas-compare { padding: 1.25rem; }
+  .jas-compare-inclusions { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .jas-compare-table { min-width: 0; }
+  .jas-compare-table thead { display: none; }
+  .jas-compare-table,
+  .jas-compare-table tbody,
+  .jas-compare-table tr,
+  .jas-compare-table td,
+  .jas-compare-table th[scope="row"] {
+    display: block;
+    width: 100%;
+  }
+  .jas-compare-table tr {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid #DDD8CF;
+  }
+  .jas-compare-table tr:last-child { border-bottom: 0; }
+  .jas-compare-table td,
+  .jas-compare-row-label {
+    border-bottom: 0;
+    padding: 0.45rem 0;
+    background: transparent !important;
+  }
+  .jas-compare-row-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #6A7774;
+    padding-top: 0.35rem;
+    margin-bottom: 0.15rem;
+  }
+  .jas-compare-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.2rem;
+    font-family: var(--jas-font-head);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7A8681;
+  }
+  .jas-compare-table td.is-featured {
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--jas-gold);
+  }
+  .jas-compare-table-wrap { overflow-x: visible; }
+}
+
+/* sr-only utility */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(1px, 1px, 1px, 1px) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
 /* Missing component rules (faq/tools/portal error) */
 .jas-faq-grid {
   display: grid;

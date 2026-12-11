@@ -801,6 +801,15 @@ test('services page and home plans render master catalogue with working WhatsApp
   assert.doesNotMatch(servicesHtml, /Start your business with proper registration/i);
   assert.doesNotMatch(servicesHtml, /GST \+ Income Tax Compliance Package/i);
 
+  // Premium comparison section shows actual payable prices and plan coverage.
+  assert.ok(html.includes('Compare plans'));
+  assert.ok(html.includes('See what fits your business.'));
+  assert.ok(html.includes('₹7,497'));
+  assert.ok(html.includes('₹29,988'));
+  assert.ok(html.includes('₹41,988'));
+  assert.ok(html.includes('Yearly saving'));
+  assert.ok(html.includes('Best for'));
+
   // Every displayed master service item and plan name is an accepted enquiry value.
   for (const group of SERVICE_GROUPS) {
     for (const item of group.items) {

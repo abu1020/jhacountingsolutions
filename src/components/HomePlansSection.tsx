@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Clock, Minus, ShieldCheck, Sparkles } from 'lucide-react';
 import { BASIC_PLAN, ADVANCED_PLAN, CUSTOM_PLAN, PLAN_DISCLAIMER, type BasicCycle, type AdvancedCycle } from '../data/services';
 import { whatsappLink } from '../lib/whatsapp';
 import { ScrollReveal } from './ScrollReveal';
@@ -14,14 +14,79 @@ function formatInr(amount: number): string {
   return amount.toLocaleString('en-IN');
 }
 
+const BASIC_CYCLES: { id: BasicCycle; label: string; period: string; badge?: string }[] = [
+  { id: 'monthly', label: 'Monthly', period: 'month' },
+  { id: 'quarterly', label: 'Quarterly', period: 'quarter' },
+  { id: 'yearly', label: 'Yearly', period: 'year', badge: 'BEST VALUE' }
+];
+
+const ADVANCED_CYCLES: { id: AdvancedCycle; label: string; period: string; badge?: string }[] = [
+  { id: 'monthly', label: 'Monthly', period: 'month' },
+  { id: 'yearly', label: 'Yearly', period: 'year', badge: 'RECOMMENDED' }
+];
+
+type CompareValue = { kind: 'price'; amount: number; period: string; savings?: number; regular?: number } | { kind: 'text'; value: string } | { kind: 'na' };
+
+const PRICE_ROWS: { label: string; basic: CompareValue; advanced: CompareValue; custom: CompareValue }[] = [
+  {
+    label: 'Monthly billing',
+    basic: { kind: 'price', amount: BASIC_PLAN.prices.monthly, period: '/ month' },
+    advanced: { kind: 'price', amount: ADVANCED_PLAN.prices.monthly, period: '/ month' },
+    custom: { kind: 'text', value: 'Customised' }
+  },
+  {
+    label: 'Quarterly billing',
+    basic: { kind: 'price', amount: BASIC_PLAN.prices.quarterly, period: '/ quarter', savings: BASIC_PLAN.savings.quarterly, regular: BASIC_PLAN.prices.quarterly + BASIC_PLAN.savings.quarterly },
+    advanced: { kind: 'na' },
+    custom: { kind: 'text', value: 'Customised' }
+  },
+  {
+    label: 'Yearly billing',
+    basic: { kind: 'price', amount: BASIC_PLAN.prices.yearly, period: '/ year', savings: BASIC_PLAN.savings.yearly, regular: BASIC_PLAN.prices.yearly + BASIC_PLAN.savings.yearly },
+    advanced: { kind: 'price', amount: ADVANCED_PLAN.prices.yearly, period: '/ year', savings: ADVANCED_PLAN.savings.yearly, regular: ADVANCED_PLAN.prices.yearly + ADVANCED_PLAN.savings.yearly },
+    custom: { kind: 'text', value: 'Customised' }
+  },
+  {
+    label: 'Yearly saving',
+    basic: { kind: 'text', value: `Save ₹${formatInr(BASIC_PLAN.savings.yearly)} (~33% off)` },
+    advanced: { kind: 'text', value: `Save ₹${formatInr(ADVANCED_PLAN.savings.yearly)} (~31% off)` },
+    custom: { kind: 'text', value: 'Customised quotation' }
+  }
+];
+
+function PriceCell({ value }: { value: CompareValue }) {
+  if (value.kind === 'na') {
+    return <span className="jas-compare-na"><Minus size={16} aria-hidden="true" /><span className="sr-only">Not available</span></span>;
+  }
+  if (value.kind === 'text') {
+    return <span className="jas-compare-text">{value.value}</span>;
+  }
+  return (
+    <span className="jas-compare-price">
+      {value.savings && value.regular ? <span className="jas-compare-regular">₹{formatInr(value.regular)}</span> : null}
+      <span className="jas-compare-amount">₹{formatInr(value.amount)}</span>
+      <span className="jas-compare-period">{value.period}</span>
+      {value.savings ? <span className="jas-compare-save">Save ₹{formatInr(value.savings)}</span> : null}
+    </span>
+  );
+}
+
+function TextCell({ value }: { value: CompareValue }) {
+  if (value.kind === 'na') return <span className="jas-compare-na"><Minus size={16} aria-hidden="true" /><span className="sr-only">Not available</span></span>;
+  if (value.kind === 'text') return <span className="jas-compare-text">{value.value}</span>;
+  return <PriceCell value={value} />;
+}
+
 export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId = 'pricing', kicker = '03' }) => {
   const [basicCycle, setBasicCycle] = useState<BasicCycle>('yearly');
   const [advancedCycle, setAdvancedCycle] = useState<AdvancedCycle>('yearly');
 
   const basicPrice = BASIC_PLAN.prices[basicCycle];
   const basicSavings = BASIC_PLAN.savings[basicCycle];
+  const basicRegular = basicPrice + basicSavings;
   const advancedPrice = ADVANCED_PLAN.prices[advancedCycle];
   const advancedSavings = ADVANCED_PLAN.savings[advancedCycle];
+  const advancedRegular = advancedPrice + advancedSavings;
 
   const wa = (text: string) => whatsappLink('packages', text);
 
@@ -43,6 +108,12 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
           </p>
         </div>
 
+        <div className="jas-pricing-trust" aria-label="Pricing highlights">
+          <span><ShieldCheck size={15} aria-hidden="true" /> Clear scope before work begins</span>
+          <span><Sparkles size={15} aria-hidden="true" /> Transparent pricing in INR</span>
+          <span><Clock size={15} aria-hidden="true" /> WhatsApp-first support</span>
+        </div>
+
         <div className="jas-plan-grid-home">
           {/* Basic */}
           <ScrollReveal delayMs={0} className="h-full">
@@ -62,16 +133,16 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
 
               <div className="jas-plan-price">
                 <div className="jas-billing-switch" role="group" aria-label="Basic plan billing period">
-                  {(['monthly', 'quarterly', 'yearly'] as BasicCycle[]).map(cycle => (
+                  {BASIC_CYCLES.map(cycle => (
                     <button
-                      key={cycle}
+                      key={cycle.id}
                       type="button"
-                      className={basicCycle === cycle ? 'is-active' : undefined}
-                      aria-pressed={basicCycle === cycle}
-                      onClick={() => setBasicCycle(cycle)}
+                      className={basicCycle === cycle.id ? 'is-active' : undefined}
+                      aria-pressed={basicCycle === cycle.id}
+                      onClick={() => setBasicCycle(cycle.id)}
                     >
-                      {cycle === 'monthly' ? 'Monthly' : cycle === 'quarterly' ? 'Quarterly' : 'Yearly'}
-                      {cycle === 'yearly' && <span className="jas-billing-badge">BEST VALUE</span>}
+                      {cycle.label}
+                      {cycle.badge && <span className="jas-billing-badge">{cycle.badge}</span>}
                     </button>
                   ))}
                 </div>
@@ -79,8 +150,14 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
                 <div className="jas-plan-amount">
                   <span className="rupee">₹</span>
                   <strong>{formatInr(basicPrice)}</strong>
-                  <span className="jas-plan-period">/ {basicCycle === 'monthly' ? 'month' : basicCycle === 'quarterly' ? 'quarter' : 'year'}</span>
+                  <span className="jas-plan-period">/ {BASIC_CYCLES.find(c => c.id === basicCycle)?.period}</span>
                 </div>
+                {basicSavings > 0 && (
+                  <p className="jas-plan-regular" aria-label={`Regular price ₹${formatInr(basicRegular)}`}>
+                    <span className="jas-plan-regular-strike">₹{formatInr(basicRegular)}</span>
+                    <span className="jas-plan-save-pill">Save ₹{formatInr(basicSavings)}</span>
+                  </p>
+                )}
 
                 {basicSavings > 0 ? (
                   <p className="jas-plan-price-note">
@@ -137,16 +214,16 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
 
               <div className="jas-plan-price">
                 <div className="jas-billing-switch" role="group" aria-label="Advanced plan billing period">
-                  {(['monthly', 'yearly'] as AdvancedCycle[]).map(cycle => (
+                  {ADVANCED_CYCLES.map(cycle => (
                     <button
-                      key={cycle}
+                      key={cycle.id}
                       type="button"
-                      className={advancedCycle === cycle ? 'is-active' : undefined}
-                      aria-pressed={advancedCycle === cycle}
-                      onClick={() => setAdvancedCycle(cycle)}
+                      className={advancedCycle === cycle.id ? 'is-active' : undefined}
+                      aria-pressed={advancedCycle === cycle.id}
+                      onClick={() => setAdvancedCycle(cycle.id)}
                     >
-                      {cycle === 'monthly' ? 'Monthly' : 'Yearly'}
-                      {cycle === 'yearly' && <span className="jas-billing-badge">RECOMMENDED</span>}
+                      {cycle.label}
+                      {cycle.badge && <span className="jas-billing-badge">{cycle.badge}</span>}
                     </button>
                   ))}
                 </div>
@@ -154,8 +231,14 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
                 <div className="jas-plan-amount">
                   <span className="rupee">₹</span>
                   <strong>{formatInr(advancedPrice)}</strong>
-                  <span className="jas-plan-period">/ {advancedCycle === 'yearly' ? 'year' : 'month'}</span>
+                  <span className="jas-plan-period">/ {ADVANCED_CYCLES.find(c => c.id === advancedCycle)?.period}</span>
                 </div>
+                {advancedSavings > 0 && (
+                  <p className="jas-plan-regular" aria-label={`Regular price ₹${formatInr(advancedRegular)}`}>
+                    <span className="jas-plan-regular-strike">₹{formatInr(advancedRegular)}</span>
+                    <span className="jas-plan-save-pill">Save ₹{formatInr(advancedSavings)}</span>
+                  </p>
+                )}
 
                 {advancedSavings > 0 ? (
                   <p className="jas-plan-price-note">
@@ -233,6 +316,93 @@ export const HomePlansSection: React.FC<Props> = ({ onViewAllServices, sectionId
               <p className="jas-plan-foot">{CUSTOM_PLAN.foot}</p>
             </article>
           </ScrollReveal>
+        </div>
+
+        {/* Comparison */}
+        <div className="jas-compare" id="compare-plans" aria-labelledby="compare-title">
+          <div className="jas-compare-head">
+            <div>
+              <p className="jas-compare-kicker">Compare plans</p>
+              <h3 id="compare-title">See what fits your business.</h3>
+            </div>
+            <p>Actual payable prices, billing options, and inclusions — exactly as scoped.</p>
+          </div>
+
+          <div className="jas-compare-table-wrap" role="region" aria-label="Plan comparison" tabIndex={0}>
+            <table className="jas-compare-table">
+              <thead>
+                <tr>
+                  <th scope="col" className="jas-compare-th jas-compare-th-label">Plan details</th>
+                  <th scope="col" className="jas-compare-th">
+                    <span className="jas-compare-plan-name">Basic</span>
+                    <span className="jas-compare-plan-sub">Business Compliance Plan</span>
+                  </th>
+                  <th scope="col" className="jas-compare-th is-featured">
+                    <span className="jas-compare-pill">Most comprehensive</span>
+                    <span className="jas-compare-plan-name">Advanced</span>
+                    <span className="jas-compare-plan-sub">Business Compliance Plan</span>
+                  </th>
+                  <th scope="col" className="jas-compare-th">
+                    <span className="jas-compare-plan-name">Custom</span>
+                    <span className="jas-compare-plan-sub">Business solution</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {PRICE_ROWS.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row" className="jas-compare-row-label">{row.label}</th>
+                    <td data-label="Basic"><TextCell value={row.basic} /></td>
+                    <td data-label="Advanced" className="is-featured"><TextCell value={row.advanced} /></td>
+                    <td data-label="Custom"><TextCell value={row.custom} /></td>
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row" className="jas-compare-row-label">Best for</th>
+                  <td data-label="Basic"><span className="jas-compare-text">{BASIC_PLAN.suitability}</span></td>
+                  <td data-label="Advanced" className="is-featured"><span className="jas-compare-text">{ADVANCED_PLAN.suitability}</span></td>
+                  <td data-label="Custom"><span className="jas-compare-text">{CUSTOM_PLAN.description}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="jas-compare-inclusions">
+            <div className="jas-compare-inclusions-col">
+              <p className="jas-compare-inclusions-title"><span>Basic</span> includes</p>
+              <ul>
+                {BASIC_PLAN.inclusions.map(item => (
+                  <li key={item}><Check size={15} aria-hidden="true" className="ok" /><span>{item}</span></li>
+                ))}
+              </ul>
+              <a className="jas-compare-cta" href={wa(`Hello, I would like to enquire about the ${BASIC_PLAN.name}. Please share the next steps.`)} target="_blank" rel="noopener noreferrer">
+                Choose Basic <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+            <div className="jas-compare-inclusions-col is-featured">
+              <p className="jas-compare-inclusions-title"><span>Advanced</span> includes</p>
+              <ul>
+                {ADVANCED_PLAN.inclusions.map(item => (
+                  <li key={item}><Check size={15} aria-hidden="true" className="ok" /><span>{item}</span></li>
+                ))}
+              </ul>
+              <a className="jas-compare-cta is-featured" href={wa(`Hello, I would like to enquire about the ${ADVANCED_PLAN.name}. Please share the next steps.`)} target="_blank" rel="noopener noreferrer">
+                Choose Advanced <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+            <div className="jas-compare-inclusions-col">
+              <p className="jas-compare-inclusions-title"><span>Custom</span> includes</p>
+              <ul>
+                {CUSTOM_PLAN.inclusions.map(item => (
+                  <li key={item}><Check size={15} aria-hidden="true" className="ok" /><span>{item}</span></li>
+                ))}
+              </ul>
+              <a className="jas-compare-cta" href={wa('Hello, I would like to enquire about a customised business solution and quotation. Please share the next steps.')} target="_blank" rel="noopener noreferrer">
+                Discuss requirements <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+          <p className="jas-compare-note">All prices are in Indian rupees (₹). Final scope is confirmed after understanding your business requirements.</p>
         </div>
 
         <div className="jas-plans-note">
