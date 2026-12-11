@@ -140,7 +140,8 @@ test('the client portal is a separate deployment reached through an animated han
   // It is a real transition, not a dead end: 3s countdown then navigation.
   const modal = readFileSync('src/components/LoginRedirectModal.tsx', 'utf8');
   assert.match(modal, /const REDIRECT_SECONDS = 3/);
-  assert.match(modal, /window\.location\.assign\(targetUrl\)/);
+  assert.match(modal, /resolvePortalUrl/);
+  assert.match(modal, /window\.location\.assign\(safeTargetUrl\)/);
 });
 
 test('the hand-off overlay is positioned and animated by the stylesheet', async () => {

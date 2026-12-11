@@ -186,8 +186,10 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Test Connection on load (validates backend connectivity early)
-let connectionTested = false;
+/**
+ * Optional Firestore connectivity probe for explicit admin diagnostics.
+ * Not auto-run on public page load (avoids unauthenticated reads / quota abuse).
+ */
 export async function testFirestoreConnection() {
   if (typeof window === 'undefined') return;
   try {
@@ -197,11 +199,6 @@ export async function testFirestoreConnection() {
       console.error('Please check your Firebase configuration: the client is offline.');
     }
   }
-}
-
-if (typeof window !== 'undefined' && !connectionTested) {
-  connectionTested = true;
-  void testFirestoreConnection();
 }
 
 // SECURITY: Strictly Email ID & Password login for designated administrators only.

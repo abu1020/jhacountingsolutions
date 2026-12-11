@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, Copy, ExternalLink, Pause, Play, X } f
 import {
   CLIENT_PORTAL_HIGHLIGHTS,
   CLIENT_PORTAL_URL,
+  resolvePortalUrl,
   warmUpClientPortal
 } from '../config/portal';
 import { useDialog } from '../hooks/useDialog';
@@ -27,6 +28,7 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
   onClose,
   targetUrl = CLIENT_PORTAL_URL
 }) => {
+  const safeTargetUrl = resolvePortalUrl(targetUrl);
   const reducedMotion = useReducedMotion();
   const [secondsLeft, setSecondsLeft] = useState<number>(REDIRECT_SECONDS);
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -46,7 +48,7 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
   // Reset state, warm connection, and manage focus whenever opened
   useEffect(() => {
     if (!isOpen) return;
-    warmUpClientPortal(targetUrl);
+    warmUpClientPortal(safeTargetUrl);
     setSecondsLeft(REDIRECT_SECONDS);
     setIsPaused(false);
     setCopied(false);
@@ -60,14 +62,14 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
         copyResetTimer.current = null;
       }
     };
-  }, [isOpen, targetUrl]);
+  }, [isOpen, safeTargetUrl]);
 
   // Live 1-second countdown that triggers navigation cleanly at 0 unless paused
   useEffect(() => {
     if (!isOpen || isPaused) return;
 
     if (secondsLeft <= 0) {
-      window.location.assign(targetUrl);
+      window.location.assign(safeTargetUrl);
       return;
     }
 
@@ -76,7 +78,7 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
     }, 1000);
 
     return () => window.clearTimeout(tick);
-  }, [isOpen, isPaused, secondsLeft, targetUrl]);
+  }, [isOpen, isPaused, secondsLeft, safeTargetUrl]);
 
   if (!isOpen) return null;
 
@@ -87,7 +89,7 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
     setCopied(false);
     setCopyError(false);
     try {
-      await navigator.clipboard.writeText(targetUrl);
+      await navigator.clipboard.writeText(safeTargetUrl);
       setCopied(true);
       if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
       copyResetTimer.current = setTimeout(() => setCopied(false), 2400);
@@ -111,7 +113,7 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
     }
   };
 
-  const hostLabel = targetUrl.replace(/^https?:\/\//, '');
+  const hostLabel = safeTargetUrl.replace(/^https?:\/\//, '');
 
   return (
     <div className="jas-portal-overlay">
@@ -225,7 +227,7 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
 
         <div className="jas-portal-actions">
           <a
-            href={targetUrl}
+            href={safeTargetUrl}
             onClick={() => setIsPaused(true)}
             className="jas-portal-primary"
           >
@@ -234,7 +236,7 @@ export const LoginRedirectModal: React.FC<LoginRedirectModalProps> = ({
 
           <div className="jas-portal-secondary-row">
             <a
-              href={targetUrl}
+              href={safeTargetUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={cancel}
